@@ -12,19 +12,15 @@
   <link rel="stylesheet" href="./app.css">
   <link rel="stylesheet" href="./resource-carousel.css">
   <link rel="stylesheet" href="./resources.css">
+  <link rel="stylesheet" href="./ios.css">
 </head>
-<body class="app-body">
+<body class="app-body resource-body">
   <div class="app-page">
     <header class="topbar" id="shell-header"></header>
-    <main class="page-main">
-      <section class="page-head resource-head"><div><p class="eyebrow">A FEW GOOD CONNECTIONS</p><h1>好资源<span>转一圈就找到</span></h1><p>连接世界的工具，让创作顺手一点</p></div><a class="text-button" href="#private-files">我的文件 ↗</a></section>
-      <section class="resource-orbit" aria-label="资源分类转盘"><div class="orbit-topline"><span>THE RESOURCE ORBIT</span><span>拖动切换 · 方向键探索</span></div><div id="resource-carousel"></div><div class="orbit-controls"><button id="resource-prev" aria-label="上一个分类">←</button><p><span id="orbit-count">01</span> / 05 <span id="orbit-label">魔法链接</span></p><button id="resource-next" aria-label="下一个分类">→</button></div></section>
-      <div id="resource-categories" class="resource-categories" role="group" aria-label="资源分类"></div>
-      <section class="resource-collection" aria-labelledby="collection-title"><div class="collection-heading"><div><p class="eyebrow" id="collection-kicker">STAY CONNECTED</p><h2 id="collection-title">魔法链接</h2><p id="collection-description"></p></div><label class="resource-search"><span>⌕</span><input id="resource-search" type="search" aria-label="搜索资源" placeholder="搜索全部资源"></label></div><div class="resource-tools"><div id="resource-platforms" role="group" aria-label="按系统筛选"></div><span id="resource-count" role="status" aria-live="polite"></span></div><div id="resource-grid" class="resource-grid"></div><p class="resource-fine">安装文件由发布者的官方服务器提供 · 网络表现因地区与运营商而异，建议先试用再订阅</p></section>
-      <section id="private-files" class="private-files" aria-labelledby="private-title"><div><p class="eyebrow">YOUR PRIVATE SPACE</p><h2 id="private-title">我的文件</h2><p>上传代码、文档或 ZIP，suifeng 检查通过后保存到你的账号</p></div><label class="outline-button">选择文件 <input type="file" id="resource-upload" multiple></label><p id="review-status" role="status" aria-live="polite" style="white-space:pre-line"></p><ul id="my-files"></ul></section><footer class="page-foot">
-        <span>隨風 / SKILL ORBIT · RESOURCES</span>
-        <span>一个账号一个沙盒</span>
-      </footer>
+    <main class="resource-main">
+      <h1 class="sr-only">资源</h1>
+      <section class="resource-orbit" aria-label="资源分类转盘"><div id="resource-carousel"></div></section>
+      <section class="resource-collection" aria-labelledby="collection-title" hidden><div class="collection-heading"><div class="collection-title-row"><button id="resource-back" class="icon-button" aria-label="返回资源转盘">←</button><h2 id="collection-title">魔法链接</h2></div><label class="resource-search"><span aria-hidden="true">⌕</span><input id="resource-search" type="search" aria-label="搜索资源" placeholder="搜索"></label></div><div class="resource-tools"><div id="resource-platforms" role="group" aria-label="按系统筛选"></div><span id="resource-count" role="status" aria-live="polite"></span></div><div id="resource-grid" class="resource-grid"></div></section>
     </main>
   </div>
   <div id="toast" role="status" aria-live="polite"></div>

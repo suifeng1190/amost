@@ -6,9 +6,6 @@ function button(text,handler){const b=document.createElement('button');b.type='b
 function render(){
   const category=categories.find(c=>c.id===selected);
   el('collection-title').textContent=query?'搜索结果':category.name;
-  el('collection-kicker').textContent=query?'FIND YOUR NEXT CONNECTION':category.en;
-  el('collection-description').textContent=query?'在五个分类中搜索':category.description;
-  document.querySelectorAll('[data-resource-category]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.resourceCategory===selected)));
   const rows=resources.filter(r=>(query?`${r.name} ${r.description} ${r.tag}`.toLowerCase().includes(query):r.category===selected)&&(platform==='全部'||!r.platforms||r.platforms.includes(platform)||r.platforms.includes('Web')));
   el('resource-count').textContent=rows.length+' 个资源';
   el('resource-grid').replaceChildren();
@@ -29,17 +26,26 @@ function render(){
   }
   if(!rows.length){const empty=document.createElement('p');empty.className='resource-empty';empty.textContent='还没有匹配项，试试其他关键词或系统';el('resource-grid').append(empty);}
 }
-function select(id,request=false){selected=id;query='';el('resource-search').value='';const i=categories.findIndex(c=>c.id===id);el('orbit-count').textContent=String(i+1).padStart(2,'0');el('orbit-label').textContent=categories[i].name;render();if(request)window.dispatchEvent(new CustomEvent('resources-request',{detail:id}));}
+function show(id,push=false){
+  const valid=categories.some(c=>c.id===id);
+  document.querySelector('.resource-orbit').hidden=valid;
+  document.querySelector('.resource-collection').hidden=!valid;
+  document.body.classList.toggle('resource-inside',valid);
+  if(valid){selected=id;query='';platform='全部';el('resource-search').value='';el('resource-platforms').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.textContent==='全部')));render();}
+  if(push)history.pushState({resource:true},'',id?'#'+id:location.pathname);
+  if(valid){document.querySelector('.resource-main').scrollTop=0;el('resource-back').focus({preventScroll:true});}
+  else document.querySelector('.flex-carousel, .carousel-fallback button')?.focus({preventScroll:true});
+}
 export async function mountDirectory(){
-  for(const [i,c]of categories.entries()){
-    const b=button('',()=>select(c.id,true));b.dataset.resourceCategory=c.id;b.setAttribute('aria-pressed',String(i===0));const n=document.createElement('span');n.textContent='0'+(i+1);b.append(n,c.name);el('resource-categories').append(b);
-  }
   for(const p of ['全部','Windows','macOS','iOS','Android']){const b=button(p,()=>{platform=p;el('resource-platforms').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));render();});b.setAttribute('aria-pressed',String(p==='全部'));el('resource-platforms').append(b);}
   el('resource-search').oninput=e=>{query=e.target.value.trim().toLowerCase();render();};
-  window.addEventListener('resources-category',e=>{if(categories.some(c=>c.id===e.detail))select(e.detail);});
-  for(const [id,key,delta]of [['resource-prev','ArrowLeft',-1],['resource-next','ArrowRight',1]])el(id).onclick=()=>{const carousel=document.querySelector('#resource-carousel .flex-carousel');if(carousel)carousel.dispatchEvent(new KeyboardEvent('keydown',{key,bubbles:true,cancelable:true}));else select(categories[(categories.findIndex(c=>c.id===selected)+delta+5)%5].id,true);};
+  window.addEventListener('resources-open',e=>{if(categories.some(c=>c.id===e.detail))show(e.detail,true);});
+  window.addEventListener('popstate',()=>show(location.hash.slice(1)));
+  el('resource-back').onclick=()=>{if(history.state?.resource)history.back();else{history.replaceState(null,'',location.pathname);show('');}};
   const initial=location.hash.slice(1);
-  if(categories.some(c=>c.id===initial))select(initial);else render();
-  await import('./resource-carousel.js').catch(()=>{el('resource-carousel').classList.add('carousel-fallback');el('resource-carousel').textContent='用下方分类切换资源';});
-  if(categories.some(c=>c.id===initial))window.dispatchEvent(new CustomEvent('resources-request',{detail:initial}));
+  show(initial);
+  await import('./resource-carousel.js').catch(()=>{
+    const host=el('resource-carousel');host.classList.add('carousel-fallback');
+    for(const c of categories){const b=button(c.name,()=>show(c.id,true));host.append(b);}
+  });
 }

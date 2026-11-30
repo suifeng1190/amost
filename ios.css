@@ -1,0 +1,53 @@
+/* Shared continuous corners and quiet controls. Regular rounded corners remain as a fallback. */
+:root{--ios-card:28px;--ios-control:16px;--ios-small:12px;--ios-panel:34px;--ios-surface:#ffffffa8;--ios-border:#262c2310;--ios-shadow:0 6px 28px #1d241108}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+body button,body input:not([type=range]):not([type=checkbox]):not([type=radio]),body textarea,body select{border-radius:var(--ios-control);corner-shape:superellipse(2)}
+body :is(.skill-card,.resource-card,.chat-card,.editor-card,.workspace-card,.recog-card,.copy-card,.connection-card,.agent-connection,.create-card,.auth-card,.code-editor,.preview-pane,.editor-panel,.preview-panel,.help-code,.human-puzzle,.empty-state,.file-vault){border-radius:var(--ios-card);corner-shape:superellipse(2)}
+body :is(.skill-card,.resource-card){border:1px solid var(--ios-border);box-shadow:var(--ios-shadow);background:var(--ios-surface);overflow:hidden}
+body .skill-card:hover,body .resource-card:hover{border-color:#8c7aa02c;box-shadow:0 10px 36px #2520350d}
+body .card-main{border-radius:inherit;corner-shape:inherit;text-align:left}
+body .card-art{border-radius:0;corner-shape:round}
+body :is(.primary-button,.outline-button,.button-line,.button-dark,.random-button,.auth-submit,.auth-code-btn,.help-copy,.agent-send,.submit-button){min-height:44px;padding:11px 18px;border-radius:var(--ios-control);corner-shape:superellipse(2);font-weight:500;letter-spacing:0;box-shadow:none}
+body :is(.outline-button,.random-button){border-color:#40483115;background:#ffffffa3}
+body :is(.outline-button,.random-button):hover{background:#eeedf4;border-color:#b3a6c533}
+body :is(.icon-button,.avatar,.favorite-button,.dialog-close,.card-hover-actions button){border-radius:50%;corner-shape:round}
+body :is(.top-nav,.tabs){border:0;border-radius:999px;background:#e6e5e180;box-shadow:inset 0 0 0 1px #ffffff60;padding:4px}
+body :is(.nav-link,.tabs button){border-radius:999px;corner-shape:round;transition:background .18s,color .18s,box-shadow .18s}
+body .nav-link.active,body .tabs button.active{background:#ffffff;color:#292d28;box-shadow:0 2px 8px #1d261314}
+body .tabs button{padding:9px 13px}
+body .tabs{gap:3px}
+body .tabs button.active:after{display:none}
+body :is(.quick-chips button,.mode-switch,.mode-switch button,.send-button){border-radius:var(--ios-control);corner-shape:superellipse(2)}
+body .category-button{border-radius:var(--ios-control);corner-shape:superellipse(2);margin:3px 0}
+body :is(.search-field,.sort-select,.resource-search,.help-search){border-radius:var(--ios-control);corner-shape:superellipse(2);border:1px solid #3b43300c;background:#eaeae480;box-shadow:none}
+body .resource-search{padding:10px 15px}
+body .help-search{padding:12px 17px}
+body .help-search input,body .resource-search input{background:none}
+body .resource-links a{border-radius:var(--ios-small);corner-shape:superellipse(2);border:0;background:#eeeee8;padding:9px 12px}
+body :is(.info-dialog,.detail-dialog,.entry-dialog,.orbit-account-dialog){border-radius:var(--ios-panel);corner-shape:superellipse(2);border:1px solid #ffffffa0;box-shadow:0 24px 100px #222a2526}
+body dialog::backdrop{background:#23282230;backdrop-filter:blur(8px)}
+body #toast{border-radius:18px;corner-shape:superellipse(2);border:1px solid #ffffff30;box-shadow:0 8px 30px #252c2518}
+body .start-button{border-radius:999px;corner-shape:round}
+body :is(.page-head,.page-foot,.library-footer){border-color:#333c2410}
+body .app-page .topbar{border-bottom:0;background:#f4f3f0b3;backdrop-filter:blur(24px)}
+body .help-chapter details{border-color:#3642250d}
+body .help-chapter summary{padding:18px 35px 18px 12px;border-radius:14px;corner-shape:superellipse(2)}
+body .help-chapter details[open] summary{background:#ffffff60}
+body .help-answer{padding:10px 25px 22px 12px}
+.file-vault{padding:24px;background:#ffffff80;border:1px solid var(--ios-border)}
+.file-vault-head{display:flex;align-items:center;justify-content:space-between;gap:20px}
+.file-vault h2{font-size:24px;font-weight:500;letter-spacing:-.7px;margin:0}
+.file-vault-note{font-size:12px;color:#909483;margin:12px 0 0}
+.file-upload-label{position:relative;display:inline-flex;align-items:center;cursor:pointer;flex-shrink:0}
+.file-upload-label input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.file-upload-label:focus-within{outline:2px solid #8f7dab;outline-offset:4px}
+.file-vault #review-status{font-size:12px;color:#79856d;white-space:pre-line;line-height:1.8}
+.file-vault #my-files{list-style:none;padding:0;margin:0}
+.file-vault li{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:14px 0;border-bottom:1px solid #404b2e0a;font-size:13px;color:#6e795f}
+.file-vault li>span{min-width:0;overflow-wrap:anywhere}
+.file-vault li:last-child{border:0}
+.file-vault li button{flex-shrink:0;min-height:36px;padding:8px 14px;font-size:12px}
+.file-vault li.files-empty{padding:44px 0;justify-content:center;color:#9ba28f}
+[hidden]{display:none!important}
+@media(max-width:700px){:root{--ios-card:24px;--ios-control:14px;--ios-panel:28px}body .tabs{display:flex;flex-wrap:wrap;gap:2px}body .tabs button{font-size:11px;padding:9px 10px}.file-vault{padding:20px}.file-vault h2{font-size:22px}}
+@media(prefers-reduced-motion:reduce){body :is(.nav-link,.tabs button){transition:none}}
