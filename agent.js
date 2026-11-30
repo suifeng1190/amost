@@ -292,7 +292,7 @@ function renderConnectorList() {
     option.dataset.index = String(index);
     option.innerHTML =
       `<span class="glide-select__name">${escapeHTML(conn.name)}</span>` +
-      `<span class="glide-select__tag">${conn.mode === 'api' ? 'API' : '插件'}</span>` +
+      `<span class="glide-select__tag">${conn.mode === 'api' ? 'API' : conn.mode === 'local' ? '本地' : '插件'}</span>` +
       '<svg class="glide-select__check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4.5 4.5L19 7"/></svg>';
     option.addEventListener('mouseenter', () => movePill(index));
     option.addEventListener('focus', () => movePill(index));
