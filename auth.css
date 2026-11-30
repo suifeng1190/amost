@@ -476,3 +476,12 @@
 }
 
 .auth-orb canvas { position: relative; z-index: 1; }
+
+/* 长期登录说明 */
+.auth-session-note {
+  margin: 10px 0 0;
+  font: 9px/1.8 var(--mono);
+  letter-spacing: 0.4px;
+  color: #a0a693;
+  text-align: center;
+}

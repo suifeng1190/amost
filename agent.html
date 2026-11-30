@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f4f3f0">
+  <meta name="description" content="和 suifeng 对话：站内技能识别 Agent，可接入其他主流智能体。">
+  <title>Agent · suifeng · TMY Skill Orbit</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./magnetic-button.css">
+  <link rel="stylesheet" href="./app.css">
+</head>
+<body class="app-body">
+  <div class="app-page">
+    <header class="topbar" id="shell-header"></header>
+    <main class="page-main">
+      <section class="page-head">
+        <div>
+          <p class="eyebrow">SUIFENG / 站内 AGENT</p>
+          <h1>和 suifeng 谈。<span>也可以接别人进来。</span></h1>
+          <p>suifeng 在本地读你的代码、认技能、解释沙盒。想聊得更开，就在右边接一个外部模型——上下文由它转交，密钥只留在你自己的沙盒里。</p>
+        </div>
+        <p class="head-note">MODULE 03 / AGENT<br>ENGINE · ON-DEVICE</p>
+      </section>
+
+      <div class="agent-grid">
+        <section class="chat-card" aria-label="与 suifeng 对话">
+          <header class="chat-head">
+            <span class="chat-avatar">
+              <svg class="planet-logo" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="10" fill="currentColor"/><ellipse cx="22" cy="22" rx="20" ry="7" transform="rotate(-35 22 22)" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+            </span>
+            <div>
+              <h2>suifeng</h2>
+              <span class="chat-status"><i class="status-dot" id="status-dot"></i><span id="status-text">本地引擎 · 代码不上传</span></span>
+            </div>
+            <div class="chat-head-actions">
+              <button class="icon-button" id="clear-chat" title="清空对话" aria-label="清空对话">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>
+              </button>
+            </div>
+          </header>
+
+          <div class="chat-log" id="chat-log" aria-live="polite"></div>
+          <div class="quick-chips" id="quick-chips"></div>
+
+          <form class="composer" id="composer">
+            <textarea id="composer-input" rows="1" placeholder="问点什么，或者贴一段代码让我认…" aria-label="输入消息"></textarea>
+            <button class="send-button" type="submit">
+              发送
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
+            </button>
+          </form>
+        </section>
+
+        <aside class="agent-side">
+          <div class="side-block">
+            <p class="eyebrow">CONNECTED / 已接入</p>
+            <div id="connections"></div>
+          </div>
+
+          <div class="side-block">
+            <p class="eyebrow">ADD AGENT / 接入其他智能体</p>
+            <p class="side-note">API 直连或插件记录，配置只写进当前账号的沙盒。</p>
+            <div class="connector-list" id="connector-list"></div>
+          </div>
+
+          <div class="side-block">
+            <p class="eyebrow">SANDBOX / 你的隔离空间</p>
+            <h3 id="sbx-account">—</h3>
+            <p class="side-note" id="sbx-meta">—</p>
+            <button class="button-line" id="export-sbx">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v6h16v-6"/></svg>
+              导出沙盒
+            </button>
+          </div>
+        </aside>
+      </div>
+
+      <footer class="page-foot">
+        <span>TMY / SKILL ORBIT · AGENT</span>
+        <span>对话记录保存在当前账号沙盒</span>
+      </footer>
+    </main>
+  </div>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="./agent.js"></script>
+</body>
+</html>

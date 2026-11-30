@@ -6,10 +6,14 @@
 
 import {createOrb} from './orb.js';
 import {validSession} from './gate-rules.js';
+import {saveSession, isLoggedIn} from './sandbox.js';
 
 const ENTRY_KEY = 'tmy-entry';
 const USER_KEY = 'tmy-user';
 const ACCOUNTS_KEY = 'tmy-accounts';
+const NEXT = (new URLSearchParams(location.search).get('next') || '').replace(/[^a-z0-9._-]/gi, '');
+const nextPage = () => NEXT || 'library.html';
+const nextQuery = () => (NEXT ? `?next=${encodeURIComponent(NEXT)}` : '');
 const CODE_TTL = 5 * 60 * 1000;
 const RESEND_MS = 60 * 1000;
 
@@ -90,9 +94,8 @@ function currentUser() {
 }
 
 function signIn(user) {
-  try {
-    localStorage.setItem(USER_KEY, JSON.stringify({...user, at: Date.now()}));
-  } catch {}
+  /* 长期会话：同一浏览器下次打开直接是登录态，不再走验证码 */
+  saveSession({...user, method: user.method || 'code'});
 }
 
 /* ── 验证码（演示实现） ───────────────────────────────────── */
@@ -303,7 +306,7 @@ async function handleLogin(event) {
   submit.textContent = '正在进入星球…';
   signIn({account: value, channel, method: loginMode === 'password' ? 'password' : 'code'});
   saveAccount(value, {lastLoginAt: Date.now()});
-  setTimeout(() => location.assign('library.html'), 620);
+  setTimeout(() => location.assign(nextPage()), 620);
 }
 
 /* ── 提交：注册 ───────────────────────────────────────────── */
@@ -358,7 +361,7 @@ async function handleRegister(event) {
   saveAccount(value, {channel, passwordHash: await hashPassword(password), createdAt: Date.now()});
   signIn({account: value, channel, method: 'register'});
   toast('账号已创建，正在进入技能库');
-  setTimeout(() => location.assign('library.html'), 720);
+  setTimeout(() => location.assign(nextPage()), 720);
 }
 
 /* ── 提交：重置密码 ───────────────────────────────────────── */
@@ -461,22 +464,22 @@ function handleOAuth(provider) {
   setTimeout(() => {
     signIn({account: demoAccounts[provider], channel: provider, method: 'oauth'});
     toast(`${labels[provider]} 授权成功，正在进入技能库`);
-    setTimeout(() => location.assign('library.html'), 460);
+    setTimeout(() => location.assign(nextPage()), 460);
   }, 1150);
 }
 
 /* ── 初始化 ───────────────────────────────────────────────── */
 
 function guard() {
+  /* 已经有长期会话：不必再登一次 */
+  if (isLoggedIn()) {
+    location.replace(nextPage());
+    return false;
+  }
   const entered = Number(sessionStorage.getItem(ENTRY_KEY) || 0);
   if (!validSession(entered)) {
     sessionStorage.removeItem(ENTRY_KEY);
-    location.replace('index.html');
-    return false;
-  }
-  const user = currentUser();
-  if (user) {
-    location.replace('library.html');
+    location.replace('index.html' + nextQuery());
     return false;
   }
   return true;

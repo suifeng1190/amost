@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f4f3f0">
+  <meta name="description" content="在 TMY Skill Orbit 里创建自己的技能：写代码、选运行时、提交两份到沙盒。">
+  <title>创建 · TMY Skill Orbit</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./magnetic-button.css">
+  <link rel="stylesheet" href="./app.css">
+</head>
+<body class="app-body">
+  <div class="app-page">
+    <header class="topbar" id="shell-header"></header>
+    <main class="page-main">
+      <section class="page-head">
+        <div>
+          <p class="eyebrow">CREATE / 做点自己的东西</p>
+          <h1>写一个技能。<span>它会自己归位。</span></h1>
+          <p>选运行时、写代码，提交时生成两份：一份进你的沙盒可以直接导入，一份由 suifeng 识别成标准技能条目。两份都只属于这个账号。</p>
+        </div>
+        <p class="head-note">MODULE 04 / CREATE<br>SUBMIT · 2 COPIES</p>
+      </section>
+
+      <div class="create-grid">
+        <section class="editor-card" aria-label="技能代码编辑器">
+          <div class="editor-top">
+            <input class="field-input name-field" id="skill-name" placeholder="skill-name（字母、数字、- 和 _）" aria-label="技能名称" spellcheck="false">
+            <label class="lang-select">
+              <span class="sr-only">运行环境</span>
+              <select id="language" aria-label="运行环境"></select>
+              <i></i>
+            </label>
+          </div>
+          <textarea class="code-area" id="code" spellcheck="false" aria-label="代码"></textarea>
+          <div class="editor-foot">
+            <span class="meta" id="editor-meta">0 行 · 0 B · 草稿自动保存</span>
+            <button class="button-line" id="reset-template" type="button">重置为模板</button>
+            <button class="button-line" id="download-workspace" type="button">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v6h16v-6"/></svg>
+              工程包
+            </button>
+            <button class="button-dark" id="submit" type="button">
+              提交到沙盒
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
+            </button>
+          </div>
+        </section>
+
+        <aside class="create-side">
+          <div class="recog-card" id="recog-card">
+            <p class="eyebrow">SUIFENG / 实时识别</p>
+            <div class="recog-title">
+              <h3 id="recog-name">my-skill</h3>
+              <span class="confidence" id="recog-confidence">—</span>
+            </div>
+            <div class="meter"><i id="recog-meter" style="width:0"></i></div>
+            <dl class="recog-rows">
+              <div class="recog-row"><dt>语言</dt><dd id="recog-language">—</dd></div>
+              <div class="recog-row"><dt>运行时</dt><dd id="recog-runtime">—</dd></div>
+              <div class="recog-row"><dt>分类</dt><dd id="recog-category">—</dd></div>
+              <div class="recog-row"><dt>标签</dt><dd class="tag-row" id="recog-tags"></dd></div>
+              <div class="recog-row"><dt>能力</dt><dd id="recog-capabilities">—</dd></div>
+              <div class="recog-row"><dt>提示</dt><dd id="recog-risks">—</dd></div>
+            </dl>
+          </div>
+
+          <div id="result"></div>
+        </aside>
+      </div>
+
+      <section class="workspace-card">
+        <div class="ws-copy">
+          <p class="eyebrow">LOCAL WORKSPACE / 本地编写</p>
+          <h3>想用 VS Code 写，也可以。</h3>
+          <p>站点不能直接读你的硬盘，但可以给你一份带 <code>.vscode</code> 配置的工程包，或者用 <code>vscode://</code> 协议直接打开你本地的目录。写完把代码贴回来提交就行。</p>
+          <div class="path-row">
+            <input class="field-input" id="workspace-path" placeholder="C:\Users\你\projects\my-skill" aria-label="本地工程路径" spellcheck="false">
+            <button class="button-line" id="open-vscode" type="button">在 VS Code 打开</button>
+            <button class="button-line" id="copy-command" type="button">复制命令</button>
+          </div>
+        </div>
+      </section>
+
+      <footer class="page-foot">
+        <span>TMY / SKILL ORBIT · CREATE</span>
+        <span>提交两份：沙盒副本 + 识别副本</span>
+      </footer>
+    </main>
+  </div>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="./create.js"></script>
+</body>
+</html>

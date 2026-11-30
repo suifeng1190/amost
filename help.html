@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f4f3f0">
+  <meta name="description" content="TMY Skill Orbit 帮助中心（预留）。">
+  <title>帮助 · TMY Skill Orbit</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./magnetic-button.css">
+  <link rel="stylesheet" href="./app.css">
+</head>
+<body class="app-body">
+  <div class="app-page">
+    <header class="topbar" id="shell-header"></header>
+    <main class="page-main">
+      <section class="page-head">
+        <div>
+          <p class="eyebrow">HELP / 预留位置</p>
+          <h1>帮助。<span>先空着。</span></h1>
+          <p>说明文档、常见问题、快捷键、接入指引——之后统一收在这里。暂时有问题，可以直接问 suifeng。</p>
+        </div>
+        <p class="head-note">MODULE 05<br>STATUS · EMPTY</p>
+      </section>
+
+      <section class="blank-stage">
+        <div class="blank-inner">
+          <svg class="planet-logo" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="10" fill="currentColor"/><ellipse cx="22" cy="22" rx="20" ry="7" transform="rotate(-35 22 22)" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+          <h2>还没有写说明。</h2>
+          <p>按你的要求先做成空白。需要答案的时候，先去和 suifeng 聊两句，它知道这个站是怎么运转的。</p>
+          <span class="blank-tag">COMING LATER</span>
+        </div>
+      </section>
+
+      <footer class="page-foot">
+        <span>TMY / SKILL ORBIT · HELP</span>
+        <span>一个账号一个沙盒</span>
+      </footer>
+    </main>
+  </div>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script type="module">
+    import {mountShell} from './shell.js';
+    import {bindAccountButton} from './nav.js';
+    mountShell('help');
+    bindAccountButton();
+  </script>
+</body>
+</html>
