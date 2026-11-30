@@ -1,7 +1,0 @@
-<!doctype html><meta charset="utf-8"><title>session</title>
-<script>
-const p=new URLSearchParams(location.search);
-const t=p.get('t'); const next=p.get('next')||'agent.html';
-if(t){sessionStorage.setItem('amost-cloud-session',JSON.stringify({token:t,expiresAt:Date.now()+11*60*60*1000}));}
-location.replace(next);
-</script>
