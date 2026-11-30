@@ -16,7 +16,8 @@ export const NAV_ITEMS = [
 export function navHTML(active = '') {
   return `<nav class="top-nav" aria-label="主导航">${NAV_ITEMS.map(item => {
     const cls = ['nav-link', item.id === active ? 'active' : ''].filter(Boolean).join(' ');
-    return `<a class="${cls}" href="${item.href}" data-nav="${item.id}"${
+    const current = item.id === active ? ' aria-current="page"' : '';
+    return `<a class="${cls}" href="${item.href}" data-nav="${item.id}"${current}${
       item.auth ? ' data-requires-login="1"' : ''
     }>${item.badge ? '<i class="nav-dot" aria-hidden="true"></i>' : ''}${item.label}</a>`;
   }).join('')}</nav>`;
@@ -68,6 +69,11 @@ export function accountFacts() {
 export function bindAccountButton(onExit) {
   const button = document.querySelector('#profile-button');
   if (!button) return;
+  if (!isLoggedIn()) {
+    button.textContent = '·';
+    button.onclick = () => location.assign('index.html');
+    return;
+  }
   button.textContent = displayName((getSession() || {}).account).slice(0, 1).toUpperCase();
   button.onclick = () => {
     const {account, name, way, when} = accountFacts();
