@@ -1,8 +1,0 @@
-node_modules/
-dist/
-.sync-state/
-.amost-local.json
-.env
-.env.*
-*.log
-.openai/

@@ -1,4 +1,4 @@
-import * as THREE from 'three';
+import * as THREE from './vendor/three.module.js';
 import {makeLiquidMaterial} from './liquid-material.js';
 
 export function createOrb(host,{motion=true}={}) {
