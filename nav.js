@@ -4,7 +4,7 @@
    ------------------------------------------------------------------ */
 
 import {isLoggedIn, getSession, clearSession, displayName} from './sandbox.js';
-import {logout as revokeSession} from './auth-client.js';
+import {logout as revokeSession,cloudAuth} from './auth-client.js';
 
 export const NAV_ITEMS = [
   {id: 'skills', label: '技能', href: 'library.html', auth: true},
@@ -89,7 +89,7 @@ export function bindAccountButton(onExit) {
         本次登录：${when}<br>
         沙盒编号：${(getSession() || {}).accountId || '—'}
       </p>
-      <p class="about-fine">已收到 ${getSession()?.warnings || 0} 次病毒警告。第 3 次将封禁账号，冻结已保存的数据。</p>
+      <p class="about-fine">${cloudAuth?'邮箱已通过云端认证，收藏与草稿保存在当前浏览器':`已收到 ${getSession()?.warnings || 0} 次病毒警告。第 3 次将封禁账号，冻结已保存的数据。`}</p>
       <button class="primary-button" id="sign-out">退出登录</button>
       <button class="text-button orbit-dialog-close">留在这里</button>`;
     document.body.appendChild(dialog);

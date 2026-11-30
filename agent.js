@@ -1,7 +1,7 @@
 /* ── Agent 页：与 suifeng 对话 + 接入其他智能体 ─────────────────── */
 
 import {mountShell, planetLogo} from './shell.js';
-import {api} from './auth-client.js';
+import {api,cloudAuth} from './auth-client.js';
 import {requireSession, escapeHTML, toast} from './nav.js';
 import {sandbox, getSession, displayName} from './sandbox.js';
 import {chat, CONNECTORS, connectorById, callRemote} from './suifeng.js';
@@ -329,7 +329,7 @@ function openConnectDialog(conn) {
       ${isApi ? '<button class="button-line" id="c-test">测试连接</button>' : ''}
       <button class="text-button" id="c-cancel" style="font-size:12px;color:#8d9382">取消</button>
     </div>
-    <p class="agent-note" id="c-note">密钥由账号服务使用 Windows 本地密钥加密保存，请勿在公共电脑上保存。</p>`;
+    <p class="agent-note" id="c-note">${cloudAuth?'外部模型的 API 密钥仅用于当前标签页，刷新后需要重新填写':'密钥由账号服务使用 Windows 本地密钥加密保存，请勿在公共电脑上保存'}</p>`;
 
   document.body.appendChild(dialog);
   dialog.showModal();

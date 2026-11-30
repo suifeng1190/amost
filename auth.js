@@ -1,4 +1,4 @@
-import {api} from './auth-client.js';
+import {api,cloudAuth} from './auth-client.js';
 const form=document.querySelector('#account-form');
 const {account,password,confirmPassword,email,code}=form.elements;
 const message=document.querySelector('#auth-message');
@@ -16,6 +16,14 @@ let cooldownTimer;
 const cooldownKey='amost-register-code-cooldown';
 try { cooldownEnd=Number(sessionStorage.getItem(cooldownKey)) || 0; } catch {}
 const passwordPolicy='新密码至少 8 位，必须同时包含英文字母和数字，可加英文键盘符号。';
+if(cloudAuth){
+  document.querySelector('label[for="account"]').textContent='邮箱账号';
+  account.type='email';
+  account.maxLength=254;
+  account.autocomplete='username';
+  email.closest('.field').hidden=true;
+  email.disabled=true;
+}
 message.textContent=sessionStorage.getItem('amost-login-notice')||'';
 sessionStorage.removeItem('amost-login-notice');
 
@@ -66,7 +74,7 @@ for(const input of [account,email]){
 
 sendCode.onclick=async()=>{
   if(!register || sending || Date.now()<cooldownEnd)return;
-  if(!account.reportValidity() || !email.reportValidity())return;
+  if(!account.reportValidity() || (!cloudAuth && !email.reportValidity()))return;
   sending=true;
   toggle.disabled=true;
   submit.disabled=true;
@@ -75,7 +83,7 @@ sendCode.onclick=async()=>{
   code.value='';
   updateCountdown();
   try {
-    const result=await post('register-code',{account:account.value.trim(),email:email.value.trim()});
+    const result=await post('register-code',{account:account.value.trim(),email:cloudAuth?account.value.trim():email.value.trim()});
     startCountdown(result.retryAfter);
     codeStatus.textContent='验证码已发到邮箱，5 分钟内有效。';
     code.focus();
