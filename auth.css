@@ -536,3 +536,27 @@
   color: #a0a693;
   text-align: center;
 }
+
+/* 密码可见性切换 */
+.password-wrap { position: relative; display: block; }
+.password-wrap input { padding-right: 46px; }
+.eye-button {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  padding: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color 0.16s, background 0.16s;
+}
+.eye-button:hover { color: var(--ink); background: #00000008; }
+.eye-button:focus-visible { outline: 2px solid #a8a3d4; outline-offset: 1px; }
+.eye-button svg { width: 19px; height: 19px; }

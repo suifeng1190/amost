@@ -49,12 +49,18 @@
         </div>
         <div class="field">
           <label for="password">密码</label>
-          <input id="password" name="password" type="password" autocomplete="current-password" required maxlength="256">
+          <div class="password-wrap">
+            <input id="password" name="password" type="password" autocomplete="current-password" required maxlength="256">
+            <button class="eye-button" type="button" data-target="password" aria-label="显示密码"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.2 12S5.7 5.6 12 5.6 21.8 12 21.8 12 18.3 18.4 12 18.4 2.2 12 2.2 12Z"/><circle cx="12" cy="12" r="2.6"/></svg></button>
+          </div>
         </div>
         <fieldset id="registration-fields" aria-label="注册信息" hidden disabled>
           <div class="field">
             <label for="confirm-password">确认密码</label>
-            <input id="confirm-password" name="confirmPassword" type="password" autocomplete="new-password" required maxlength="256">
+            <div class="password-wrap">
+              <input id="confirm-password" name="confirmPassword" type="password" autocomplete="new-password" required maxlength="256">
+              <button class="eye-button" type="button" data-target="confirmPassword" aria-label="显示密码"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.2 12S5.7 5.6 12 5.6 21.8 12 21.8 12 18.3 18.4 12 18.4 2.2 12 2.2 12Z"/><circle cx="12" cy="12" r="2.6"/></svg></button>
+            </div>
           </div>
           <div class="field">
             <label for="code">邮箱验证码</label>
