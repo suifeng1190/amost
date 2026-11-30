@@ -82,7 +82,7 @@ export function bindAccountButton(onExit) {
     dialog.className = 'info-dialog orbit-account-dialog';
     dialog.innerHTML = `
       <p class="eyebrow">ACCOUNT / SANDBOX</p>
-      <h2>你好，<br>${escapeHTML(name)}。</h2>
+      <h2>你好，<br>${escapeHTML(name)}</h2>
       <p class="dialog-description">
         账号：${escapeHTML(account || '—')}<br>
         登录方式：${way}<br>

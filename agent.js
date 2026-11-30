@@ -300,7 +300,7 @@ function openConnectDialog(conn) {
   const isApi = conn.mode === 'api';
   dialog.innerHTML = `
     <p class="eyebrow">CONNECT / ${escapeHTML(conn.vendor).toUpperCase()}</p>
-    <h2>接入 ${escapeHTML(conn.name)}。</h2>
+    <h2>接入 ${escapeHTML(conn.name)}</h2>
     <p class="dialog-note">${
       isApi
         ? '填 OpenAI 兼容接口即可直接对话。密钥只保存在当前账号的沙盒里，由账号服务加密保存。浏览器直连可能被 CORS 拦，被拦时会自动退回本地引擎。'
