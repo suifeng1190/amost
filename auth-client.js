@@ -1,9 +1,9 @@
 // Static deployments use the deployed authentication Worker.
 export const cloudAuth = !['localhost','127.0.0.1','[::1]'].includes(location.hostname);
 const API_ORIGIN = cloudAuth ? 'https://auth.withwind.cn' : '';
+const FILE_API_ORIGIN = 'https://files.withwind.cn';
 const SESSION_KEY = 'amost-cloud-session';
 let accountId = '';
-let activeCloudSession = null;
 export function bindAccount(id) { accountId = id || ''; }
 
 function cloudSession() {
@@ -35,12 +35,48 @@ async function workerRequest(route, payload, token) {
   return data;
 }
 
-function preferenceKey() {
-  if(!activeCloudSession)throw new Error('请先登录');
-  return 'amost.cloud.prefs.' + activeCloudSession.accountId;
+async function vaultRequest(route, {method='GET',body,headers={},binary=false}={},token) {
+  let response;
+  try {
+    response = await fetch(FILE_API_ORIGIN + '/api/' + route, {
+      method, body, credentials:'omit', cache:'no-store',
+      headers:{
+        'X-Amost-Request':'1',
+        Authorization:'Bearer '+token,
+        ...(accountId?{'X-Amost-Account':accountId}:{}),
+        ...headers,
+      },
+    });
+  } catch {
+    throw new Error('文件服务暂时离线，请稍后重试');
+  }
+  if(response.ok && binary)return response.blob();
+  const result=await response.json().catch(()=>null);
+  if(!response.ok || !result){
+    const error=new Error(result?.message || '文件服务暂时不可用');
+    error.status=response.status;
+    throw error;
+  }
+  return result;
 }
 
-async function cloudRequest(route, body) {
+async function migratePreferences(identity,token) {
+  const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(identity.account));
+  const oldId=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
+  let previous;
+  try {previous=JSON.parse(localStorage.getItem('amost.cloud.prefs.'+oldId)||'null');}catch{}
+  if(!previous || typeof previous!=='object' || Array.isArray(previous))return;
+  for(const [key,value] of Object.entries(previous)){
+    if(!/^[\w.-]{1,64}$/.test(key) || Object.hasOwn(identity.prefs,key))continue;
+    await vaultRequest('pref/'+encodeURIComponent(key),{
+      method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(value),
+    },token);
+    identity.prefs[key]=value;
+  }
+}
+
+async function cloudRequest(route, options) {
+  const {body}=options;
   const payload = typeof body === 'string' ? JSON.parse(body) : undefined;
   const session = cloudSession();
   if(['login','register','register-code'].includes(route)){
@@ -55,6 +91,12 @@ async function cloudRequest(route, body) {
     const result = await workerRequest(route === 'login' ? 'password/login' : 'code/verify', {
       purpose:'register',channel:'email',account:email,password:payload.password,code:payload.code,
     });
+    try {
+      await vaultRequest('status',{},result.token);
+    } catch(error){
+      await workerRequest('logout',{},result.token).catch(()=>{});
+      throw error;
+    }
     sessionStorage.setItem(SESSION_KEY, JSON.stringify({
       token:result.token,expiresAt:Math.min(result.expiresAt,Date.now()+12*60*60*1000),
     }));
@@ -63,7 +105,6 @@ async function cloudRequest(route, body) {
   if(route === 'logout'){
     if(session)await workerRequest('logout', {}, session.token);
     sessionStorage.removeItem(SESSION_KEY);
-    activeCloudSession=null;
     return {ok:true};
   }
   if(!session){
@@ -72,31 +113,16 @@ async function cloudRequest(route, body) {
     throw error;
   }
   if(route === 'me' || route === 'status'){
-    const result = await workerRequest('me', undefined, session.token);
-    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(result.session.account));
-    const id = Array.from(new Uint8Array(digest), b=>b.toString(16).padStart(2,'0')).join('');
-    activeCloudSession = {...result.session,accountId:id,warnings:0};
-    let prefs={};
-    try { prefs=JSON.parse(localStorage.getItem(preferenceKey()) || '{}'); } catch {}
-    return {...activeCloudSession,prefs};
+    const identity=await vaultRequest(route,options,session.token);
+    if(route==='me')await migratePreferences(identity,session.token);
+    return identity;
   }
-  if(route.startsWith('pref/')){
-    const key=decodeURIComponent(route.slice(5));
-    const prefs=JSON.parse(localStorage.getItem(preferenceKey()) || '{}');
-    // Keep externally supplied API keys in this tab's memory.
-    if(key !== 'agent.connections'){
-      prefs[key]=payload;
-      localStorage.setItem(preferenceKey(),JSON.stringify(prefs));
-    }
-    return {ok:true};
-  }
-  if(route === 'files')return {files:[],available:false};
-  throw new Error('正式站的文件扫描与存储服务尚未接入，请使用本机账号版管理文件');
+  return vaultRequest(route,options,session.token);
 }
 
 export async function api(route, {method='GET',body,headers={},binary=false}={}) {
   try {
-    if(cloudAuth)return await cloudRequest(route,body);
+    if(cloudAuth)return await cloudRequest(route,{method,body,headers,binary});
     const response=await fetch('/api/'+route,{
       method,body,credentials:'include',cache:'no-store',
       headers:{'X-Amost-Request':'1',...(accountId?{'X-Amost-Account':accountId}:{}),...headers},

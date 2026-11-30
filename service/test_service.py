@@ -8,6 +8,7 @@ import zipfile
 from unittest.mock import patch
 from server import create_app
 from review import Detection, Offline, Scanner
+from flask import abort
 
 ORIGIN='http://localhost:8846'
 MARK=b'unit-test simulated scanner verdict'
@@ -146,6 +147,57 @@ class VaultTests(unittest.TestCase):
             result=self.post(client,'register-code',json={'account':'delivery-user','email':'delivery@example.com'})
             self.assertEqual(result.status_code,503)
             self.assertNotIn('code',result.json)
+
+
+class PublicVaultTests(unittest.TestCase):
+    def setUp(self):
+        self.temp=tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.subjects={'fixture-a':'public-a@example.invalid','fixture-b':'public-b@example.invalid'}
+        def authenticate(token):
+            if token not in self.subjects: abort(401)
+            return self.subjects[token]
+        with patch.dict('os.environ',{'AMOST_PUBLIC_ORIGIN':'https://files.withwind.cn','AMOST_WEB_ORIGIN':'https://withwind.cn'}):
+            self.app=create_app(self.temp.name,FixtureScanner,cloud_identity=authenticate)
+        self.client=self.app.test_client()
+
+    def call(self,path,method='GET',token='fixture-a',**kwargs):
+        headers={'Origin':'https://withwind.cn','X-Amost-Request':'1'}
+        if token:headers['Authorization']='Bearer '+token
+        headers.update(kwargs.pop('headers',{}))
+        return self.client.open(path,method=method,base_url='https://files.withwind.cn',headers=headers,**kwargs)
+
+    def upload(self,data,nonce=None):
+        return self.call('/api/upload?name=sample.json',method='POST',data=data,
+                         headers={'X-Upload-ID':nonce or str(uuid.uuid4())})
+
+    def test_private_storage_and_freeze(self):
+        self.assertEqual(self.call('/api/files',token='invalid').status_code,401)
+        self.assertEqual(self.call('/api/files',token=None).status_code,401)
+        response=self.upload(b'{"value":1,}')
+        self.assertEqual(response.status_code,201,response.json)
+        fileid=response.json['id']
+        self.assertEqual(json.loads(self.call('/api/file/'+fileid).data),{'value':1})
+        self.assertEqual(self.call('/api/file/'+fileid,token='fixture-b').status_code,404)
+        self.assertEqual(self.call('/api/pref/favorites',method='POST',json=['one']).status_code,200)
+        self.assertEqual(self.call('/api/me').json['prefs']['favorites'],['one'])
+        self.assertEqual(self.call('/api/me',token='fixture-b').json['prefs'],{})
+        nonce=str(uuid.uuid4())
+        for expected,attempt in [(1,nonce),(1,nonce),(2,str(uuid.uuid4())),(3,str(uuid.uuid4()))]:
+            result=self.upload(MARK,attempt)
+            self.assertEqual(result.json['warnings'],expected)
+        for endpoint in ['/api/me','/api/status','/api/files','/api/file/'+fileid]:
+            self.assertEqual(self.call(endpoint).status_code,423)
+        self.assertEqual(self.call('/api/pref/favorites',method='POST',json=[]).status_code,423)
+        self.assertEqual(self.call('/api/files',token='fixture-b').status_code,200)
+        self.assertEqual(self.call('/service/server.py',token=None).status_code,404)
+        self.assertEqual(self.call('/api/register',method='POST',json={}).status_code,404)
+
+    def test_public_cors(self):
+        response=self.call('/api/upload',method='OPTIONS',token=None)
+        self.assertEqual(response.status_code,204)
+        self.assertIn('Authorization',response.headers['Access-Control-Allow-Headers'])
+        self.assertEqual(response.headers['Access-Control-Allow-Origin'],'https://withwind.cn')
 
 
 if __name__=='__main__': unittest.main()

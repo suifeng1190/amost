@@ -4,7 +4,7 @@
 
 ## 正式站的注册与登录
 
-正式站为 `https://withwind.cn`，认证服务为 `https://auth.withwind.cn`。GitHub Pages 提供根目录的 HTML、CSS、JavaScript 和素材。认证请求由浏览器发送到 Cloudflare Worker。
+正式站为 `https://withwind.cn`，认证服务为 `https://auth.withwind.cn`，个人文件与设置服务为 `https://files.withwind.cn`。GitHub Pages 提供根目录的 HTML、CSS、JavaScript 和素材。认证请求由浏览器发送到 Cloudflare Worker。
 
 正式站使用邮箱作为账号。注册时填写两次相同的密码，获取并输入邮箱验证码。新密码至少 8 位，同时包含英文字母和数字，可加入英文键盘符号。验证码每 60 秒可发一次，有效期 5 分钟。登录使用邮箱与密码。
 
@@ -14,9 +14,15 @@ Worker 的发信服务由 `RESEND_API_KEY` 和 `MAIL_FROM` 配置，密钥保存
 
 ## 账号数据与文件
 
-正式站的收藏、最近查看、草稿和对话记录使用当前浏览器的 localStorage，按云端认证返回的账号分开保存。外部模型 API 密钥仅用于当前标签页，刷新后重新填写。个人文件的扫描和持久存储服务尚未连接公网，资源页会显示相应提示。完整技能包可在本机账号版管理。
+正式站的个人文件、收藏、最近查看、草稿、对话与模型设置保存到私有文件服务，并按经过云端校验的邮箱账号隔离。旧版浏览器里的收藏与草稿会在登录后同步，原本的浏览器副本保留。模型 API 密钥和账号设置由服务主机当前 Windows 用户的 DPAPI 加密。
+
+公网请求通过命名 Cloudflare Tunnel 到达本机回环地址 `127.0.0.1:8850`。每次访问文件库都校验 Worker 签发的会话。上传先调用 Windows AMSI 扫描原文件与 ZIP 内成员，通过后保存。病毒引擎命中后记录警告，第 3 次冻结该账号在文件服务中的全部数据，现有会话也会被拒绝。损坏与语法错误提供修复说明，不增加病毒警告。资源页支持上传与下载，技能库和创建页使用相同的检查入口。
+
+当前部署的公网数据库保存在 `%LOCALAPPDATA%\Amost\public-service\data`。隧道凭据经过 DPAPI 加密后保存在同一上级目录。后台管理器会重启退出的服务进程，已配置当前 Windows 用户登录时启动。电脑需保持开机、联网，文件服务才能对外可用。请随 Windows 用户配置备份私有目录。
 
 本机账号版提供 SQLite 私人文件库、Windows DPAPI 加密的账号资料，以及通过 AMSI 扫描上传文件。文件按本机账号隔离。病毒引擎命中后记录警告，第 3 次冻结账号数据。本机数据保存在 `%LOCALAPPDATA%\Amost\vault-v2`。本机发信配置使用 `RESEND_API_KEY` 与 `AMOST_MAIL_FROM`。请使用对应部署的账号与密码登录。
+
+认证 Worker 源码在 `worker/orbit-auth.js`。改密必须通过一次性验证码，改密前的会话会失效。会话校验使用只读查询。公网管理器源码在 `service/public_service.py`，依赖 `cloudflared.exe` 和当前用户的 Windows 密钥。
 
 ## 页面与维护
 

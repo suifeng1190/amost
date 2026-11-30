@@ -1,14 +1,10 @@
 import {requireSession,mountShell} from './shell.js';
-import {uploadFile,listFiles,fileBlob,cloudAuth} from './auth-client.js';
+import {uploadFile,listFiles,fileBlob} from './auth-client.js';
 
 if(requireSession()){
   mountShell('resources');
   const status=document.querySelector('#review-status');
   const input=document.querySelector('#resource-upload');
-  if(cloudAuth){
-    status.textContent='正式站的文件扫描与存储服务尚未接入，请使用本机账号版管理文件';
-    input.disabled=true;
-  }
   async function refresh(){
     const files=await listFiles();
     const list=document.querySelector('#my-files');

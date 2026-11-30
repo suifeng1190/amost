@@ -14,6 +14,8 @@ import time
 from contextlib import closing
 from pathlib import Path
 from urllib.parse import urlsplit
+from urllib.request import Request as HTTPRequest, urlopen
+from urllib.error import HTTPError, URLError
 import win32crypt
 from flask import Flask, abort, g, jsonify, request, send_file, send_from_directory
 from werkzeug.exceptions import HTTPException
@@ -78,8 +80,31 @@ def registration_email(value):
             return email
     abort(400, "请输入有效的邮箱地址。")
 
+def verified_cloud_identity(token):
+    if not token or len(token)>512:
+        abort(401, "请登录邮箱账号")
+    req = HTTPRequest("https://auth.withwind.cn/api/me", headers={
+        "Authorization": "Bearer " + token,
+        "Origin": "https://withwind.cn",
+        "User-Agent": "AmostVault/1.0 (+https://withwind.cn)",
+    })
+    try:
+        with urlopen(req, timeout=8) as response:
+            payload = json.loads(response.read(16384))
+    except HTTPError as error:
+        if error.code in (401,403):
+            abort(401, "登录已失效，请重新登录")
+        abort(503, "认证服务暂时不可用，请稍后重试")
+    except (URLError,TimeoutError,ValueError,OSError):
+        abort(503, "暂时无法校验登录，请稍后重试")
+    identity = payload.get('session', {})
+    account = identity.get('account')
+    if not payload.get('ok') or not isinstance(account,str) or not account or len(account)>254:
+        abort(401, "登录凭证有误")
+    return account.strip().casefold()
 
-def create_app(folder=None, scanner=Scanner, port=8846, *, mailer=None):
+
+def create_app(folder=None, scanner=Scanner, port=8846, *, mailer=None, cloud_identity=None):
     app = Flask(__name__,static_folder=None)
     app.config['MAX_CONTENT_LENGTH'] = MAX_FILE
     folder = Path(folder or Path(os.environ["LOCALAPPDATA"])/"Amost"/"vault-v2")
@@ -99,6 +124,10 @@ def create_app(folder=None, scanner=Scanner, port=8846, *, mailer=None):
             raise ValueError('A separate front end requires HTTPS site and API origins.')
         origins.add(web_origin)
     hosts={f'localhost:{port}',f'127.0.0.1:{port}',urlsplit(site_origin).netloc}
+    public_mode = os.getenv('AMOST_CLOUD_IDENTITY')=='1' or cloud_identity is not None
+    authenticate = cloud_identity or verified_cloud_identity
+    if public_mode and folder.name=='vault-v2':
+        raise ValueError("Public storage requires its own private data directory.")
 
     def connect():
         db=sqlite3.connect(database,timeout=10)
@@ -131,6 +160,10 @@ def create_app(folder=None, scanner=Scanner, port=8846, *, mailer=None):
     def boundary():
         if request.host not in hosts:
             abort(403)
+        if public_mode and not request.path.startswith('/api/'):
+            if request.path=='/health':
+                return jsonify(ok=True,service='amost-vault')
+            abort(404)
         if request.path.startswith('/api/'):
             if request.method=='OPTIONS':
                 if request.headers.get('Origin') not in origins: abort(403)
@@ -138,6 +171,21 @@ def create_app(folder=None, scanner=Scanner, port=8846, *, mailer=None):
             if request.method!='GET' and (request.headers.get('X-Amost-Request')!='1' or request.headers.get('Origin') not in origins):
                 abort(403)
             g.db=connect()
+            if public_mode:
+                allowed = request.path in {'/api/me','/api/status','/api/files','/api/upload'}
+                allowed = allowed or request.path.startswith(('/api/pref/','/api/file/'))
+                if not allowed:
+                    abort(404)
+                authorization = request.headers.get('Authorization','')
+                if not authorization.startswith('Bearer '):
+                    abort(401, "请登录邮箱账号")
+                identity = authenticate(authorization[7:])
+                tag = hmac.digest(key, b'cloud-account\0'+identity.encode(), 'sha256')
+                g.cloud_uid = tag.hex()
+                with g.db:
+                    g.db.execute("""INSERT OR IGNORE INTO users(id,tag,credential) VALUES(?,?,?)""",
+                        (g.cloud_uid,tag,protect(json.dumps([identity,'','']).encode())))
+                user()
 
     @app.teardown_request
     def close_db(_error):
@@ -153,7 +201,8 @@ def create_app(folder=None, scanner=Scanner, port=8846, *, mailer=None):
             if web_origin and request.headers.get('Origin')==web_origin:
                 response.headers.update({'Access-Control-Allow-Origin':web_origin,'Access-Control-Allow-Credentials':'true',
                     'Access-Control-Allow-Methods':'GET, POST, OPTIONS',
-                    'Access-Control-Allow-Headers':'Content-Type, X-Amost-Request, X-Amost-Account, X-Upload-ID','Vary':'Origin'})
+                    'Access-Control-Allow-Headers':'Authorization, Content-Type, X-Amost-Request, X-Amost-Account, X-Upload-ID',
+                    'Access-Control-Expose-Headers':'Content-Disposition','Vary':'Origin'})
         return response
 
     @app.errorhandler(HTTPException)
@@ -163,9 +212,12 @@ def create_app(folder=None, scanner=Scanner, port=8846, *, mailer=None):
         return jsonify(message=err.description if err.code not in (404,500) else "资源不存在或暂不可用"),err.code
 
     def user():
-        raw=request.cookies.get(COOKIE,'')
-        row=g.db.execute("""SELECT users.* FROM users JOIN sessions ON users.id=sessions.uid
-            WHERE token=? AND expires>?""",(hashlib.sha256(raw.encode()).digest(),time.time())).fetchone()
+        if public_mode:
+            row=g.db.execute("SELECT * FROM users WHERE id=?", (g.cloud_uid,)).fetchone()
+        else:
+            raw=request.cookies.get(COOKIE,'')
+            row=g.db.execute("""SELECT users.* FROM users JOIN sessions ON users.id=sessions.uid
+                WHERE token=? AND expires>?""",(hashlib.sha256(raw.encode()).digest(),time.time())).fetchone()
         if row is None:
             abort(401,"请登录账号。")
         if row['warnings']>=3:
