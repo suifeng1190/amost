@@ -1330,3 +1330,8 @@
 @media (prefers-reduced-motion: reduce) {
   .glide-select__menu, .glide-select__pill, .glide-select__chevron { transition: none; }
 }
+
+/* Agent 页版式：内容区加宽，模块注记移到字标右侧 */
+.page-main { width: min(1560px, 100%); }
+.page-head { justify-content: flex-start; gap: 44px; }
+.page-head .head-note { text-align: left; }
