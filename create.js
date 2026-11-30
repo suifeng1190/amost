@@ -4,20 +4,23 @@ import JSZip from './vendor/jszip.esm.js';
 import {mountShell} from './shell.js';
 import {requireSession, escapeHTML, toast} from './nav.js';
 import {sandbox, vaultPut, getSession, displayName} from './sandbox.js';
-import {LANGUAGES, STARTERS, analyzeCode, packageEntries, vscodeScaffold} from './suifeng.js';
+import {LANGUAGES, STARTERS, analyzeCode, analyzeSkillMd, skillMdTemplate, packageEntries, vscodeScaffold} from './suifeng.js';
 
 const $ = sel => document.querySelector(sel);
+const $$ = sel => [...document.querySelectorAll(sel)];
 const DRAFT_KEY = 'drafts.current';
 
 let record = null;
 let lastBlob = null;
 let typeTimer = null;
 
-const draft = sandbox.read(DRAFT_KEY, null);
+const draft = sandbox.read(DRAFT_KEY, null) || {};
 const state = {
-  name: draft?.name || 'my-skill',
-  language: draft?.language || 'python',
-  code: draft?.code ?? STARTERS.python
+  name: draft.name || 'my-skill',
+  language: draft.language || 'python',
+  mode: draft.mode === 'skillmd' ? 'skillmd' : 'code',
+  code: draft.code ?? STARTERS.python,
+  skillmd: draft.skillmd ?? ''
 };
 
 if (requireSession()) {
@@ -34,7 +37,13 @@ function init() {
   const nameInput = $('#skill-name');
   const codeArea = $('#code');
   nameInput.value = state.name;
-  codeArea.value = state.code;
+  if (state.mode === 'skillmd' && !state.skillmd.trim()) state.skillmd = skillMdTemplate(state.name);
+  codeArea.value = state.mode === 'skillmd' ? state.skillmd : state.code;
+  syncModeUI();
+
+  $$('.mode-switch [data-mode]').forEach(button => {
+    button.onclick = () => setMode(button.dataset.mode);
+  });
 
   select.onchange = () => {
     const previous = STARTERS[state.language];
@@ -52,7 +61,8 @@ function init() {
   };
 
   codeArea.addEventListener('input', () => {
-    state.code = codeArea.value;
+    if (state.mode === 'skillmd') state.skillmd = codeArea.value;
+    else state.code = codeArea.value;
     schedule({save: true});
   });
 
@@ -68,8 +78,13 @@ function init() {
   });
 
   $('#reset-template').onclick = () => {
-    codeArea.value = STARTERS[state.language] || '';
-    state.code = codeArea.value;
+    if (state.mode === 'skillmd') {
+      state.skillmd = skillMdTemplate(state.name);
+      codeArea.value = state.skillmd;
+    } else {
+      codeArea.value = STARTERS[state.language] || '';
+      state.code = codeArea.value;
+    }
     schedule({save: true});
     toast('已回到当前运行时的模板');
   };
@@ -92,20 +107,56 @@ function schedule({save = false} = {}) {
   analyzeNow.timer = setTimeout(analyzeNow, 260);
 }
 
+function currentText() {
+  return state.mode === 'skillmd' ? state.skillmd : state.code;
+}
+
+function syncModeUI() {
+  const select = $('#language');
+  const area = $('#code');
+  if (!select || !area) return;
+  select.disabled = state.mode === 'skillmd';
+  area.placeholder = state.mode === 'skillmd' ? '把 SKILL.md 写在这里：frontmatter、使用说明、示例…' : '';
+  document.querySelectorAll('.mode-switch [data-mode]').forEach(button => {
+    button.classList.toggle('active', button.dataset.mode === state.mode);
+  });
+}
+
+function setMode(mode) {
+  if (mode === state.mode) return;
+  state.mode = mode;
+  const area = $('#code');
+  if (mode === 'skillmd') {
+    if (!state.skillmd.trim()) state.skillmd = skillMdTemplate(state.name);
+    area.value = state.skillmd;
+  } else {
+    area.value = state.code;
+  }
+  syncModeUI();
+  schedule({save: true});
+}
+
 function updateMeta() {
-  const lines = state.code ? state.code.split(/\r?\n/).length : 0;
-  const bytes = new Blob([state.code]).size;
+  const text = currentText();
+  const lines = text ? text.split(/\r?\n/).length : 0;
+  const bytes = new Blob([text]).size;
   $('#editor-meta').textContent = `${lines} 行 · ${bytes} B · 草稿自动保存`;
 }
 
 function analyzeNow() {
   const name = state.name.trim() || 'my-skill';
-  record = analyzeCode({
-    name,
-    language: state.language,
-    code: state.code,
-    description: ''
-  });
+  if (state.mode === 'skillmd') {
+    if (!state.skillmd.trim()) {
+      record = null;
+      $('#recog-name').textContent = name.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'my-skill';
+      $('#recog-confidence').textContent = '—';
+      $('#recog-meter').style.width = '0%';
+      return;
+    }
+    record = analyzeSkillMd(name, state.skillmd);
+  } else {
+    record = analyzeCode({name, language: state.language, code: state.code, description: ''});
+  }
   renderRecognition(record);
 }
 
@@ -143,8 +194,8 @@ async function submit() {
     toast('名字太长，60 个字符以内');
     return;
   }
-  if (!state.code.trim()) {
-    toast('代码还是空的');
+  if (!currentText().trim()) {
+    toast(state.mode === 'skillmd' ? 'SKILL.md 还是空的' : '代码还是空的');
     return;
   }
 
@@ -155,10 +206,16 @@ async function submit() {
   try {
     analyzeNow();
     const rec = record;
-    const zip = new JSZip();
-    for (const [path, content] of Object.entries(packageEntries(rec, state.code))) {
-      zip.file(path, content);
+    let entries;
+    if (state.mode === 'skillmd') {
+      entries = {'SKILL.md': rec.manifest};
+      if (rec.code) entries[`main.${rec.ext}`] = rec.code;
+      entries['README.md'] = `# ${rec.name}\n\n${rec.summary}\n`;
+    } else {
+      entries = packageEntries(rec, state.code);
     }
+    const zip = new JSZip();
+    for (const [path, content] of Object.entries(entries)) zip.file(path, content);
     const blob = await zip.generateAsync({type: 'blob', compression: 'DEFLATE'});
     const id = `local-${rec.slug}-${Date.now()}`;
 
@@ -170,7 +227,7 @@ async function submit() {
       category: '我的新技能',
       description: rec.summary,
       body: rec.manifest,
-      files: 3,
+      files: Object.keys(entries).length,
       bytes: blob.size,
       parts: [],
       tags: rec.tags,
@@ -198,7 +255,7 @@ async function submit() {
     sandbox.write('skills', mine.slice(0, 60));
 
     lastBlob = blob;
-    renderResult(rec, blob, id);
+    renderResult(rec, blob, id, entries);
     toast(`已提交：${rec.slug}，沙盒副本 + 识别副本各一份`);
   } catch (error) {
     toast('提交失败：' + error.message);
@@ -208,14 +265,15 @@ async function submit() {
   }
 }
 
-function renderResult(rec, blob, id) {
+function renderResult(rec, blob, id, entries) {
+  const names = entries ? Object.keys(entries) : ['SKILL.md', 'main.' + rec.ext];
   const box = $('#result');
   box.className = 'result-stack';
   box.innerHTML = `
     <div class="copy-card">
       <span>COPY 01 / SANDBOX</span>
       <h4>沙盒副本</h4>
-      <p>${escapeHTML(rec.slug)}.zip · SKILL.md + main.${rec.ext}<br>已归到「我的新技能」，可直接导入、下载。</p>
+      <p>${escapeHTML(rec.slug)}.zip · ${escapeHTML(names.join(' + '))}<br>已归到「我的新技能」，可直接导入、下载。</p>
       <div class="copy-actions">
         <button data-act="download">下载 ZIP</button>
         <button data-act="library">去技能库</button>
@@ -312,8 +370,9 @@ function bindWorkspace() {
 async function downloadWorkspace() {
   if (!record) analyzeNow();
   const rec = record;
+  const source = state.mode === 'skillmd' ? (rec.code || '') : state.code;
   const zip = new JSZip();
-  for (const [path, content] of Object.entries(vscodeScaffold(rec, state.code))) {
+  for (const [path, content] of Object.entries(vscodeScaffold(rec, source))) {
     zip.file(path, content);
   }
   const blob = await zip.generateAsync({type: 'blob', compression: 'DEFLATE'});

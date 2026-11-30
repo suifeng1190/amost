@@ -539,3 +539,70 @@ export function vscodeScaffold(record, code) {
     }, null, 2)
   };
 }
+
+/* ── 直接写 SKILL.md 的模式 ───────────────────────────────── */
+
+const FENCE_LANG = {
+  py: 'python', python: 'python', js: 'javascript', javascript: 'javascript',
+  ts: 'typescript', typescript: 'typescript', cpp: 'cpp', 'c++': 'cpp',
+  cs: 'csharp', csharp: 'csharp', java: 'java', go: 'go', rust: 'rust',
+  html: 'html', sh: 'shell', bash: 'shell', shell: 'shell', sql: 'sql', json: 'json'
+};
+
+export function skillMdTemplate(name = 'my-skill') {
+  return `---
+name: ${name}
+description: 一句话说明这个技能解决什么问题。
+tags: 自定义
+---
+
+# ${name}
+
+## 什么时候用
+
+- 场景一
+- 场景二
+
+## 怎么做
+
+1. 第一步
+2. 第二步
+
+## 示例
+
+\`\`\`python
+print("hello orbit")
+\`\`\`
+`;
+}
+
+export function analyzeSkillMd(fallbackName, markdown) {
+  const md = String(markdown || '');
+  const nameMatch = md.match(/^name:[ \t]*["']?([^\r\n"']+)/m);
+  const descMatch = md.match(/^description:[ \t]*["']?([^\r\n]+)/m);
+  const fence = md.match(/```([a-zA-Z+#]*)\s*\n([\s\S]*?)```/);
+  const code = fence ? fence[2] : '';
+  const fenceLang = fence && fence[1] ? FENCE_LANG[fence[1].toLowerCase()] || '' : '';
+  const rawName = (nameMatch ? nameMatch[1].trim() : '') || fallbackName || 'my-skill';
+
+  const rec = analyzeCode({
+    name: rawName,
+    language: fenceLang,
+    code: code || md,
+    description: descMatch ? descMatch[1].trim() : ''
+  });
+
+  const slugBase = rawName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 42);
+  rec.mode = 'skillmd';
+  rec.manifest = md;
+  rec.name = rawName;
+  rec.slug = slugBase || rec.slug;
+  rec.code = code;
+  rec.ext = code ? rec.ext : 'md';
+  rec.languageLabel = code ? rec.languageLabel : 'Markdown';
+  rec.runtime = code ? rec.runtime : '文档（无需运行）';
+  rec.lineCount = md.split(/\r?\n/).length;
+  rec.bytes = new Blob([md]).size;
+  rec.tags = [...new Set(['skill.md', ...rec.tags])].slice(0, 7);
+  return rec;
+}

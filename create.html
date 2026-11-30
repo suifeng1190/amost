@@ -27,6 +27,10 @@
       <div class="create-grid">
         <section class="editor-card" aria-label="技能代码编辑器">
           <div class="editor-top">
+            <div class="mode-switch" role="group" aria-label="创建模式">
+              <button type="button" data-mode="code" class="active">写代码</button>
+              <button type="button" data-mode="skillmd">写 SKILL.md</button>
+            </div>
             <input class="field-input name-field" id="skill-name" placeholder="skill-name（字母、数字、- 和 _）" aria-label="技能名称" spellcheck="false">
             <label class="lang-select">
               <span class="sr-only">运行环境</span>
