@@ -555,6 +555,8 @@
   background: transparent;
   color: var(--muted);
   cursor: pointer;
+  z-index: 3;
+  pointer-events: auto;
   transition: color 0.16s, background 0.16s;
 }
 .eye-button:hover { color: var(--ink); background: #00000008; }
