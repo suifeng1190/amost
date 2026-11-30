@@ -1,10 +1,9 @@
 /* ── 创建页：写代码 → suifeng 识别 → 两份产物 ───────────────────── */
 
-import {uploadFile,fileBlob} from './auth-client.js';
-import JSZip from './vendor/zip.js';
+import JSZip from './vendor/jszip.esm.js';
 import {mountShell} from './shell.js';
 import {requireSession, escapeHTML, toast} from './nav.js';
-import {sandbox, getSession, displayName} from './sandbox.js';
+import {sandbox, vaultPut, getSession, displayName} from './sandbox.js';
 import {LANGUAGES, STARTERS, analyzeCode, analyzeSkillMd, skillMdTemplate, packageEntries, vscodeScaffold} from './suifeng.js';
 
 const $ = sel => document.querySelector(sel);
@@ -12,6 +11,7 @@ const $$ = sel => [...document.querySelectorAll(sel)];
 const DRAFT_KEY = 'drafts.current';
 
 let record = null;
+let lastBlob = null;
 let typeTimer = null;
 
 const draft = sandbox.read(DRAFT_KEY, null) || {};
@@ -217,8 +217,26 @@ async function submit() {
     const zip = new JSZip();
     for (const [path, content] of Object.entries(entries)) zip.file(path, content);
     const blob = await zip.generateAsync({type: 'blob', compression: 'DEFLATE'});
-    const saved = await uploadFile(blob, rec.slug + ".zip", "skill");
-    const id = saved.id;
+    const id = `local-${rec.slug}-${Date.now()}`;
+
+    await vaultPut({
+      id,
+      name: rec.name,
+      callName: rec.slug,
+      categoryId: 'local',
+      category: '我的新技能',
+      description: rec.summary,
+      body: rec.manifest,
+      files: Object.keys(entries).length,
+      bytes: blob.size,
+      parts: [],
+      tags: rec.tags,
+      local: true,
+      origin: 'create',
+      owner: sandbox.id,
+      createdAt: Date.now(),
+      blob
+    });
 
     const recognized = sandbox.read('recognized', []);
     recognized.unshift({...rec, id, owner: sandbox.id});
@@ -236,8 +254,9 @@ async function submit() {
     });
     sandbox.write('skills', mine.slice(0, 60));
 
-    renderResult(rec, id, entries);
-    if(saved.notes.length) toast(saved.notes.join('，')); else toast(`已提交：${rec.slug}，沙盒副本 + 识别副本各一份`);
+    lastBlob = blob;
+    renderResult(rec, blob, id, entries);
+    toast(`已提交：${rec.slug}，沙盒副本 + 识别副本各一份`);
   } catch (error) {
     toast('提交失败：' + error.message);
   } finally {
@@ -246,7 +265,7 @@ async function submit() {
   }
 }
 
-function renderResult(rec, id, entries) {
+function renderResult(rec, blob, id, entries) {
   const names = entries ? Object.keys(entries) : ['SKILL.md', 'main.' + rec.ext];
   const box = $('#result');
   box.className = 'result-stack';
@@ -270,7 +289,7 @@ function renderResult(rec, id, entries) {
       </div>
     </div>`;
 
-  box.querySelector('[data-act="download"]').onclick = async () => {try {downloadBlob(await fileBlob(id), `${rec.slug}.zip`);} catch(e){toast(e.message);}};
+  box.querySelector('[data-act="download"]').onclick = () => downloadBlob(blob, `${rec.slug}.zip`);
   box.querySelector('[data-act="library"]').onclick = () => location.assign(`library.html?q=${encodeURIComponent(rec.slug)}`);
   box.querySelector('[data-act="manifest"]').onclick = () => showManifest(rec);
   box.querySelector('[data-act="report"]').onclick = () => {
