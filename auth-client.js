@@ -11,15 +11,34 @@
 export const AUTH_API = '';
 export const GOOGLE_CLIENT_ID = '';
 
-export const isLive = () => Boolean(AUTH_API);
+/* 临时换地址：在网址后面带 ?api=https://xxx.trycloudflare.com 即可，
+   会记在本浏览器里；带 ?api=off 清除。隧道域名每次重开都会变，用这个最省事。 */
+const OVERRIDE_KEY = 'tmy-auth-api';
+
+function resolveApi() {
+  try {
+    const flag = new URLSearchParams(location.search).get('api');
+    if (flag) {
+      if (flag === 'off' || flag === 'reset') localStorage.removeItem(OVERRIDE_KEY);
+      else localStorage.setItem(OVERRIDE_KEY, flag.replace(/\/+$/, ''));
+    }
+    return AUTH_API || localStorage.getItem(OVERRIDE_KEY) || '';
+  } catch {
+    return AUTH_API;
+  }
+}
+
+export const API_BASE = resolveApi();
+
+export const isLive = () => Boolean(API_BASE);
 
 /* ── 请求封装 ─────────────────────────────────────────────── */
 
 async function api(path, payload, token) {
-  if (!AUTH_API) throw new Error('还没有连接认证服务');
+  if (!API_BASE) throw new Error('还没有连接认证服务');
   let response;
   try {
-    response = await fetch(`${AUTH_API}${path}`, {
+    response = await fetch(`${API_BASE}${path}`, {
       method: path === '/api/health' ? 'GET' : 'POST',
       headers: {
         ...(payload ? {'content-type': 'application/json'} : {}),
@@ -56,7 +75,7 @@ function withCode(error, code, message) {
 let healthCache = null;
 
 export async function health(force = false) {
-  if (!AUTH_API) return {ok: false, providers: {}};
+  if (!API_BASE) return {ok: false, providers: {}};
   if (healthCache && !force) return healthCache;
   try {
     healthCache = await api('/api/health');
@@ -103,7 +122,7 @@ export function me(token) {
 }
 
 export function logout(token) {
-  if (!AUTH_API || !token) return Promise.resolve({ok: true});
+  if (!API_BASE || !token) return Promise.resolve({ok: true});
   return api('/api/logout', {}, token).catch(() => ({ok: true}));
 }
 
@@ -166,7 +185,7 @@ export function renderGoogleButton(host, options = {}) {
 /* ── 提示文案 ─────────────────────────────────────────────── */
 
 export function describeMode() {
-  return AUTH_API
+  return API_BASE
     ? {mode: 'live', label: 'LIVE', text: '已连接真实认证服务：验证码会发到你的邮箱或手机。'}
     : {mode: 'demo', label: 'DEMO', text: '演示模式：验证码在本机生成并自动填入，接入 Worker 后自动变为真实发送。'};
 }
