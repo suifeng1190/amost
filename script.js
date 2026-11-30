@@ -1,5 +1,3 @@
-import '../css/style.css';
-import '../css/magnetic-button.css';
 import {attachMagneticButton} from './magnetic-button.js';
 import JSZip from 'jszip';
 import {createOrb} from './orb.js';

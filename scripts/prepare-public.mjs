@@ -10,7 +10,8 @@ const catalog={updatedAt:source.updatedAt,total:skills.length,categories:source.
 const files=new Map();
 function add(rel,data){files.set(rel,Buffer.isBuffer(data)?data:Buffer.from(data));}
 function collect(dir){const full=path.join(root,dir);for(const entry of fs.readdirSync(full,{withFileTypes:true})){const rel=dir+'/'+entry.name;if(entry.isDirectory())collect(rel);else if(!entry.name.startsWith('.')&&!/\.(?:zip|part\d+|log|pem|key)$/i.test(entry.name))add(rel,fs.readFileSync(path.join(root,rel)));}}
-for(const dir of ['html','js','css','scripts'])collect(dir);
+collect('scripts');
+for(const name of fs.readdirSync(root))if(/\.(?:html|js|css)$/.test(name))add(name,fs.readFileSync(path.join(root,name)));
 if(fs.existsSync(path.join(root,'.github')))collect('.github');
 for(const name of ['package.json','package-lock.json','vite.config.js','AGENTS.md'])if(fs.existsSync(path.join(root,name)))add(name,fs.readFileSync(path.join(root,name)));
 add('asset/catalog.json',JSON.stringify(catalog));add('asset/favicon.svg',fs.readFileSync(path.join(root,'asset/favicon.svg')));

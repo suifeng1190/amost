@@ -3,6 +3,6 @@ import path from 'node:path';
 
 export default defineConfig({
   publicDir:'asset',
-  plugins:[{name:'amost-page-routes',configureServer(server){server.middlewares.use((req,res,next)=>{const route=req.url?.split('?')[0];if(['/','/index.html','/qa-library'].includes(route))req.url='/html/index.html';if(['/library','/library/'].includes(route))req.url='/html/library.html';next();});}}],
-  build:{rolldownOptions:{input:{home:path.resolve('html/index.html'),library:path.resolve('html/library.html')},output:{entryFileNames:'js/[name]-[hash].js',chunkFileNames:'js/[name]-[hash].js',assetFileNames:asset=>asset.name?.endsWith('.css')?'css/[name]-[hash][extname]':'asset/[name]-[hash][extname]'}}},
+  plugins:[{name:'amost-page-routes',configureServer(server){server.middlewares.use((req,res,next)=>{const route=req.url?.split('?')[0];if(route==='/qa-library')req.url='/index.html';if(['/library','/library/'].includes(route))req.url='/library.html';next();});}}],
+  build:{rolldownOptions:{input:{home:path.resolve('index.html'),library:path.resolve('library.html')},output:{entryFileNames:'[name]-[hash].js',chunkFileNames:'chunk-[name]-[hash].js',assetFileNames:'[name]-[hash][extname]'}}},
 });

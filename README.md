@@ -5,10 +5,16 @@
 ## 文件结构
 
 ```text
-asset/    公开技能目录和网页素材
-html/     首页与技能库页面
-js/       场景、交互、入口与按钮逻辑
-css/      网页样式和磁吸按钮样式
+index.html           首页 HTML 代码
+library.html         技能库 HTML 代码
+script.js            主交互 JavaScript 代码
+style.css            页面 CSS 代码
+orb.js               液态星球场景代码
+liquid-material.js   液态形变与法线代码
+magnetic-button.js   磁吸按钮代码
+magnetic-button.css  磁吸按钮样式
+gate-rules.js        通行校验逻辑
+asset/               实际素材与公开技能目录
 scripts/  构建、技能目录导出和 GitHub 同步工具
 skills/   本项目原创的磁吸按钮技能说明及复用代码
 ```
