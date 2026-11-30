@@ -7,6 +7,7 @@
 import {createOrb} from './orb.js';
 import {validSession} from './gate-rules.js';
 import {saveSession, isLoggedIn} from './sandbox.js';
+import * as live from './auth-client.js';
 
 const ENTRY_KEY = 'tmy-entry';
 const USER_KEY = 'tmy-user';
@@ -96,6 +97,34 @@ function currentUser() {
 function signIn(user) {
   /* 长期会话：同一浏览器下次打开直接是登录态，不再走验证码 */
   saveSession({...user, method: user.method || 'code'});
+}
+
+/* 真实服务的登录收尾：带上服务端签发的 token */
+function enter(result, account, channel, method) {
+  const who = (result && result.account) || account;
+  signIn({
+    account: who,
+    channel,
+    method,
+    ...(result && result.token ? {token: result.token, live: true, expiresAt: result.expiresAt} : {})
+  });
+  saveAccount(who, {lastLoginAt: Date.now()});
+  setTimeout(() => location.assign(nextPage()), result ? 460 : 620);
+}
+
+async function liveCall(button, errorBox, busyText, run, onError) {
+  const label = button.textContent;
+  button.dataset.busy = 'true';
+  button.textContent = busyText;
+  try {
+    await run();
+  } catch (error) {
+    button.dataset.busy = 'false';
+    button.textContent = label;
+    const message = error.message || '没有成功，再试一次。';
+    if (errorBox) errorBox.textContent = message;
+    if (typeof onError === 'function') onError(error);
+  }
 }
 
 /* ── 验证码（演示实现） ───────────────────────────────────── */
@@ -273,6 +302,17 @@ async function handleLogin(event) {
       shake(passwordInput);
       return;
     }
+    if (live.isLive()) {
+      await liveCall(submit, errorBox, '正在登录…', async () => {
+        const result = await live.passwordLogin({channel, account: value, password});
+        enter(result, value, channel, 'password');
+      }, () => {
+        markInvalid(passwordInput, true);
+        shake(passwordInput);
+        buzz();
+      });
+      return;
+    }
     const record = findAccount(value);
     if (!record) {
       errorBox.textContent = '这个账号还没有注册，先创建一个吧。';
@@ -291,6 +331,22 @@ async function handleLogin(event) {
     }
   } else {
     const codeInput = $('#login-code');
+    if (live.isLive()) {
+      await liveCall(submit, errorBox, '正在登录…', async () => {
+        const result = await live.verifyCode({
+          purpose: 'login',
+          channel,
+          account: value,
+          code: codeInput.value.trim()
+        });
+        enter(result, value, channel, 'code');
+      }, () => {
+        markInvalid(codeInput, true);
+        shake(codeInput);
+        buzz();
+      });
+      return;
+    }
     const problem = verifyCode('login', value, codeInput.value);
     if (problem) {
       errorBox.textContent = problem;
@@ -304,9 +360,7 @@ async function handleLogin(event) {
 
   submit.dataset.busy = 'true';
   submit.textContent = '正在进入星球…';
-  signIn({account: value, channel, method: loginMode === 'password' ? 'password' : 'code'});
-  saveAccount(value, {lastLoginAt: Date.now()});
-  setTimeout(() => location.assign(nextPage()), 620);
+  enter(null, value, channel, loginMode === 'password' ? 'password' : 'code');
 }
 
 /* ── 提交：注册 ───────────────────────────────────────────── */
@@ -328,6 +382,47 @@ async function handleRegister(event) {
   markInvalid(input, false);
 
   const codeInput = $('#register-code');
+  const passwordInput = $('#register-password');
+  const confirmInput = $('#register-confirm');
+  const password = passwordInput.value;
+  const confirm = confirmInput.value;
+
+  const weak = checkPassword(password);
+  if (weak) {
+    errorBox.textContent = weak;
+    shake(passwordInput);
+    return;
+  }
+  if (password !== confirm) {
+    errorBox.textContent = '两次输入的密码不一致。';
+    shake(confirmInput);
+    return;
+  }
+
+  if (live.isLive()) {
+    if (!CODE_RE.test(codeInput.value.trim())) {
+      errorBox.textContent = '请填写 6 位验证码。';
+      markInvalid(codeInput, true);
+      shake(codeInput);
+      return;
+    }
+    await liveCall(submit, errorBox, '正在创建…', async () => {
+      const result = await live.verifyCode({
+        purpose: 'register',
+        channel,
+        account: value,
+        code: codeInput.value.trim(),
+        password
+      });
+      toast('账号已创建，正在进入技能库');
+      enter(result, value, channel, 'register');
+    }, () => {
+      markInvalid(codeInput, true);
+      shake(codeInput);
+    });
+    return;
+  }
+
   const problem = verifyCode('register', value, codeInput.value);
   if (problem) {
     errorBox.textContent = problem;
@@ -337,19 +432,6 @@ async function handleRegister(event) {
   }
   markInvalid(codeInput, false);
 
-  const password = $('#register-password').value;
-  const confirm = $('#register-confirm').value;
-  const weak = checkPassword(password);
-  if (weak) {
-    errorBox.textContent = weak;
-    shake($('#register-password'));
-    return;
-  }
-  if (password !== confirm) {
-    errorBox.textContent = '两次输入的密码不一致。';
-    shake($('#register-confirm'));
-    return;
-  }
   if (findAccount(value)) {
     errorBox.textContent = '这个账号已经注册过了，直接登录即可。';
     shake(input);
@@ -383,6 +465,46 @@ async function handleReset(event) {
   markInvalid(input, false);
 
   const codeInput = $('#reset-code');
+  const passwordInput = $('#reset-password');
+  const confirmInput = $('#reset-confirm');
+  const password = passwordInput.value;
+  const confirm = confirmInput.value;
+
+  const weak = checkPassword(password);
+  if (weak) {
+    errorBox.textContent = weak;
+    shake(passwordInput);
+    return;
+  }
+  if (password !== confirm) {
+    errorBox.textContent = '两次输入的密码不一致。';
+    shake(confirmInput);
+    return;
+  }
+
+  if (live.isLive()) {
+    if (!CODE_RE.test(codeInput.value.trim())) {
+      errorBox.textContent = '请填写 6 位验证码。';
+      markInvalid(codeInput, true);
+      shake(codeInput);
+      return;
+    }
+    await liveCall(submit, errorBox, '正在重置…', async () => {
+      await live.verifyCode({
+        purpose: 'reset',
+        channel,
+        account: value,
+        code: codeInput.value.trim(),
+        password
+      });
+      finishReset(channel, value, submit);
+    }, () => {
+      markInvalid(codeInput, true);
+      shake(codeInput);
+    });
+    return;
+  }
+
   const problem = verifyCode('reset', value, codeInput.value);
   if (problem) {
     errorBox.textContent = problem;
@@ -392,23 +514,13 @@ async function handleReset(event) {
   }
   markInvalid(codeInput, false);
 
-  const password = $('#reset-password').value;
-  const confirm = $('#reset-confirm').value;
-  const weak = checkPassword(password);
-  if (weak) {
-    errorBox.textContent = weak;
-    shake($('#reset-password'));
-    return;
-  }
-  if (password !== confirm) {
-    errorBox.textContent = '两次输入的密码不一致。';
-    shake($('#reset-confirm'));
-    return;
-  }
-
   submit.dataset.busy = 'true';
   submit.textContent = '正在重置…';
   saveAccount(value, {channel, passwordHash: await hashPassword(password), resetAt: Date.now()});
+  finishReset(channel, value, submit);
+}
+
+function finishReset(channel, value, submit) {
   setTimeout(() => {
     submit.dataset.busy = 'false';
     submit.textContent = '重置密码';
@@ -423,7 +535,7 @@ async function handleReset(event) {
 
 /* ── 发送验证码 ───────────────────────────────────────────── */
 
-function handleSendCode(button) {
+async function handleSendCode(button) {
   const purpose = button.dataset.send;
   const {channel, input, value} = currentAccount(purpose);
   const errorBox = $(`#${purpose}-error`);
@@ -436,6 +548,39 @@ function handleSendCode(button) {
   }
   markInvalid(input, false);
   if (errorBox) errorBox.textContent = '';
+
+  /* 真实模式：交给 Worker 发，验证码不进浏览器 */
+  if (live.isLive()) {
+    const hint = $(`#hint-${purpose}`);
+    const label = button.textContent;
+    button.disabled = true;
+    button.textContent = '发送中…';
+    try {
+      const result = await live.sendCode({purpose, channel, account: value});
+      button.disabled = false;
+      button.textContent = label;
+      startCooldown(button);
+      if (hint) {
+        hint.textContent = result.devCode
+          ? `测试模式验证码 ${result.devCode}（5 分钟内有效）`
+          : `验证码已发到 ${result.masked}，5 分钟内有效。`;
+        hint.hidden = false;
+      }
+      if (result.devCode) {
+        const codeInput = $(`#${purpose}-code`);
+        if (codeInput) codeInput.value = result.devCode;
+      }
+      toast(`验证码已发送到 ${result.masked}`, 5000);
+      const codeInput = $(`#${purpose}-code`);
+      if (codeInput) codeInput.focus({preventScroll: true});
+    } catch (error) {
+      button.disabled = false;
+      button.textContent = label;
+      if (errorBox) errorBox.textContent = error.message;
+      toast(error.message, 5200);
+    }
+    return;
+  }
 
   const code = issueCode(purpose, value);
   startCooldown(button);
@@ -453,9 +598,28 @@ function handleSendCode(button) {
   toast(`验证码已生成：${code}　演示环境直接填入`, 6000);
 }
 
-/* ── 第三方登录（本地模拟） ───────────────────────────────── */
+/* ── 第三方登录 ───────────────────────────────────────────── */
+
+async function googleCredential(credential) {
+  toast('正在向认证服务确认 Google 身份…');
+  $$('[data-oauth]').forEach(btn => (btn.disabled = true));
+  try {
+    const result = await live.googleLogin(credential);
+    toast('Google 授权成功，正在进入技能库');
+    enter(result, result.account, 'google', 'oauth');
+  } catch (error) {
+    $$('[data-oauth]').forEach(btn => (btn.disabled = false));
+    toast(error.message || 'Google 登录没有成功', 5200);
+  }
+}
 
 function handleOAuth(provider) {
+  if (provider === 'google' && live.isLive() && live.GOOGLE_CLIENT_ID) {
+    toast('正在打开 Google 授权…');
+    if (window.google?.accounts?.id) window.google.accounts.id.prompt();
+    return;
+  }
+
   const demoAccounts = {google: 'demo@gmail.com', apple: 'demo@icloud.com'};
   const labels = {google: 'Google', apple: 'Apple'};
   toast(`正在通过 ${labels[provider]} 授权（本地模拟）`);
@@ -540,10 +704,55 @@ function bootOrb() {
   }
 }
 
+/* ── 模式标识与真实服务接线 ───────────────────────────────── */
+
+async function bootLive() {
+  const mode = live.describeMode();
+  const badge = $('.demo-badge');
+  if (badge) {
+    badge.classList.toggle('is-live', mode.mode === 'live');
+    badge.innerHTML = `<i></i>${mode.mode === 'live' ? 'LIVE MODE' : 'DEMO MODE'}`;
+  }
+  const modeNote = $('#auth-mode');
+  if (modeNote) {
+    modeNote.textContent = mode.text;
+    modeNote.dataset.mode = mode.mode;
+  }
+  if (!live.isLive()) return;
+
+  const socialNote = $('.social-note');
+  if (socialNote) {
+    socialNote.textContent = 'Google 凭据由 Google 直接签发，认证服务验签后建立会话；Apple 需要开发者账号，暂留演示。';
+  }
+
+  const caps = await live.health(true);
+  const googleReady = live.GOOGLE_CLIENT_ID && (!caps.providers || caps.providers.google !== false);
+  if (!googleReady) {
+    if (socialNote && live.GOOGLE_CLIENT_ID === '') {
+      socialNote.textContent = '认证服务已连接，但还没填 GOOGLE_CLIENT_ID，Google 按钮暂时仍是演示。';
+    }
+    return;
+  }
+
+  const slot = $('#google-slot');
+  const googleButton = $('[data-oauth="google"]');
+  try {
+    await live.initGoogle(live.GOOGLE_CLIENT_ID, googleCredential);
+    if (slot) {
+      slot.hidden = false;
+      const painted = live.renderGoogleButton(slot, {width: Math.min(slot.clientWidth || 360, 360)});
+      if (painted && googleButton) googleButton.hidden = true;
+    }
+  } catch (error) {
+    toast(error.message || 'Google 授权脚本没能加载', 5200);
+  }
+}
+
 function init() {
   if (!guard()) return;
   bind();
   bootOrb();
+  bootLive();
   const params = new URLSearchParams(location.search);
   const view = params.get('view');
   if (view && VIEW_COPY[view]) showView(view);

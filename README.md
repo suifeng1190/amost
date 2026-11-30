@@ -113,15 +113,20 @@ GitHub Pages：Settings → Pages → Source 选 `Deploy from a branch` → 分�
 
 ## 关于验证码（重要）
 
-本站是纯静态站点，**没有后端**，因此验证码无法真实发送，外接模型也无法在服务端保管密钥：
+默认是**演示模式**：纯静态站点没有后端，验证码在浏览器本机生成，5 分钟有效，会直接显示在输入框下方并自动填入；账号、密码散列、登录状态只写入本浏览器的 `localStorage`；第三方登录为模拟授权。
 
-- 验证码在浏览器本机生成，5 分钟有效，会直接显示在输入框下方并自动填入；
-- 账号、密码散列、登录状态只写入本浏览器的 `localStorage`；
-- 第三方登录为模拟授权，不会真的连接 Google / Apple；
-- 外部模型密钥保存在本机沙盒，请勿在公共电脑上保存。
+要变成**真实发送**，接上仓库外的 `worker/orbit-auth.js`（Cloudflare Worker，见 `worker/README.md`），然后只改 `auth-client.js` 顶部两行：
 
-要换成真实登录，只需把 `auth.js` 里的 `issueCode` / `verifyCode` / `signIn` / `handleOAuth` 换成后端接口，页面与交互不用改。
+```js
+export const AUTH_API = 'https://orbit-auth.<你的>.workers.dev';
+export const GOOGLE_CLIENT_ID = 'xxxx.apps.googleusercontent.com';
+```
+
+改完刷新登录页：角标 `DEMO MODE → LIVE MODE`，验证码真的发到邮箱/手机，输错 5 次锁定，Google 凭据由 Worker 验签后签发会话。留空则一切照旧，退不回坏状态。
+
+- 手机短信需要 Twilio（国内个人难开短信签名）；
+- Apple 登录需要开发者账号与自定义域名，后端已就绪，前端暂留演示。
 
 ## 数据与隐私
 
-收藏、最近查看、草稿、创建/导入的技能包、Agent 设置与登录状态只保存在当前浏览器本地（`localStorage` / IndexedDB），不会上传到任何服务器。密码以 SHA-256 散列存储，但仍属演示级实现，不要用于真实账号。
+收藏、最近查看、草稿、创建/导入的技能包、Agent 设置与登录状态只保存在当前浏览器本地（`localStorage` / IndexedDB），不会上传到任何服务器。密码以 SHA-256 散列存储，但仍属演示级实现，不要用于真实账号；接入 Worker 后密码改为 PBKDF2 存服务端，本地不再保留。

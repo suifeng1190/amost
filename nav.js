@@ -4,6 +4,7 @@
    ------------------------------------------------------------------ */
 
 import {isLoggedIn, getSession, clearSession, displayName} from './sandbox.js';
+import {logout as revokeSession} from './auth-client.js';
 
 export const NAV_ITEMS = [
   {id: 'skills', label: '技能', href: 'library.html', auth: true},
@@ -96,6 +97,8 @@ export function bindAccountButton(onExit) {
     dialog.querySelector('.orbit-dialog-close').onclick = () => dialog.close();
     dialog.addEventListener('close', () => dialog.remove());
     dialog.querySelector('#sign-out').onclick = () => {
+      const session = getSession();
+      if (session && session.token) revokeSession(session.token);
       clearSession();
       if (typeof onExit === 'function') onExit();
       else location.assign('index.html');

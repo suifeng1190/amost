@@ -54,6 +54,8 @@
         <h1 class="auth-title">登录你的星球</h1>
         <p class="auth-sub">用邮箱或手机号获取验证码即可进入，也可以用 Google、Apple 直接登录。</p>
 
+        <div id="google-slot" class="google-slot" hidden></div>
+
         <div class="social-row">
           <button class="social-btn" type="button" data-oauth="google" aria-label="使用 Google 账户继续">
             <svg viewBox="0 0 48 48" aria-hidden="true">
@@ -72,7 +74,8 @@
             Apple
           </button>
         </div>
-        <p class="social-note">DEMO：第三方登录走本地模拟授权，接入真实 OAuth 需配置后端回调。</p>
+        <p class="social-note">演示模式：第三方登录走本地模拟授权，接入真实 OAuth 需配置后端回调。</p>
+        <p class="auth-mode" id="auth-mode" data-mode="demo">演示模式：验证码在本机生成并自动填入。</p>
 
         <div class="auth-divider">或使用账号登录</div>
 

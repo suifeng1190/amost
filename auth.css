@@ -200,6 +200,41 @@
   color: #a3a49b;
 }
 
+/* Google 官方按钮位（接入真实 OAuth 后替换本地按钮） */
+.google-slot {
+  display: flex;
+  justify-content: center;
+  min-height: 0;
+  margin: 0 0 12px;
+  overflow: hidden;
+}
+
+.google-slot[hidden] { display: none; }
+
+/* 认证模式提示：演示 / 已连接 */
+.auth-mode {
+  margin: 8px 0 0;
+  font-family: var(--mono);
+  font-size: 10px;
+  line-height: 1.75;
+  letter-spacing: 0.03em;
+  color: #a8ab9d;
+}
+
+.auth-mode[data-mode='live'] { color: #5f7d4d; }
+.auth-mode[data-mode='demo'] { color: #a8ab9d; }
+
+.demo-badge.is-live {
+  border-color: #c3d2b5;
+  background: #edf3e4;
+  color: #4f6b3d;
+}
+
+.demo-badge.is-live i {
+  background: #7ba65a;
+  box-shadow: 0 0 0 3px #7ba65a26;
+}
+
 .auth-divider {
   display: flex;
   align-items: center;
