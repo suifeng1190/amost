@@ -1,6 +1,6 @@
-import {api,cloudAuth} from './auth-client.js';
+import {api} from './auth-client.js';
 const form=document.querySelector('#account-form');
-const {account,password,confirmPassword,email,code}=form.elements;
+const {password,confirmPassword,email,code}=form.elements;
 const message=document.querySelector('#auth-message');
 const codeStatus=document.querySelector('#code-status');
 const registrationFields=document.querySelector('#registration-fields');
@@ -16,14 +16,6 @@ let cooldownTimer;
 const cooldownKey='amost-register-code-cooldown';
 try { cooldownEnd=Number(sessionStorage.getItem(cooldownKey)) || 0; } catch {}
 const passwordPolicy='新密码至少 8 位，必须同时包含英文字母和数字，可加英文键盘符号。';
-if(cloudAuth){
-  document.querySelector('label[for="account"]').textContent='邮箱账号';
-  account.type='email';
-  account.maxLength=254;
-  account.autocomplete='username';
-  email.closest('.field').hidden=true;
-  email.disabled=true;
-}
 message.textContent=sessionStorage.getItem('amost-login-notice')||'';
 sessionStorage.removeItem('amost-login-notice');
 
@@ -65,25 +57,24 @@ toggle.onclick=()=>{
   updateCountdown();
 };
 
-for(const input of [account,email]){
-  input.addEventListener('input',()=>{
-    code.value='';
-    codeStatus.textContent='';
-  });
-}
+email.addEventListener('input',()=>{
+  code.value='';
+  codeStatus.textContent='';
+});
 
 sendCode.onclick=async()=>{
   if(!register || sending || Date.now()<cooldownEnd)return;
-  if(!account.reportValidity() || (!cloudAuth && !email.reportValidity()))return;
+  if(!email.reportValidity())return;
   sending=true;
   toggle.disabled=true;
   submit.disabled=true;
-  account.readOnly=email.readOnly=true;
+  email.readOnly=true;
   codeStatus.textContent='';
   code.value='';
   updateCountdown();
   try {
-    const result=await post('register-code',{account:account.value.trim(),email:cloudAuth?account.value.trim():email.value.trim()});
+    const address=email.value.trim();
+    const result=await post('register-code',{account:address,email:address});
     startCountdown(result.retryAfter);
     codeStatus.textContent='验证码已发到邮箱，5 分钟内有效。';
     code.focus();
@@ -93,7 +84,7 @@ sendCode.onclick=async()=>{
   } finally {
     sending=false;
     toggle.disabled=submit.disabled=false;
-    account.readOnly=email.readOnly=false;
+    email.readOnly=false;
     updateCountdown();
   }
 };
@@ -112,9 +103,10 @@ form.onsubmit=async event=>{
     confirmPassword.focus();
     return;
   }
-  const payload={account:account.value.trim(),password:value};
+  const address=email.value.trim();
+  const payload={account:address,password:value};
   if(register)Object.assign(payload,{
-    confirmPassword:confirmPassword.value,email:email.value.trim(),code:code.value.trim(),
+    confirmPassword:confirmPassword.value,email:address,code:code.value.trim(),
   });
   submit.disabled=true;toggle.disabled=true;message.textContent='';updateCountdown();
   try{

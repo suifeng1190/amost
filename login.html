@@ -44,8 +44,8 @@
       <h1 class="auth-title" id="auth-title">登录你的沙盒</h1>
       <form id="account-form">
         <div class="field">
-          <label for="account">账号</label>
-          <input id="account" name="account" autocomplete="username" required minlength="3" maxlength="64">
+          <label for="email">邮箱</label>
+          <input id="email" name="email" type="email" autocomplete="username" required maxlength="254" placeholder="you@example.com">
         </div>
         <div class="field">
           <label for="password">密码</label>
@@ -55,10 +55,6 @@
           <div class="field">
             <label for="confirm-password">确认密码</label>
             <input id="confirm-password" name="confirmPassword" type="password" autocomplete="new-password" required maxlength="256">
-          </div>
-          <div class="field">
-            <label for="email">邮箱</label>
-            <input id="email" name="email" type="email" autocomplete="email" required maxlength="254">
           </div>
           <div class="field">
             <label for="code">邮箱验证码</label>
