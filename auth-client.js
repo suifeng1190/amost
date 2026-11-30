@@ -1,34 +1,155 @@
-// For a separately hosted static site, set this in source to your own HTTPS API origin.
-// Never accept an API endpoint from a visitor's URL or browser storage.
-const API_ORIGIN = 'https://auth.withwind.cn';
+// Static deployments use the deployed authentication Worker.
+export const cloudAuth = !['localhost','127.0.0.1','[::1]'].includes(location.hostname);
+const API_ORIGIN = cloudAuth ? 'https://auth.withwind.cn' : '';
+const FILE_API_ORIGIN = 'https://files.withwind.cn';
+const SESSION_KEY = 'amost-cloud-session';
 let accountId = '';
 export function bindAccount(id) { accountId = id || ''; }
 
-export async function api(route, {method='GET', body, headers={}, binary=false}={}) {
+function cloudSession() {
+  try {
+    const session = JSON.parse(sessionStorage.getItem(SESSION_KEY) || 'null');
+    if(session?.token && session.expiresAt > Date.now())return session;
+  } catch {}
+  return null;
+}
+
+async function workerRequest(route, payload, token) {
   const response = await fetch(API_ORIGIN + '/api/' + route, {
-    method, body, credentials:'include', cache:'no-store',
-    headers:{'X-Amost-Request':'1', ...(accountId?{'X-Amost-Account':accountId}:{}), ...headers}
+    method: payload === undefined ? 'GET' : 'POST',
+    credentials:'omit',
+    cache:'no-store',
+    headers:{
+      ...(payload !== undefined ? {'Content-Type':'application/json'} : {}),
+      ...(token ? {Authorization:'Bearer ' + token} : {}),
+    },
+    body:payload === undefined ? undefined : JSON.stringify(payload),
   });
-  if (response.ok && binary) return response.blob();
-  const data = await response.json().catch(()=>null);
-  if (!data || !response.ok) {
-    const error = new Error(data?.message || '账号服务未连接。请使用本机服务地址，或由站长配置同源 HTTPS 后端。');
+  const data = await response.json();
+  if(!response.ok || data.ok === false){
+    const error = new Error(data.message || '认证服务暂不可用');
+    error.status = response.status;
+    error.retryAfter = data.error === 'too_frequent' ? 60 : undefined;
+    throw error;
+  }
+  return data;
+}
+
+async function vaultRequest(route, {method='GET',body,headers={},binary=false}={},token) {
+  let response;
+  try {
+    response = await fetch(FILE_API_ORIGIN + '/api/' + route, {
+      method, body, credentials:'omit', cache:'no-store',
+      headers:{
+        'X-Amost-Request':'1',
+        Authorization:'Bearer '+token,
+        ...(accountId?{'X-Amost-Account':accountId}:{}),
+        ...headers,
+      },
+    });
+  } catch {
+    throw new Error('文件服务暂时离线，请稍后重试');
+  }
+  if(response.ok && binary)return response.blob();
+  const result=await response.json().catch(()=>null);
+  if(!response.ok || !result){
+    const error=new Error(result?.message || '文件服务暂时不可用');
     error.status=response.status;
-    error.retryAfter=data?.retryAfter;
-    if(accountId && [401,423,409].includes(response.status) && route!=='register'){
+    throw error;
+  }
+  return result;
+}
+
+async function migratePreferences(identity,token) {
+  const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(identity.account));
+  const oldId=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
+  let previous;
+  try {previous=JSON.parse(localStorage.getItem('amost.cloud.prefs.'+oldId)||'null');}catch{}
+  if(!previous || typeof previous!=='object' || Array.isArray(previous))return;
+  for(const [key,value] of Object.entries(previous)){
+    if(!/^[\w.-]{1,64}$/.test(key) || Object.hasOwn(identity.prefs,key))continue;
+    await vaultRequest('pref/'+encodeURIComponent(key),{
+      method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(value),
+    },token);
+    identity.prefs[key]=value;
+  }
+}
+
+async function cloudRequest(route, options) {
+  const {body}=options;
+  const payload = typeof body === 'string' ? JSON.parse(body) : undefined;
+  const session = cloudSession();
+  if(['login','register','register-code'].includes(route)){
+    const email = String(payload.account || '').trim().toLowerCase();
+    if(route === 'register-code'){
+      await workerRequest('code/send', {purpose:'register',channel:'email',account:email});
+      return {ok:true,retryAfter:60};
+    }
+    if(route === 'register' && payload.password !== payload.confirmPassword){
+      throw new Error('两次输入的密码不一致');
+    }
+    const result = await workerRequest(route === 'login' ? 'password/login' : 'code/verify', {
+      purpose:'register',channel:'email',account:email,password:payload.password,code:payload.code,
+    });
+    try {
+      await vaultRequest('status',{},result.token);
+    } catch(error){
+      await workerRequest('logout',{},result.token).catch(()=>{});
+      throw error;
+    }
+    sessionStorage.setItem(SESSION_KEY, JSON.stringify({
+      token:result.token,expiresAt:Math.min(result.expiresAt,Date.now()+12*60*60*1000),
+    }));
+    return {ok:true};
+  }
+  if(route === 'logout'){
+    if(session)await workerRequest('logout', {}, session.token);
+    sessionStorage.removeItem(SESSION_KEY);
+    return {ok:true};
+  }
+  if(!session){
+    const error = new Error('请登录账号');
+    error.status=401;
+    throw error;
+  }
+  if(route === 'me' || route === 'status'){
+    const identity=await vaultRequest(route,options,session.token);
+    if(route==='me')await migratePreferences(identity,session.token);
+    return identity;
+  }
+  return vaultRequest(route,options,session.token);
+}
+
+export async function api(route, {method='GET',body,headers={},binary=false}={}) {
+  try {
+    if(cloudAuth)return await cloudRequest(route,{method,body,headers,binary});
+    const response=await fetch('/api/'+route,{
+      method,body,credentials:'include',cache:'no-store',
+      headers:{'X-Amost-Request':'1',...(accountId?{'X-Amost-Account':accountId}:{}),...headers},
+    });
+    if(response.ok && binary)return response.blob();
+    const data=await response.json().catch(()=>null);
+    if(!data || !response.ok){
+      const error=new Error(data?.message || '账号服务未连接，请确认站点服务地址');
+      error.status=response.status;error.retryAfter=data?.retryAfter;
+      throw error;
+    }
+    return data;
+  } catch(error){
+    if(accountId && [401,423,409].includes(error.status) && route!=='register'){
       sessionStorage.setItem('amost-login-notice',error.message);
       location.replace('./login.html');
     }
     throw error;
   }
-  return data;
 }
-export const logout = () => api('logout',{method:'POST'});
-export const listFiles = async () => (await api('files')).files;
-export const fileBlob = id => api('file/'+encodeURIComponent(id),{binary:true});
-export function uploadFile(file,name,kind='file') {
-  if(file.size>8*1024*1024)throw new Error('单个文件上限为 8 MiB。');
+export const logout=()=>api('logout',{method:'POST'});
+export const listFiles=async()=>(await api('files')).files;
+export const fileBlob=id=>api('file/'+encodeURIComponent(id),{binary:true});
+export function uploadFile(file,name,kind='file'){
+  if(file.size>8*1024*1024)throw new Error('单个文件上限为 8 MiB');
   return api('upload?'+new URLSearchParams({name,kind}),{
-    method:'POST',body:file,headers:{'Content-Type':'application/octet-stream','X-Upload-ID':crypto.randomUUID()}
+    method:'POST',body:file,headers:{'Content-Type':'application/octet-stream','X-Upload-ID':crypto.randomUUID()},
   });
 }
+

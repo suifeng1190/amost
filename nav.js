@@ -1,4 +1,4 @@
-/* ── TMY Skill Orbit · 顶部导航 ───────────────────────────────────
+/* ── 隨風 Skill Orbit · 顶部导航 ───────────────────────────────────
    技能 / 资源 / Agent / 创建 / 帮助 —— 五个入口在首页、技能库、登录页
    和所有独立页共用一份实现，避免各页面各写一套。
    ------------------------------------------------------------------ */
@@ -82,7 +82,7 @@ export function bindAccountButton(onExit) {
     dialog.className = 'info-dialog orbit-account-dialog';
     dialog.innerHTML = `
       <p class="eyebrow">ACCOUNT / SANDBOX</p>
-      <h2>你好，<br>${escapeHTML(name)}。</h2>
+      <h2>你好，<br>${escapeHTML(name)}</h2>
       <p class="dialog-description">
         账号：${escapeHTML(account || '—')}<br>
         登录方式：${way}<br>

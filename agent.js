@@ -188,7 +188,7 @@ async function send(text) {
       const remote = await callRemote(active, [
         {
           role: 'system',
-          content: '你是 suifeng，一个运行在 TMY Skill Orbit 静态站点里的技能助手。回答简洁、具体、用中文，不要编造站内不存在的功能。'
+          content: '你是 suifeng，一个运行在 隨風 Skill Orbit 静态站点里的技能助手。回答简洁、具体、用中文，不要编造站内不存在的功能。'
         },
         ...history
       ]);
@@ -300,7 +300,7 @@ function openConnectDialog(conn) {
   const isApi = conn.mode === 'api';
   dialog.innerHTML = `
     <p class="eyebrow">CONNECT / ${escapeHTML(conn.vendor).toUpperCase()}</p>
-    <h2>接入 ${escapeHTML(conn.name)}。</h2>
+    <h2>接入 ${escapeHTML(conn.name)}</h2>
     <p class="dialog-note">${
       isApi
         ? '填 OpenAI 兼容接口即可直接对话。密钥只保存在当前账号的沙盒里，由账号服务加密保存。浏览器直连可能被 CORS 拦，被拦时会自动退回本地引擎。'
@@ -329,7 +329,7 @@ function openConnectDialog(conn) {
       ${isApi ? '<button class="button-line" id="c-test">测试连接</button>' : ''}
       <button class="text-button" id="c-cancel" style="font-size:12px;color:#8d9382">取消</button>
     </div>
-    <p class="agent-note" id="c-note">密钥由账号服务使用 Windows 本地密钥加密保存，请勿在公共电脑上保存。</p>`;
+    <p class="agent-note" id="c-note">密钥由账号服务使用 Windows 本地密钥加密保存，请勿在公共电脑上保存</p>`;
 
   document.body.appendChild(dialog);
   dialog.showModal();
@@ -411,7 +411,7 @@ function bindSandbox() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `tmy-sandbox-${payload.accountId}.json`;
+    link.download = `隨風-sandbox-${payload.accountId}.json`;
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1500);
     toast('沙盒已导出');
