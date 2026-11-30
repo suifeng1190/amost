@@ -1358,3 +1358,16 @@
   .agent-topbar .glide-select { width: 100%; margin-left: 0; }
   .agent-sandbox { width: 100%; justify-content: space-between; }
 }
+
+/* 顶部工具条压成单行 */
+.agent-topbar { flex-wrap: nowrap; gap: 16px; padding: 12px 16px; }
+.agent-current { flex: 0 0 auto; }
+.agent-sandbox { flex: 1 1 auto; min-width: 0; overflow: hidden; gap: 10px; }
+.agent-sandbox-name { white-space: nowrap; }
+.agent-sandbox-meta { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 34vw; }
+.agent-topbar .glide-select { flex: 0 0 200px; margin-left: 0; }
+.agent-sandbox .button-line { flex: 0 0 auto; white-space: nowrap; }
+@media (max-width: 900px) {
+  .agent-topbar { flex-wrap: wrap; }
+  .agent-sandbox-meta { max-width: 60vw; }
+}
