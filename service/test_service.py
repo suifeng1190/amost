@@ -5,6 +5,7 @@ import tempfile
 import unittest
 import uuid
 import zipfile
+from unittest.mock import patch
 from server import create_app
 from review import Detection, Offline, Scanner
 
@@ -23,12 +24,25 @@ class VaultTests(unittest.TestCase):
     def setUp(self):
         self.temp=tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
-        self.app=create_app(self.temp.name,FixtureScanner)
+        self.mail={}
+        def mailer(email, code):
+            self.mail[email]=code
+            return True
+        self.app=create_app(self.temp.name,FixtureScanner,mailer=mailer)
         self.a=self.app.test_client()
         self.b=self.app.test_client()
         self.pw='A7'+secrets.token_urlsafe(20)
         for client, name in [(self.a,'user-a'),(self.b,'user-b')]:
-            self.assertEqual(self.post(client,'register',json={'account':name,'password':self.pw}).status_code,200)
+            self.assertEqual(self.register(client,name,self.pw).status_code,200)
+
+    def register(self, client, name, password):
+        email=name+'@example.com'
+        result=self.post(client,'register-code',json={'account':name,'email':email})
+        self.assertEqual(result.status_code,200,result.json)
+        return self.post(client,'register',json={
+            'account':name,'password':password,'confirmPassword':password,
+            'email':email,'code':self.mail[email],
+        })
 
     def post(self,client,route,headers=None,**kwargs):
         return client.post('/api/'+route,base_url=ORIGIN,headers={'Origin':ORIGIN,'X-Amost-Request':'1',**(headers or {})},**kwargs)
@@ -86,8 +100,52 @@ class VaultTests(unittest.TestCase):
             with self.subTest(password=password):
                 self.assertEqual(self.post(self.a,'register',json={'account':'test-password','password':password}).status_code,400)
         for account,password in [('eight-letter-number','abcd1234'), ('eight-with-symbol','Abc12!#?')]:
-            self.assertEqual(self.post(self.a,'register',json={'account':account,'password':password}).status_code,200)
+            self.assertEqual(self.register(self.a,account,password).status_code,200)
             self.assertEqual(self.post(self.a,'login',json={'account':account,'password':password}).status_code,200)
+
+    def test_confirmation_and_code_lifecycle(self):
+        name='code-lifecycle'
+        email=name+'@example.com'
+        sent=self.post(self.a,'register-code',json={'account':name,'email':email})
+        self.assertEqual(sent.status_code,200)
+        code=self.mail[email]
+        cooldown=self.post(self.b,'register-code',json={'account':'different-account','email':email})
+        self.assertEqual(cooldown.status_code,429)
+        self.assertTrue(1<=cooldown.json['retryAfter']<=60)
+        payload={'account':name,'email':email,'password':'abcd1234','confirmPassword':'abcd1234','code':code}
+        self.assertEqual(self.post(self.a,'register',json={**payload,'confirmPassword':'abcd1235'}).status_code,400)
+        self.assertEqual(self.post(self.a,'register',json={**payload,'account':'stolen-code'}).status_code,400)
+        self.assertEqual(self.post(self.a,'register',json=payload).status_code,200)
+        self.assertEqual(self.post(self.a,'register',json=payload).status_code,400)
+
+    def test_code_attempt_limit_expiry_and_resend(self):
+        email='limit@example.com'
+        name='limit-user'
+        now=__import__('time').time()
+        payload={'account':name,'email':email,'password':'abcd1234','confirmPassword':'abcd1234'}
+        with patch('server.time.time',return_value=now):
+            self.post(self.a,'register-code',json={'account':name,'email':email})
+            code=self.mail[email]
+            wrong='000001' if code=='000000' else '000000'
+            for _ in range(5):
+                self.assertEqual(self.post(self.a,'register',json={**payload,'code':wrong}).status_code,400)
+            self.assertEqual(self.post(self.a,'register',json={**payload,'code':code}).status_code,400)
+        with patch('server.time.time',return_value=now+61):
+            self.assertEqual(self.post(self.a,'register-code',json={'account':name,'email':email}).status_code,200)
+        with patch('server.time.time',return_value=now+362):
+            self.assertEqual(self.post(self.a,'register',json={**payload,'code':self.mail[email]}).status_code,400)
+
+    def test_failed_delivery_and_unconfigured_service(self):
+        with tempfile.TemporaryDirectory() as folder:
+            client=create_app(folder,FixtureScanner,mailer=lambda *_:False).test_client()
+            result=self.post(client,'register-code',json={'account':'delivery-user','email':'delivery@example.com'})
+            self.assertEqual(result.status_code,503)
+            self.assertEqual(result.json['retryAfter'],60)
+        with tempfile.TemporaryDirectory() as folder,patch.dict('os.environ',{'RESEND_API_KEY':'','AMOST_MAIL_FROM':''}):
+            client=create_app(folder,FixtureScanner).test_client()
+            result=self.post(client,'register-code',json={'account':'delivery-user','email':'delivery@example.com'})
+            self.assertEqual(result.status_code,503)
+            self.assertNotIn('code',result.json)
 
 
 if __name__=='__main__': unittest.main()

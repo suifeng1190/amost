@@ -14,6 +14,7 @@ export async function api(route, {method='GET', body, headers={}, binary=false}=
   if (!data || !response.ok) {
     const error = new Error(data?.message || '账号服务未连接。请使用本机服务地址，或由站长配置同源 HTTPS 后端。');
     error.status=response.status;
+    error.retryAfter=data?.retryAfter;
     if(accountId && [401,423,409].includes(response.status) && route!=='register'){
       sessionStorage.setItem('amost-login-notice',error.message);
       location.replace('./login.html');

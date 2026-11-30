@@ -1,35 +1,117 @@
 import {api} from './auth-client.js';
 const form=document.querySelector('#account-form');
-const password=form.elements.password;
+const {account,password,confirmPassword,email,code}=form.elements;
 const message=document.querySelector('#auth-message');
+const codeStatus=document.querySelector('#code-status');
+const registrationFields=document.querySelector('#registration-fields');
+const sendCode=document.querySelector('#send-code');
 const submit=document.querySelector('#submit');
 const toggle=document.querySelector('#switch-mode');
 const pages=['library.html','create.html','agent.html','resources.html','help.html'];
 const requested=new URLSearchParams(location.search).get('next');
 let register=false;
+let sending=false;
+let cooldownEnd=0;
+let cooldownTimer;
+const cooldownKey='amost-register-code-cooldown';
+try { cooldownEnd=Number(sessionStorage.getItem(cooldownKey)) || 0; } catch {}
 const passwordPolicy='新密码至少 8 位，必须同时包含英文字母和数字，可加英文键盘符号。';
 message.textContent=sessionStorage.getItem('amost-login-notice')||'';
 sessionStorage.removeItem('amost-login-notice');
+
+function post(route, data) {
+  return api(route, {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify(data),
+  });
+}
+
+function updateCountdown() {
+  clearTimeout(cooldownTimer);
+  const seconds=Math.max(0,Math.ceil((cooldownEnd-Date.now())/1000));
+  sendCode.disabled=sending || submit.disabled || seconds>0;
+  sendCode.textContent=sending?'发送中…':seconds>0?`${seconds} 秒后重发`:'发送验证码';
+  if(register && seconds>0) cooldownTimer=setTimeout(updateCountdown,250);
+}
+
+function startCountdown(seconds) {
+  if(!Number.isFinite(seconds) || seconds<=0)return;
+  cooldownEnd=Date.now()+seconds*1000;
+  try { sessionStorage.setItem(cooldownKey,String(cooldownEnd)); } catch {}
+}
+
 toggle.onclick=()=>{
   register=!register;
   password.value='';
+  confirmPassword.value='';
+  code.value='';
+  codeStatus.textContent='';
+  registrationFields.hidden=!register;
+  registrationFields.disabled=!register;
   password.autocomplete=register?'new-password':'current-password';
   document.querySelector('#auth-title').textContent=register?'创建账号':'登录你的沙盒';
   toggle.textContent=register?'已有账号，返回登录':'注册新账号';
   submit.textContent=register?'创建并登录':'登录';
   message.textContent=register?passwordPolicy:'';
+  updateCountdown();
 };
+
+for(const input of [account,email]){
+  input.addEventListener('input',()=>{
+    code.value='';
+    codeStatus.textContent='';
+  });
+}
+
+sendCode.onclick=async()=>{
+  if(!register || sending || Date.now()<cooldownEnd)return;
+  if(!account.reportValidity() || !email.reportValidity())return;
+  sending=true;
+  toggle.disabled=true;
+  submit.disabled=true;
+  account.readOnly=email.readOnly=true;
+  codeStatus.textContent='';
+  code.value='';
+  updateCountdown();
+  try {
+    const result=await post('register-code',{account:account.value.trim(),email:email.value.trim()});
+    startCountdown(result.retryAfter);
+    codeStatus.textContent='验证码已发到邮箱，5 分钟内有效。';
+    code.focus();
+  } catch(error){
+    startCountdown(error.retryAfter);
+    codeStatus.textContent=error.message;
+  } finally {
+    sending=false;
+    toggle.disabled=submit.disabled=false;
+    account.readOnly=email.readOnly=false;
+    updateCountdown();
+  }
+};
+
 form.onsubmit=async event=>{
   event.preventDefault();
+  if(sending || submit.disabled)return;
   const value=password.value;
   if(register && !(/^[!-~]{8,256}$/.test(value) && /[A-Za-z]/.test(value) && /[0-9]/.test(value))){
     message.textContent=passwordPolicy;
     password.focus();
     return;
   }
-  submit.disabled=true;toggle.disabled=true;message.textContent='';
+  if(register && confirmPassword.value!==value){
+    message.textContent='两次输入的密码不一致。';
+    confirmPassword.focus();
+    return;
+  }
+  const payload={account:account.value.trim(),password:value};
+  if(register)Object.assign(payload,{
+    confirmPassword:confirmPassword.value,email:email.value.trim(),code:code.value.trim(),
+  });
+  submit.disabled=true;toggle.disabled=true;message.textContent='';updateCountdown();
   try{
-    await api(register?'register':'login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({account:form.elements.account.value.trim(),password:password.value})});
-    password.value=''; location.replace(pages.includes(requested)?requested:'library.html');
-  }catch(error){message.textContent=error.message;}finally{submit.disabled=false;toggle.disabled=false;}
+    await post(register?'register':'login',payload);
+    password.value=confirmPassword.value=code.value='';
+    location.replace(pages.includes(requested)?requested:'library.html');
+  }catch(error){message.textContent=error.message;}finally{submit.disabled=false;toggle.disabled=false;updateCountdown();}
 };
