@@ -1,0 +1,5 @@
+.magnetic-anchor{display:inline-block;position:relative;vertical-align:top;isolation:isolate;pointer-events:auto}
+.magnetic-anchor>button{will-change:translate;position:relative;touch-action:manipulation}
+.magnetic-anchor>button.magnet-active .button-orbit{transform:rotate(-20deg);transition:transform .3s ease}
+@media(prefers-reduced-motion:reduce){.magnetic-anchor>button{translate:none!important}}
+@media(hover:none),(pointer:coarse){.magnetic-anchor>button{translate:none!important}}
