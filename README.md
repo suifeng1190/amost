@@ -31,7 +31,9 @@ Worker 的发信服务由 `RESEND_API_KEY` 和 `MAIL_FROM` 配置，密钥保存
 - `sandbox.js` 管理会话与账号设置
 - `agent.html`、`agent.js` 和 `suifeng.js` 提供站内助手与外部模型接口
 - `create.html` 和 `create.js` 提供代码编辑与技能包生成
-- `resources.html` 和 `resources.js` 提供个人文件入口
+- `resources.html`、`resources.js`、`resource-directory.js` 和 `resource-data.js` 提供五类资源导航、搜索、系统筛选与个人文件入口
+- `resource-carousel.js` 与 `resource-carousel.css` 是通过本机 FlexCarousel 技能构建的网页依赖，包含 React、ReactDOM 与 OGL，许可保留在 `vendor/LICENSES.txt`，不包含可分发的完整组件技能包
+- `help.html`、`help.js` 和 `help-data.js` 提供七类帮助主题、搜索、折叠问答与反馈模板
 - `orb.js`、`liquid-material.js` 与 `vendor/` 提供液态星球
 - `catalog.json` 保存公开技能用途、分类与来源
 
@@ -48,3 +50,5 @@ py -3.12 -m venv .venv
 浏览器打开 `http://127.0.0.1:8846/login.html`。维护者可通过 `python service/test_service.py` 验证本机账号与文件服务。
 
 修改网页或技能目录后同步到 `suifeng1190/amost`。公开仓库保存网页、服务源码与目录元数据。私人密钥、数据库、上传内容和完整第三方技能包存放在本机或服务端的私人存储中。
+
+2026-12-01：站内品牌统一为「隨風」。资源区收录 20 个入口，按魔法链接、通用网站、通用软件、购买渠道、游戏 MOD 分类。下载安装包使用发布者官方服务器，第三方购买与邀请入口单独标明。帮助文档会随站点功能和限制变化一同维护。认证 Worker 使用 PBKDF2-SHA256 的 100000 次迭代，并保存密码参数；成功处理密码后才消耗验证码，避免云端参数错误导致注册失败。

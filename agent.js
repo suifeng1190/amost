@@ -188,7 +188,7 @@ async function send(text) {
       const remote = await callRemote(active, [
         {
           role: 'system',
-          content: '你是 suifeng，一个运行在 TMY Skill Orbit 静态站点里的技能助手。回答简洁、具体、用中文，不要编造站内不存在的功能。'
+          content: '你是 suifeng，一个运行在 隨風 Skill Orbit 静态站点里的技能助手。回答简洁、具体、用中文，不要编造站内不存在的功能。'
         },
         ...history
       ]);
@@ -411,7 +411,7 @@ function bindSandbox() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `tmy-sandbox-${payload.accountId}.json`;
+    link.download = `隨風-sandbox-${payload.accountId}.json`;
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1500);
     toast('沙盒已导出');

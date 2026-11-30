@@ -1,11 +1,11 @@
-/* ── TMY Skill Orbit · 认证服务（Cloudflare Worker，零依赖） ──────────────
+/* ── 隨風 Skill Orbit · 认证服务（Cloudflare Worker，零依赖） ──────────────
    一个文件提供：邮箱/手机验证码、密码登录、Google 登录、Apple 登录、会话校验。
    存储用 KV，密钥全部走环境变量，浏览器永远看不到。
 
    环境变量（Settings → Variables and Secrets）：
      ALLOWED_ORIGINS   逗号分隔，默认含 github.io 与本机预览
      RESEND_API_KEY    Resend 发信密钥（邮箱验证码）
-     MAIL_FROM         例如 "TMY Orbit <no-reply@yourdomain.com>"
+     MAIL_FROM         例如 "隨風 Orbit <no-reply@yourdomain.com>"
      TWILIO_SID / TWILIO_TOKEN / TWILIO_FROM   手机短信（可选）
      GOOGLE_CLIENT_ID  Google OAuth Web Client ID
      APPLE_CLIENT_ID   Apple Services ID（可选）
@@ -160,11 +160,12 @@ async function sha256(text) {
   return toHex(digest);
 }
 
-async function hashPassword(password, saltHex) {
+const PASSWORD_ITERATIONS = 100000;
+async function hashPassword(password, saltHex, iterations = PASSWORD_ITERATIONS) {
   const salt = saltHex ? fromHex(saltHex) : crypto.getRandomValues(new Uint8Array(16));
   const key = await crypto.subtle.importKey('raw', encoder().encode(password), 'PBKDF2', false, ['deriveBits']);
-  const bits = await crypto.subtle.deriveBits({name: 'PBKDF2', salt, iterations: 120000, hash: 'SHA-256'}, key, 256);
-  return {salt: toHex(salt), hash: toHex(bits)};
+  const bits = await crypto.subtle.deriveBits({name: 'PBKDF2', salt, iterations, hash: 'SHA-256'}, key, 256);
+  return {salt: toHex(salt), hash: toHex(bits), iterations};
 }
 
 function passwordProblem(password) {
@@ -239,7 +240,7 @@ async function sendEmail(env, account, code) {
       to: [account],
       subject: `${code} 是你的登录验证码`,
       html: emailHTML(code),
-      text: `你的 TMY Skill Orbit 验证码是 ${code}，5 分钟内有效。不是本人操作请忽略这封邮件。`
+      text: `你的 隨風 Skill Orbit 验证码是 ${code}，5 分钟内有效。不是本人操作请忽略这封邮件。`
     })
   });
   if (!response.ok) {
@@ -257,7 +258,7 @@ async function sendSms(env, account, code) {
   const payload = new URLSearchParams({
     To: `+86${account}`,
     From: env.TWILIO_FROM,
-    Body: `【TMY Skill Orbit】验证码 ${code}，5 分钟内有效。`
+    Body: `【隨風 Skill Orbit】验证码 ${code}，5 分钟内有效。`
   });
   const response = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${env.TWILIO_SID}/Messages.json`, {
     method: 'POST',
@@ -278,7 +279,7 @@ function emailHTML(code) {
     .join('');
   return `<!doctype html><html><body style="margin:0;padding:32px 16px;background:#f4f3f0;font-family:-apple-system,'Segoe UI','Microsoft YaHei',sans-serif;color:#2c2c2a">
   <div style="max-width:520px;margin:0 auto;background:#fffefa;border:1px solid #dedcd3;border-radius:12px;padding:34px 32px">
-    <p style="margin:0 0 6px;font:11px ui-monospace,monospace;letter-spacing:2px;color:#9a9f8b">TMY / SKILL ORBIT</p>
+    <p style="margin:0 0 6px;font:11px ui-monospace,monospace;letter-spacing:2px;color:#9a9f8b">隨風 / SKILL ORBIT</p>
     <h1 style="margin:0 0 18px;font-size:20px;font-weight:500">你的登录验证码</h1>
     <p style="margin:0 0 22px;font-size:13px;line-height:1.9;color:#6f7563">在页面里填入下面这 6 位数字即可完成登录。五分钟内有效，用过一次即作废。</p>
     <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 auto 26px"><tr>${cells}</tr></table>
@@ -314,9 +315,8 @@ async function verifyCode(body, request, env, cors) {
     await env.CODES.put(key, JSON.stringify(record), {expirationTtl: CODE_TTL});
     fail('code_wrong', `验证码不正确，还可以再试 ${Math.max(MAX_TRIES - record.tries, 0)} 次`, 400);
   }
-  await env.CODES.delete(key);
-
   if (purpose === 'login') {
+    await env.CODES.delete(key);
     const existing = await env.CODES.get(`acct:${account}`);
     return json({ok: true, ...(await issueSession(env, account, channel, 'code', existing ? 'returning' : 'new'))}, 200, cors);
   }
@@ -325,9 +325,10 @@ async function verifyCode(body, request, env, cors) {
     const problem = passwordProblem(body.password);
     if (problem) fail('weak_password', problem, 400);
     if (await env.CODES.get(`acct:${account}`)) fail('account_exists', '这个账号已经注册过了，直接登录即可', 409);
-    const {salt, hash} = await hashPassword(body.password);
-    const profile = {account, channel, salt, hash, createdAt: Date.now(), lastLoginAt: Date.now()};
+    const {salt, hash, iterations} = await hashPassword(body.password);
+    const profile = {account, channel, salt, hash, iterations, createdAt: Date.now(), lastLoginAt: Date.now()};
     await env.CODES.put(`acct:${account}`, JSON.stringify(profile));
+    await env.CODES.delete(key);
     return json({ok: true, ...(await issueSession(env, account, channel, 'register'))}, 200, cors);
   }
 
@@ -336,8 +337,9 @@ async function verifyCode(body, request, env, cors) {
   const existing = await env.CODES.get(`acct:${account}`);
   if (!existing) fail('account_missing', '这个账号还没注册过', 404);
   const profile = JSON.parse(existing);
-  const {salt, hash} = await hashPassword(body.password);
-  await env.CODES.put(`acct:${account}`, JSON.stringify({...profile, salt, hash, resetAt: Date.now()}));
+  const {salt, hash, iterations} = await hashPassword(body.password);
+  await env.CODES.put(`acct:${account}`, JSON.stringify({...profile, salt, hash, iterations, resetAt: Date.now()}));
+  await env.CODES.delete(key);
   return json({ok: true}, 200, cors);
 }
 
@@ -360,7 +362,7 @@ async function passwordLogin(body, env, cors) {
   if (!raw) fail('account_missing', '这个账号还没有注册', 404);
   const profile = JSON.parse(raw);
   if (!profile.hash) fail('no_password', '该账号还没设置密码，请用验证码登录', 400);
-  const {hash} = await hashPassword(String(body.password || ''), profile.salt);
+  const {hash} = await hashPassword(String(body.password || ''), profile.salt, profile.iterations || PASSWORD_ITERATIONS);
   if (!sameHash(hash, profile.hash)) fail('wrong_password', '密码不正确', 401);
   return json({ok: true, ...(await issueSession(env, account, channel, 'password'))}, 200, cors);
 }

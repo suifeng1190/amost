@@ -9,7 +9,7 @@ export function mountShell(active) {
   const header = document.querySelector('#shell-header');
   if (!header) return;
   header.innerHTML = `
-    <a class="brand" href="index.html" aria-label="TMY Skill Orbit 首页">${planetLogo}<span>TMY<span class="brand-divider">/</span>SKILL ORBIT</span></a>
+    <a class="brand" href="index.html" aria-label="隨風 Skill Orbit 首页">${planetLogo}<span>隨風<span class="brand-divider">/</span>SKILL ORBIT</span></a>
     ${navHTML(active)}
     <div class="header-actions">
       <button class="avatar" id="profile-button" aria-label="账号与沙盒">${displayName((getSession() || {}).account).slice(0, 1).toUpperCase()}</button>

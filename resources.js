@@ -1,8 +1,10 @@
 import {requireSession,mountShell} from './shell.js';
 import {uploadFile,listFiles,fileBlob} from './auth-client.js';
+import {mountDirectory} from './resource-directory.js';
 
 if(requireSession()){
   mountShell('resources');
+  mountDirectory();
   const status=document.querySelector('#review-status');
   const input=document.querySelector('#resource-upload');
   async function refresh(){
