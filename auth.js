@@ -58,7 +58,6 @@ toggle.onclick=()=>{
 };
 
 const EYE_OPEN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.2 12S5.7 5.6 12 5.6 21.8 12 21.8 12 18.3 18.4 12 18.4 2.2 12 2.2 12Z"/><circle cx="12" cy="12" r="2.6"/></svg>';
-const EYE_CLOSED='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.6c2.6 3.6 5.6 5.4 9 5.4s6.4-1.8 9-5.4"/><path d="M6.3 14.6 5 17M12 16v2.6M17.7 14.6 19 17"/></svg>';
 
 form.addEventListener('click',event=>{
   const button=event.target.closest('.eye-button');
@@ -68,7 +67,8 @@ form.addEventListener('click',event=>{
   if(!input)return;
   const showing=input.getAttribute('type')==='text';
   input.setAttribute('type',showing?'password':'text');
-  button.innerHTML=showing?EYE_OPEN:EYE_CLOSED;
+  button.innerHTML=EYE_OPEN;
+  button.classList.toggle('is-visible',!showing);
   button.setAttribute('aria-label',showing?'显示密码':'隐藏密码');
   input.focus();
 });

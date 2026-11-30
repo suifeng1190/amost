@@ -562,3 +562,4 @@
 .eye-button:hover { color: var(--ink); background: #00000008; }
 .eye-button:focus-visible { outline: 2px solid #a8a3d4; outline-offset: 1px; }
 .eye-button svg { width: 19px; height: 19px; }
+.eye-button.is-visible { color: var(--ink); background: #0000000a; }
