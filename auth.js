@@ -59,19 +59,7 @@ toggle.onclick=()=>{
 
 const EYE_OPEN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.2 12S5.7 5.6 12 5.6 21.8 12 21.8 12 18.3 18.4 12 18.4 2.2 12 2.2 12Z"/><circle cx="12" cy="12" r="2.6"/></svg>';
 
-form.addEventListener('click',event=>{
-  const button=event.target.closest('.eye-button');
-  if(!button)return;
-  event.preventDefault();
-  const input=document.getElementById(button.dataset.target);
-  if(!input)return;
-  const showing=input.getAttribute('type')==='text';
-  input.setAttribute('type',showing?'password':'text');
-  button.innerHTML=EYE_OPEN;
-  button.classList.toggle('is-visible',!showing);
-  button.setAttribute('aria-label',showing?'显示密码':'隐藏密码');
-  input.focus();
-});
+
 
 function passwordInvalid(value){
   return !(/^[!-~]{8,256}$/.test(value) && /[A-Za-z]/.test(value) && /[0-9]/.test(value));

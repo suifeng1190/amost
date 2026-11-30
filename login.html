@@ -8,7 +8,7 @@
 <title>登录 · 隨風 Skill Orbit</title>
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <link rel="stylesheet" href="./style.css">
-<link rel="stylesheet" href="./auth.css?v=5">
+<link rel="stylesheet" href="./auth.css?v=6">
 <link rel="stylesheet" href="./ios.css"></head>
 <body class="auth-body">
 <div class="auth-shell">
@@ -78,6 +78,29 @@
     </div>
   </main>
 </div>
-<script type="module" src="./auth.js?v=5"></script>
+<script type="module" src="./auth.js?v=6"></script>
+
+<script>
+(function(){
+  var open='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.2 12S5.7 5.6 12 5.6 21.8 12 21.8 12 18.3 18.4 12 18.4 2.2 12 2.2 12Z"/><circle cx="12" cy="12" r="2.6"/></svg>';
+  Array.prototype.forEach.call(document.querySelectorAll('.eye-button'),function(button){
+    button.innerHTML=open;
+    button.addEventListener('click',function(event){
+      event.preventDefault();
+      if(button.dataset.busy==='1')return;
+      button.dataset.busy='1';
+      setTimeout(function(){button.dataset.busy='0';},220);
+      var input=document.getElementById(button.dataset.target);
+      if(!input)return;
+      var showing=input.getAttribute('type')==='text';
+      input.setAttribute('type',showing?'password':'text');
+      button.innerHTML=open;
+      button.classList.toggle('is-visible',!showing);
+      button.setAttribute('aria-label',showing?'显示密码':'隐藏密码');
+      input.focus();
+    });
+  });
+})();
+</script>
 </body>
 </html>
