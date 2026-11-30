@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SITE_FILES = {p.name for p in ROOT.iterdir() if p.suffix in {".html",".js",".css",".svg"}} | {"catalog.json"}
 VENDOR = {"three.js","zip.js","LICENSES.txt"}
 COOKIE = "amost_session_v2"
+PASSWORD_POLICY = "新密码至少 8 位，必须同时包含英文字母和数字，可加英文键盘符号。"
 
 
 def protect(data):
@@ -147,12 +148,16 @@ def create_app(folder=None, scanner=Scanner, port=8846):
         name=name.strip().casefold()
         if not re.fullmatch(r'[\w.@+-]{3,64}',name) or not 1<=len(password)<=256:
             abort(400,"账号需要 3–64 位字母、数字或 . @ + - _，密码最长 256 位。")
+        if action=='register' and not (
+            re.fullmatch(r'[!-~]{8,256}', password)
+            and re.search(r'[A-Za-z]', password)
+            and re.search(r'[0-9]', password)
+        ):
+            abort(400, PASSWORD_POLICY)
         tag=hmac.digest(key,name.encode(),'sha256')
         throttle(action+':'+str(request.remote_addr),10 if action=='register' else 60,600)
         throttle(action+':'+tag.hex(),10,300)
         if action=='register':
-            if len(password)<12:
-                abort(400,"新密码至少需要 12 个字符。")
             salt=secrets.token_bytes(16)
             cred=protect(json.dumps([name,salt.hex(),derive(password,salt).hex()]).encode())
             try:

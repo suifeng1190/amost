@@ -26,7 +26,7 @@ class VaultTests(unittest.TestCase):
         self.app=create_app(self.temp.name,FixtureScanner)
         self.a=self.app.test_client()
         self.b=self.app.test_client()
-        self.pw=secrets.token_urlsafe(20)
+        self.pw='A7'+secrets.token_urlsafe(20)
         for client, name in [(self.a,'user-a'),(self.b,'user-b')]:
             self.assertEqual(self.post(client,'register',json={'account':name,'password':self.pw}).status_code,200)
 
@@ -80,6 +80,14 @@ class VaultTests(unittest.TestCase):
         self.assertEqual(self.post(self.a,'login',json={'account':'user-a','password':'wrong'}).status_code,401)
         r=self.post(self.a,'login',json={'account':'user-a','password':self.pw})
         self.assertIn('HttpOnly',r.headers['Set-Cookie'])
+
+    def test_registration_password_rules(self):
+        for password in ('A123456', 'abcdefgh', '12345678', 'abc123 4', '随风abc123', 'Ab1⁕2345'):
+            with self.subTest(password=password):
+                self.assertEqual(self.post(self.a,'register',json={'account':'test-password','password':password}).status_code,400)
+        for account,password in [('eight-letter-number','abcd1234'), ('eight-with-symbol','Abc12!#?')]:
+            self.assertEqual(self.post(self.a,'register',json={'account':account,'password':password}).status_code,200)
+            self.assertEqual(self.post(self.a,'login',json={'account':account,'password':password}).status_code,200)
 
 
 if __name__=='__main__': unittest.main()
