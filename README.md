@@ -35,6 +35,7 @@ Worker 的发信服务由 `RESEND_API_KEY` 和 `MAIL_FROM` 配置，密钥保存
 - `private-files.js` 在技能库的「我的文件」标签中提供上传、检查结果和下载，资源页不再展示私人文件区域
 - `ios.css` 为卡片、按钮、输入框和弹窗统一圆角与简洁样式，支持连续曲线的浏览器使用 superellipse，其他浏览器使用圆角回退
 - `resource-carousel.js` 与 `resource-carousel.css` 是通过本机 FlexCarousel 技能构建的网页依赖，包含 React、ReactDOM 与 OGL，许可保留在 `vendor/LICENSES.txt`，不包含可分发的完整组件技能包
+- `resource-wheel.js` 在转盘可见时统一接收全屏滚轮输入，兼容像素、行、横向与 Shift 滚动，小幅首个输入即切换卡片，进入分类后恢复正常滚动。资源入口和模块链使用版本参数，避免旧缓存保留已修复的交互
 - `help.html`、`help.js` 和 `help-data.js` 提供七类帮助主题、搜索、折叠问答与反馈模板
 - `orb.js`、`liquid-material.js` 与 `vendor/` 提供液态星球
 - `catalog.json` 保存公开技能用途、分类与来源

@@ -44,7 +44,7 @@ export async function mountDirectory(){
   el('resource-back').onclick=()=>{if(history.state?.resource)history.back();else{history.replaceState(null,'',location.pathname);show('');}};
   const initial=location.hash.slice(1);
   show(initial);
-  await import('./resource-carousel.js').catch(()=>{
+  await import('./resource-carousel.js?v=20261201-wheel2').catch(()=>{
     const host=el('resource-carousel');host.classList.add('carousel-fallback');
     for(const c of categories){const b=button(c.name,()=>show(c.id,true));host.append(b);}
   });
