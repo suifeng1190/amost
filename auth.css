@@ -563,3 +563,33 @@
 .eye-button:focus-visible { outline: 2px solid #a8a3d4; outline-offset: 1px; }
 .eye-button svg { width: 19px; height: 19px; }
 .eye-button.is-visible { color: var(--ink); background: #0000000a; }
+
+/* 密码行改为 flex，按钮不再覆盖在输入框上 */
+.field .password-wrap {
+  display: flex;
+  align-items: center;
+  height: 50px;
+  border: 1px solid var(--line);
+  background: #fbfaf6;
+  transition: border-color 0.18s, box-shadow 0.18s, background 0.18s;
+}
+.field .password-wrap:focus-within {
+  border-color: #a8a3d4;
+  background: #fff;
+  box-shadow: 0 0 0 3px #5959a712;
+}
+.field .password-wrap input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  padding: 0 6px 0 15px;
+  border: 0;
+  background: transparent;
+}
+.field .password-wrap input:focus { box-shadow: none; border: 0; background: transparent; }
+.field .password-wrap .eye-button {
+  position: static;
+  transform: none;
+  flex: 0 0 auto;
+  margin-right: 4px;
+}
