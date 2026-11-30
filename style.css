@@ -22,4 +22,4 @@ dialog{color:var(--ink);border:1px solid #d9d9d0;border-radius:3px;padding:0;bac
 
 /* Agent 页字标 */
 .hero-wordmark { margin: 0; }
-.hero-wordmark img { display: block; width: min(560px, 74vw); height: auto; }
+.hero-wordmark img { display: block; width: min(340px, 50vw); height: auto; }

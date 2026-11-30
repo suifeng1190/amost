@@ -269,17 +269,87 @@ function renderConnections() {
 }
 
 function renderConnectorList() {
-  const box = $('#connector-list');
-  box.innerHTML = '';
-  for (const conn of CONNECTORS) {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'connector-chip';
-    button.dataset.mode = conn.mode;
-    button.innerHTML = `<strong>${escapeHTML(conn.name)}</strong><span>${conn.mode === 'api' ? 'API' : '插件'}</span>`;
-    button.onclick = () => openConnectDialog(conn);
-    box.appendChild(button);
+  const root = $('#agent-select');
+  const trigger = $('#agent-select-trigger');
+  const label = $('#agent-select-label');
+  const menu = $('#agent-select-menu');
+  const list = $('#agent-select-list');
+  const pill = $('#agent-select-pill');
+  if (!root || !list) return;
+
+  const STEP = 35;
+  let chosen = -1;
+  list.querySelectorAll('.glide-select__option').forEach(node => node.remove());
+
+  const options = CONNECTORS.map((conn, index) => {
+    const option = document.createElement('button');
+    option.type = 'button';
+    option.className = 'glide-select__option';
+    option.setAttribute('role', 'option');
+    option.setAttribute('aria-selected', 'false');
+    option.dataset.index = String(index);
+    option.innerHTML =
+      `<span class="glide-select__name">${escapeHTML(conn.name)}</span>` +
+      `<span class="glide-select__tag">${conn.mode === 'api' ? 'API' : '插件'}</span>` +
+      '<svg class="glide-select__check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4.5 4.5L19 7"/></svg>';
+    option.addEventListener('mouseenter', () => movePill(index));
+    option.addEventListener('focus', () => movePill(index));
+    option.addEventListener('click', () => {
+      choose(index);
+      closeMenu();
+      openConnectDialog(conn);
+    });
+    list.appendChild(option);
+    return option;
+  });
+
+  function movePill(index) {
+    if (index < 0) return;
+    pill.style.opacity = '1';
+    pill.style.transform = `translateY(${index * STEP}px)`;
   }
+
+  function choose(index) {
+    chosen = index;
+    options.forEach((node, i) => node.setAttribute('aria-selected', String(i === index)));
+    label.textContent = CONNECTORS[index].name;
+    label.removeAttribute('data-empty');
+  }
+
+  function openMenu() {
+    menu.dataset.state = 'open';
+    trigger.setAttribute('aria-expanded', 'true');
+    if (chosen >= 0) movePill(chosen);
+  }
+
+  function closeMenu() {
+    menu.dataset.state = 'closed';
+    trigger.setAttribute('aria-expanded', 'false');
+  }
+
+  trigger.addEventListener('click', event => {
+    event.stopPropagation();
+    if (menu.dataset.state === 'open') closeMenu();
+    else openMenu();
+  });
+
+  document.addEventListener('click', event => {
+    if (!root.contains(event.target)) closeMenu();
+  });
+
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') closeMenu();
+  });
+
+  list.addEventListener('keydown', event => {
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+    event.preventDefault();
+    const current = options.indexOf(document.activeElement);
+    const next = event.key === 'ArrowDown'
+      ? Math.min(options.length - 1, current + 1)
+      : Math.max(0, current - 1);
+    options[next].focus();
+  });
 }
 
 function pluginSnippet(conn) {
