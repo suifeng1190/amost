@@ -15,35 +15,13 @@
   <div class="app-page">
     <header class="topbar" id="shell-header"></header>
     <main class="page-main">
-      <section class="page-head">
-        <div>
-          <p class="eyebrow">RESOURCES / 预留位置</p>
-          <h1>资源。<span>先空着。</span></h1>
-          <p>素材、字体、模板、参考文档——以后都放这里。现在只占个位置，等想清楚往里面填什么。</p>
-        </div>
-        <p class="head-note">MODULE 02<br>STATUS · EMPTY</p>
-      </section>
-
-      <section class="blank-stage">
-        <div class="blank-inner">
-          <svg class="planet-logo" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="10" fill="currentColor"/><ellipse cx="22" cy="22" rx="20" ry="7" transform="rotate(-35 22 22)" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
-          <h2>这里还没有东西。</h2>
-          <p>按你的要求先做成空白。之后可以放常用素材、配色与字体、技能模板，或者直接接网盘和文档。</p>
-          <span class="blank-tag">COMING LATER</span>
-        </div>
-      </section>
-
-      <footer class="page-foot">
+      <section class="page-head"><div><h1>我的文件</h1><p>上传代码、文档或 ZIP。suifeng 检查通过后，会保存到你的账号。</p></div></section><section><label class="outline-button">选择文件 <input type="file" id="resource-upload" multiple></label><p id="review-status" role="status" aria-live="polite" style="white-space:pre-line"></p><ul id="my-files"></ul></section><footer class="page-foot">
         <span>TMY / SKILL ORBIT · RESOURCES</span>
         <span>一个账号一个沙盒</span>
       </footer>
     </main>
   </div>
   <div id="toast" role="status" aria-live="polite"></div>
-  <script type="module">
-    import {mountShell} from './shell.js';
-    import {requireSession} from './nav.js';
-    if (requireSession()) mountShell('resources');
-  </script>
+  <script type="module" src="./resources.js"></script>
 </body>
 </html>

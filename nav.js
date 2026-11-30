@@ -89,16 +89,15 @@ export function bindAccountButton(onExit) {
         本次登录：${when}<br>
         沙盒编号：${(getSession() || {}).accountId || '—'}
       </p>
-      <p class="about-fine">这是一个独立的浏览器沙盒：你的收藏、草稿、上传的技能与 Agent 设置只属于这个账号，不会写进站点源码，也不会和别的账号混在一起。</p>
+      <p class="about-fine">已收到 ${getSession()?.warnings || 0} 次病毒警告。第 3 次将封禁账号，冻结已保存的数据。</p>
       <button class="primary-button" id="sign-out">退出登录</button>
       <button class="text-button orbit-dialog-close">留在这里</button>`;
     document.body.appendChild(dialog);
     dialog.showModal();
     dialog.querySelector('.orbit-dialog-close').onclick = () => dialog.close();
     dialog.addEventListener('close', () => dialog.remove());
-    dialog.querySelector('#sign-out').onclick = () => {
-      const session = getSession();
-      if (session && session.token) revokeSession(session.token);
+    dialog.querySelector('#sign-out').onclick = async () => {
+      try { await revokeSession(); } catch (err) { toast(err.message); return; }
       clearSession();
       if (typeof onExit === 'function') onExit();
       else location.assign('index.html');
@@ -133,6 +132,6 @@ export function toast(message, ms = 3200) {
 
 export function requireSession() {
   if (isLoggedIn()) return true;
-  location.replace(`index.html?next=${encodeURIComponent(nextFromHere())}`);
+  location.replace(`login.html?next=${encodeURIComponent(nextFromHere())}`);
   return false;
 }

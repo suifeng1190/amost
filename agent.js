@@ -1,6 +1,7 @@
 /* ── Agent 页：与 suifeng 对话 + 接入其他智能体 ─────────────────── */
 
 import {mountShell, planetLogo} from './shell.js';
+import {api} from './auth-client.js';
 import {requireSession, escapeHTML, toast} from './nav.js';
 import {sandbox, getSession, displayName} from './sandbox.js';
 import {chat, CONNECTORS, connectorById, callRemote} from './suifeng.js';
@@ -42,7 +43,7 @@ async function init() {
   if (!state.messages.length) {
     const hello = {
       role: 'agent',
-      text: '我是 suifeng，这个站自己的 Agent。\n\n我能读你上传的代码、判断语言和用途、生成 SKILL.md，也能在这 262 个技能里替你找东西。\n\n所有识别都在浏览器本地完成，代码不会离开这台机器。',
+      text: '我是 suifeng，这个站自己的 Agent。\n\n我能读你上传的代码、判断语言和用途、生成 SKILL.md，也能在这 262 个技能里替你找东西。\n\n代码分类在浏览器中完成，提交的文件会发送至账号服务扫描。',
       at: Date.now()
     };
     state.messages.push(hello);
@@ -222,7 +223,7 @@ function renderStatus() {
     text.textContent = `已接入 ${active.name}${active.model ? ' · ' + active.model : ''}`;
   } else {
     dot.classList.remove('remote');
-    text.textContent = '本地引擎 · 代码不上传';
+    text.textContent = 'suifeng · 上传前扫描';
   }
 }
 
@@ -302,7 +303,7 @@ function openConnectDialog(conn) {
     <h2>接入 ${escapeHTML(conn.name)}。</h2>
     <p class="dialog-note">${
       isApi
-        ? '填 OpenAI 兼容接口即可直接对话。密钥只保存在当前账号的沙盒里，不上传到本站（本站也没有服务器）。浏览器直连可能被 CORS 拦，被拦时会自动退回本地引擎。'
+        ? '填 OpenAI 兼容接口即可直接对话。密钥只保存在当前账号的沙盒里，由账号服务加密保存。浏览器直连可能被 CORS 拦，被拦时会自动退回本地引擎。'
         : '这类工具以插件方式接入：保存后会记录在你的沙盒里，并给出配置方式。'
     }</p>
     ${isApi ? `
@@ -328,7 +329,7 @@ function openConnectDialog(conn) {
       ${isApi ? '<button class="button-line" id="c-test">测试连接</button>' : ''}
       <button class="text-button" id="c-cancel" style="font-size:12px;color:#8d9382">取消</button>
     </div>
-    <p class="agent-note" id="c-note">密钥仅写入 localStorage 的账号沙盒，请勿在公共电脑上保存。</p>`;
+    <p class="agent-note" id="c-note">密钥由账号服务使用 Windows 本地密钥加密保存，请勿在公共电脑上保存。</p>`;
 
   document.body.appendChild(dialog);
   dialog.showModal();
@@ -403,7 +404,8 @@ function bindSandbox() {
   $('#sbx-meta').textContent = `编号 ${stats.id} · ${stats.keys} 个键 · 约 ${stats.kb} KB\n技能包与对话记录只属于这个账号。`;
   $('#sbx-meta').style.whiteSpace = 'pre-line';
 
-  $('#export-sbx').onclick = () => {
+  $('#export-sbx').onclick = async () => {
+    try { await api('status'); } catch (error) { toast(error.message); return; }
     const payload = sandbox.dump();
     const blob = new Blob([JSON.stringify(payload, null, 2)], {type: 'application/json'});
     const url = URL.createObjectURL(blob);
