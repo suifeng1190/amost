@@ -1,59 +1,132 @@
-# 随风 · amost
+# TMY · Skill Orbit（静态版）
 
-个人技能目录网站，包含液态星球首页、技能搜索、资源页、Agent 对话和创建页。公开目录包含 262 个技能、14 个分类。
+液态虹彩星球风格的个人技能目录站。纯静态：不需要构建、不需要 Node、不需要后端，任意静态托管直接可用。
 
-## 正式站的注册与登录
+## 页面
 
-正式站为 `https://withwind.cn`，认证服务为 `https://auth.withwind.cn`，个人文件与设置服务为 `https://files.withwind.cn`。GitHub Pages 提供根目录的 HTML、CSS、JavaScript 和素材。认证请求由浏览器发送到 Cloudflare Worker。
+| 文件 | 说明 |
+| --- | --- |
+| `index.html` | 星球首页：液态 3D 星球、入口仪式、最新技能与统计 |
+| `login.html` | 登录页：人机验证后的身份确认，邮箱／手机号验证码、密码、Google、Apple |
+| `library.html` | 技能档案室：分类、搜索、收藏、最近查看、卡片/列表视图、ZIP 导入 |
+| `resources.html` | 资源（预留空白页） |
+| `agent.html` | suifeng：站内 Agent 对话 + 接入其他智能体 |
+| `create.html` | 创建：写代码 / 选运行时 / 提交两份到沙盒 / VS Code 工作区 |
+| `help.html` | 帮助（预留空白页） |
+| `catalog.json` | 技能目录数据（262 个技能 / 14 个分类） |
 
-正式站使用邮箱作为账号。注册时填写两次相同的密码，获取并输入邮箱验证码。新密码至少 8 位，同时包含英文字母和数字，可加入英文键盘符号。验证码每 60 秒可发一次，有效期 5 分钟。登录使用邮箱与密码。
+顶部导航固定五项：**技能 · 资源 · Agent · 创建 · 帮助**，首页、技能库与所有独立页共用同一份实现（`nav.js`）。
 
-`auth-client.js` 根据部署域名选择服务。正式域名使用 Worker 的 `/api/code/send`、`/api/code/verify`、`/api/password/login`、`/api/me` 和 `/api/logout`。本机 localhost 或 127.0.0.1 使用配套 Python 服务的 Cookie 会话。正式站的认证令牌保存在当前标签页的 sessionStorage，前端最长保留 12 小时。
+## 账号沙盒
 
-Worker 的发信服务由 `RESEND_API_KEY` 和 `MAIL_FROM` 配置，密钥保存在 Worker Secrets。使用其他前端域名时，需要同步更新 Worker 允许的来源。Google 与 Apple 登录还需要各平台的开发者配置和前端接入。
+每个账号一个独立命名空间，与站点源码、技能目录完全隔离：
 
-## 账号数据与文件
+- 站点文件是只读的，账号产生的数据永远不写回源码；
+- localStorage 键形如 `tmy.sbx.v1.<沙盒编号>.favorites`，编号由账号哈希得到，账号之间互不可见；
+- 技能包（ZIP Blob）存在 IndexedDB `tmy-skill-vault`，记录带 `owner`，读取时按 `owner` 过滤；
+- 沙盒可整包导出为 JSON（Agent 页 → 导出沙盒）。
 
-正式站的个人文件、收藏、最近查看、草稿、对话与模型设置保存到私有文件服务，并按经过云端校验的邮箱账号隔离。旧版浏览器里的收藏与草稿会在登录后同步，原本的浏览器副本保留。模型 API 密钥和账号设置由服务主机当前 Windows 用户的 DPAPI 加密。
+> 纯静态站没有服务器，「隔离」是浏览器内的命名空间隔离。接上后端后，把 `sandbox.js` 的读写换成服务端租户接口即可。
 
-公网请求通过命名 Cloudflare Tunnel 到达本机回环地址 `127.0.0.1:8850`。每次访问文件库都校验 Worker 签发的会话。上传先调用 Windows AMSI 扫描原文件与 ZIP 内成员，通过后保存。病毒引擎命中后记录警告，第 3 次冻结该账号在文件服务中的全部数据，现有会话也会被拒绝。损坏与语法错误提供修复说明，不增加病毒警告。技能库的「我的文件」支持上传与下载，技能导入和创建页使用相同的检查入口。
+## 长期登录
 
-当前部署的公网数据库保存在 `%LOCALAPPDATA%\Amost\public-service\data`。隧道凭据经过 DPAPI 加密后保存在同一上级目录。后台管理器会重启退出的服务进程，已配置当前 Windows 用户登录时启动。电脑需保持开机、联网，文件服务才能对外可用。请随 Windows 用户配置备份私有目录。
+登录状态写入 `localStorage`（`tmy-session`），**永久有效**，不是关掉标签页就消失的 `sessionStorage`：
 
-本机账号版提供 SQLite 私人文件库、Windows DPAPI 加密的账号资料，以及通过 AMSI 扫描上传文件。文件按本机账号隔离。病毒引擎命中后记录警告，第 3 次冻结账号数据。本机数据保存在 `%LOCALAPPDATA%\Amost\vault-v2`。本机发信配置使用 `RESEND_API_KEY` 与 `AMOST_MAIL_FROM`。请使用对应部署的账号与密码登录。
+- 同一浏览器再打开站点，会直接认出账号，跳过人机验证与验证码；
+- 只有手动「退出登录」才会清除；
+- 换浏览器 / 换设备 / 无痕窗口等于换了一台机器，需要重新登录（账号目前只存在本机）。
 
-认证 Worker 源码在 `worker/orbit-auth.js`。改密必须通过一次性验证码，改密前的会话会失效。会话校验使用只读查询。公网管理器源码在 `service/public_service.py`，依赖 `cloudflared.exe` 和当前用户的 Windows 密钥。
+## 创建：一次提交，两份产物
 
-## 页面与维护
+在 `create.html` 提交代码后：
 
-- `index.html` 和 `script.js` 提供首页与技能档案室
-- `login.html`、`auth.js` 和 `auth-client.js` 提供注册与登录
-- `sandbox.js` 管理会话与账号设置
-- `agent.html`、`agent.js` 和 `suifeng.js` 提供站内助手与外部模型接口
-- `create.html` 和 `create.js` 提供代码编辑与技能包生成
-- `resources.html`、`resources.js`、`resource-directory.js` 和 `resource-data.js` 提供全屏资源转盘、点击进入分类、搜索和系统筛选
-- `private-files.js` 在技能库的「我的文件」标签中提供上传、检查结果和下载，资源页不再展示私人文件区域
-- `ios.css` 为卡片、按钮、输入框和弹窗统一圆角与简洁样式，支持连续曲线的浏览器使用 superellipse，其他浏览器使用圆角回退
-- `resource-carousel.js` 与 `resource-carousel.css` 是通过本机 FlexCarousel 技能构建的网页依赖，包含 React、ReactDOM 与 OGL，许可保留在 `vendor/LICENSES.txt`，不包含可分发的完整组件技能包
-- `resource-wheel.js` 在转盘可见时统一接收全屏滚轮输入，兼容像素、行、横向与 Shift 滚动，小幅首个输入即切换卡片，进入分类后恢复正常滚动。资源入口和模块链使用版本参数，避免旧缓存保留已修复的交互
-- `help.html`、`help.js` 和 `help-data.js` 提供七类帮助主题、搜索、折叠问答与反馈模板
-- `orb.js`、`liquid-material.js` 与 `vendor/` 提供液态星球
-- `catalog.json` 保存公开技能用途、分类与来源
+1. **沙盒副本** —— 标准 ZIP（`SKILL.md` + `main.<ext>` + `README.md`），进「我的新技能」，可下载、可再次导入；
+2. **识别副本** —— suifeng 读代码生成的语言/运行时/分类/能力/风险/置信度与标准 `SKILL.md` 元数据，作为技能索引。
 
-前端文件可直接上传静态空间，构建命令留空。GitHub Pages 使用 main 分支根目录，CNAME 为 withwind.cn。
+运行时可选：Python、JavaScript、TypeScript、C++、C#、Java、Go、Rust、HTML/CSS、Shell、SQL、JSON/YAML。
 
-本机账号服务在 Windows 上运行。安装 Python 3.12 或更高版本后执行以下命令。
+本地编写：可下载带 `.vscode` 配置的工程包，或用 `vscode://file/...` 协议直接打开本地目录，写完贴回来提交。
 
-```powershell
-py -3.12 -m venv .venv
-.\.venv\Scripts\python -m pip install -r service/requirements.txt
-.\.venv\Scripts\python service/server.py
+## suifeng：站内 Agent
+
+- **识别**：本地规则引擎读代码，判断语言、用途、依赖与风险，生成 `SKILL.md`（不联网、不上传）；
+- **对话**：技能检索、沙盒/登录机制解释、创建建议；
+- **接入外部智能体**：API 直连（OpenAI 兼容协议，可测试连接）或插件记录（Cursor / Copilot / VS Code / Claude Code / Coze / Dify 等）。
+
+密钥只写入当前账号的沙盒。浏览器直连第三方 API 可能被 CORS 拦，被拦时自动退回本地引擎回答。
+
+## 资源清单
+
+```text
+style.css              全站样式
+app.css                顶部导航 + 资源 / Agent / 创建 / 帮助页样式
+script.js              首页与技能库的主逻辑（渲染、搜索、收藏、ZIP 导入导出）
+nav.js                 五项顶部导航、账号弹窗、登录守卫
+sandbox.js             账号沙盒：会话、命名空间读写、IndexedDB owner 隔离
+suifeng.js             站内 Agent：代码识别、SKILL.md 生成、对话、外部接入
+shell.js               独立页统一外壳
+agent.js / agent.html  Agent 页
+create.js / create.html 创建页
+orb.js                 液态星球场景
+liquid-material.js     液态形变与法线材质
+magnetic-button.js     磁吸按钮（Start exploring）
+gate-rules.js          人机验证规则
+auth.css / auth.js     登录 / 注册 / 找回密码
+vendor/three.module.js three.js（ESM，本地化，不走 CDN）
+vendor/three.core.js   three.js 核心
+vendor/jszip.esm.js    JSZip（ZIP 导入导出）
 ```
 
-浏览器打开 `http://127.0.0.1:8846/login.html`。维护者可通过 `python service/test_service.py` 验证本机账号与文件服务。
+所有依赖已本地化，无外部 CDN 依赖，可离线运行。
 
-修改网页或技能目录后同步到 `suifeng1190/amost`。公开仓库保存网页、服务源码与目录元数据。私人密钥、数据库、上传内容和完整第三方技能包存放在本机或服务端的私人存储中。
+## 本地预览
 
-2026-12-01：站内品牌统一为「隨風」。资源区收录 20 个入口，按魔法链接、通用网站、通用软件、购买渠道、游戏 MOD 分类。下载安装包使用发布者官方服务器，第三方购买与邀请入口单独标明。帮助文档会随站点功能和限制变化一同维护。认证 Worker 使用 PBKDF2-SHA256 的 100000 次迭代，并保存密码参数；成功处理密码后才消耗验证码，避免云端参数错误导致注册失败。
+浏览器直接双击 `index.html` 无法加载 ES Module 与 `catalog.json`（受 `file://` 限制），请起一个静态服务：
 
-界面更新：资源首屏去掉标题说明、外框与分类按钮，转盘填满导航下方的可用屏幕。滚轮、触控拖动或键盘方向键切换卡片，点击任意可见卡片或按 Enter 进入分类，返回按钮与浏览器后退恢复转盘。转盘着色器使用四次超椭圆角遮罩，网页控件同步使用连续圆角。私人文件入口移至技能库，账号隔离与服务端检查流程保留。
+```sh
+python -m http.server 8123
+# 打开 http://127.0.0.1:8123/
+```
+
+或 `npx serve .`。
+
+## 发布
+
+仓库根目录即为站点根目录，可直接用于 GitHub Pages / Netlify / Vercel / 对象存储等任意静态托管。
+
+GitHub Pages：Settings → Pages → Source 选 `Deploy from a branch` → 分支 `main`、目录 `/ (root)`。
+本项目使用相对路径，因此部署在子路径（如 `https://<user>.github.io/amost/`）也能正常工作。
+
+## 入口流程
+
+`Start exploring` → **人机验证**（拖动滑块把星球对齐轨道）→ **登录页** → 进入技能库。
+
+登录页支持：
+
+- **邮箱** 或 **手机号** 获取 6 位验证码登录，60 秒重发冷却；
+- **密码登录**（与验证码登录可互相切换）；
+- **Google / Apple** 第三方登录（当前为本地模拟授权）；
+- **注册**：账号 + 验证码 + 设置密码；
+- **忘记密码**：账号 + 验证码 + 新密码，重置后回到密码登录并回填账号。
+
+已登录用户再点 `Start exploring` 会直接进入技能库；技能库右上角头像可查看账号、沙盒编号并退出登录。从导航进入需要登录的页面时，登录后会回到原本要去的页面（`?next=`）。
+
+## 关于验证码（重要）
+
+默认是**演示模式**：纯静态站点没有后端，验证码在浏览器本机生成，5 分钟有效，会直接显示在输入框下方并自动填入；账号、密码散列、登录状态只写入本浏览器的 `localStorage`；第三方登录为模拟授权。
+
+要变成**真实发送**，接上仓库外的 `worker/orbit-auth.js`（Cloudflare Worker，见 `worker/README.md`），然后只改 `auth-client.js` 顶部两行：
+
+```js
+export const AUTH_API = 'https://orbit-auth.<你的>.workers.dev';
+export const GOOGLE_CLIENT_ID = 'xxxx.apps.googleusercontent.com';
+```
+
+改完刷新登录页：角标 `DEMO MODE → LIVE MODE`，验证码真的发到邮箱/手机，输错 5 次锁定，Google 凭据由 Worker 验签后签发会话。留空则一切照旧，退不回坏状态。
+
+- 手机短信需要 Twilio（国内个人难开短信签名）；
+- Apple 登录需要开发者账号与自定义域名，后端已就绪，前端暂留演示。
+
+## 数据与隐私
+
+收藏、最近查看、草稿、创建/导入的技能包、Agent 设置与登录状态只保存在当前浏览器本地（`localStorage` / IndexedDB），不会上传到任何服务器。密码以 SHA-256 散列存储，但仍属演示级实现，不要用于真实账号；接入 Worker 后密码改为 PBKDF2 存服务端，本地不再保留。

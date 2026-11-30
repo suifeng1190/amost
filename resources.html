@@ -4,26 +4,24 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#f4f3f0">
-  <meta name="description" content="隨風资源：网络工具、常用网站、软件下载、购买渠道与游戏模组">
-  <title>资源 · 隨風 Skill Orbit</title>
+  <meta name="description" content="TMY Skill Orbit 资源区：素材、字体、模板与文档的预留位置。">
+  <title>资源 · TMY Skill Orbit</title>
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./magnetic-button.css">
   <link rel="stylesheet" href="./app.css">
-  <link rel="stylesheet" href="./resource-carousel.css">
-  <link rel="stylesheet" href="./resources.css">
-  <link rel="stylesheet" href="./ios.css">
 </head>
-<body class="app-body resource-body">
+<body class="app-body">
   <div class="app-page">
     <header class="topbar" id="shell-header"></header>
-    <main class="resource-main">
-      <h1 class="sr-only">资源</h1>
-      <section class="resource-orbit" aria-label="资源分类转盘"><div id="resource-carousel"></div></section>
-      <section class="resource-collection" aria-labelledby="collection-title" hidden><div class="collection-heading"><div class="collection-title-row"><button id="resource-back" class="icon-button" aria-label="返回资源转盘">←</button><h2 id="collection-title">魔法链接</h2></div><label class="resource-search"><span aria-hidden="true">⌕</span><input id="resource-search" type="search" aria-label="搜索资源" placeholder="搜索"></label></div><div class="resource-tools"><div id="resource-platforms" role="group" aria-label="按系统筛选"></div><span id="resource-count" role="status" aria-live="polite"></span></div><div id="resource-grid" class="resource-grid"></div></section>
+    <main class="page-main">
+      <section class="page-head"><div><h1>我的文件</h1><p>上传代码、文档或 ZIP。suifeng 检查通过后，会保存到你的账号。</p></div></section><section><label class="outline-button">选择文件 <input type="file" id="resource-upload" multiple></label><p id="review-status" role="status" aria-live="polite" style="white-space:pre-line"></p><ul id="my-files"></ul></section><footer class="page-foot">
+        <span>TMY / SKILL ORBIT · RESOURCES</span>
+        <span>一个账号一个沙盒</span>
+      </footer>
     </main>
   </div>
   <div id="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="./resources.js?v=20261201-wheel2"></script>
+  <script type="module" src="./resources.js"></script>
 </body>
 </html>
