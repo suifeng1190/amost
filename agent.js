@@ -479,8 +479,10 @@ function bindSandbox() {
   const session = getSession() || {};
   $('#sbx-account').textContent = displayName(session.account) + ' 的沙盒';
   const stats = sandbox.stats();
-  $('#sbx-meta').textContent = `编号 ${stats.id} · ${stats.keys} 个键 · 约 ${stats.kb} KB\n技能包与对话记录只属于这个账号。`;
-  $('#sbx-meta').style.whiteSpace = 'pre-line';
+  const meta = $('#sbx-meta');
+  meta.textContent = `${stats.keys} 个键 · 约 ${stats.kb} KB`;
+  meta.title = `编号 ${stats.id}｜技能包与对话记录只属于这个账号`;
+  meta.style.whiteSpace = 'nowrap';
 
   $('#export-sbx').onclick = async () => {
     try { await api('status'); } catch (error) { toast(error.message); return; }
