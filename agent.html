@@ -9,7 +9,7 @@
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./magnetic-button.css">
-  <link rel="stylesheet" href="./app.css?v=3">
+  <link rel="stylesheet" href="./app.css?v=4">
 <link rel="stylesheet" href="./ios.css"></head>
 <body class="app-body">
   <div class="app-page">
@@ -22,7 +22,35 @@
         <p class="head-note">MODULE 03 / AGENT<br>ENGINE · ON-DEVICE</p>
       </section>
 
-      <div class="agent-grid">
+      <div class="agent-stack">
+        <div class="agent-topbar">
+          <div class="agent-current">
+            <span class="status-dot"></span>
+            <strong id="agent-current">suifeng</strong>
+            <span class="agent-current-note" id="agent-current-note">已接入 · 本地引擎</span>
+          </div>
+
+          <div class="glide-select" id="agent-select">
+            <button class="glide-select__trigger" id="agent-select-trigger" type="button" aria-haspopup="listbox" aria-expanded="false">
+              <span class="glide-select__label" id="agent-select-label">suifeng</span>
+              <span class="glide-select__chevron"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
+            </button>
+            <div class="glide-select__menu" id="agent-select-menu" data-state="closed">
+              <div class="glide-select__list" id="agent-select-list" role="listbox" aria-label="可接入的智能体">
+                <span class="glide-select__pill" id="agent-select-pill"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="agent-sandbox">
+            <span class="agent-sandbox-name" id="sbx-account">—</span>
+            <span class="agent-sandbox-meta" id="sbx-meta">—</span>
+            <button class="button-line" id="export-sbx">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v6h16v-6"/></svg>
+              导出沙盒
+            </button>
+          </div>
+        </div>
         <section class="chat-card" aria-label="与 suifeng 对话">
           <header class="chat-head">
             <span class="chat-avatar">
@@ -50,39 +78,6 @@
             </button>
           </form>
         </section>
-
-        <aside class="agent-side">
-          <div class="side-block">
-            <p class="eyebrow">CONNECTED / 已接入</p>
-            <div id="connections"></div>
-          </div>
-
-          <div class="side-block">
-            <p class="eyebrow">ADD AGENT / 接入其他智能体</p>
-            <p class="side-note">API 直连或插件记录，配置只写进当前账号的沙盒。</p>
-            <div class="glide-select" id="agent-select">
-              <button class="glide-select__trigger" id="agent-select-trigger" type="button" aria-haspopup="listbox" aria-expanded="false">
-                <span class="glide-select__label" id="agent-select-label" data-empty="1">选择智能体</span>
-                <span class="glide-select__chevron"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
-              </button>
-              <div class="glide-select__menu" id="agent-select-menu" data-state="closed">
-                <div class="glide-select__list" id="agent-select-list" role="listbox" aria-label="可接入的智能体">
-                  <span class="glide-select__pill" id="agent-select-pill"></span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="side-block">
-            <p class="eyebrow">SANDBOX / 你的隔离空间</p>
-            <h3 id="sbx-account">—</h3>
-            <p class="side-note" id="sbx-meta">—</p>
-            <button class="button-line" id="export-sbx">
-              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v6h16v-6"/></svg>
-              导出沙盒
-            </button>
-          </div>
-        </aside>
       </div>
 
       <footer class="page-foot">
@@ -92,6 +87,6 @@
     </main>
   </div>
   <div id="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="./agent.js?v=2"></script>
+  <script type="module" src="./agent.js?v=4"></script>
 </body>
 </html>

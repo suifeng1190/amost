@@ -229,6 +229,7 @@ function renderStatus() {
 
 function renderConnections() {
   const box = $('#connections');
+  if (!box) return;
   box.innerHTML = '';
   if (!state.connections.length) {
     box.innerHTML = '<p class="side-note" style="margin:0">还没有接入外部智能体。下面挑一个，或者继续用本地引擎。</p>';
@@ -281,7 +282,8 @@ function renderConnectorList() {
   let chosen = -1;
   list.querySelectorAll('.glide-select__option').forEach(node => node.remove());
 
-  const options = CONNECTORS.map((conn, index) => {
+  const items = [{id: 'suifeng', name: 'suifeng', vendor: '站内', mode: 'local'}, ...CONNECTORS];
+  const options = items.map((conn, index) => {
     const option = document.createElement('button');
     option.type = 'button';
     option.className = 'glide-select__option';
@@ -297,7 +299,7 @@ function renderConnectorList() {
     option.addEventListener('click', () => {
       choose(index);
       closeMenu();
-      openConnectDialog(conn);
+      if (conn.mode !== 'local') openConnectDialog(conn);
     });
     list.appendChild(option);
     return option;
@@ -312,7 +314,11 @@ function renderConnectorList() {
   function choose(index) {
     chosen = index;
     options.forEach((node, i) => node.setAttribute('aria-selected', String(i === index)));
-    label.textContent = CONNECTORS[index].name;
+    label.textContent = items[index].name;
+    const current = $('#agent-current');
+    if (current) current.textContent = items[index].name;
+    const note = $('#agent-current-note');
+    if (note) note.textContent = items[index].mode === 'local' ? '已接入 · 本地引擎' : (items[index].mode === 'api' ? '已接入 · API' : '已接入 · 插件');
     label.removeAttribute('data-empty');
   }
 
@@ -326,6 +332,8 @@ function renderConnectorList() {
     menu.dataset.state = 'closed';
     trigger.setAttribute('aria-expanded', 'false');
   }
+
+  choose(0);
 
   trigger.addEventListener('click', event => {
     event.stopPropagation();

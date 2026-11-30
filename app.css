@@ -1335,3 +1335,26 @@
 .page-main { width: min(1560px, 100%); }
 .page-head { justify-content: flex-start; gap: 44px; }
 .page-head .head-note { text-align: left; }
+
+/* ── Agent 页：顶部工具条 + 全宽对话 ───────────── */
+.agent-stack { display: grid; gap: 18px; }
+.agent-topbar { display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
+  padding: 14px 18px; border: 1px solid #dcded1; border-radius: 12px; background: #fffefa; }
+.agent-current { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.agent-current strong { font-size: 14px; font-weight: 500; letter-spacing: .01em; }
+.agent-current-note { font-size: 12px; color: #8d9382; }
+.agent-topbar .glide-select { width: 210px; margin-left: auto; }
+.agent-sandbox { display: flex; align-items: center; gap: 12px; font-size: 12px; color: #8d9382; }
+.agent-sandbox-name { color: var(--ink); font-weight: 500; }
+.agent-sandbox-meta { color: #9aa18a; }
+.agent-sandbox .button-line { padding: 6px 10px; }
+
+/* 统一卡片圆角 */
+.chat-card, .agent-topbar, .connect-dialog, .side-block { border-radius: 12px; }
+.glide-select__trigger { border-radius: 10px; }
+.glide-select__menu { border-radius: 12px; }
+
+@media (max-width: 720px) {
+  .agent-topbar .glide-select { width: 100%; margin-left: 0; }
+  .agent-sandbox { width: 100%; justify-content: space-between; }
+}
