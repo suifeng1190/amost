@@ -49,6 +49,10 @@ function init() {
   codeArea.value = state.mode === 'skillmd' ? state.skillmd : state.code;
   syncModeUI();
   savedSnapshot=fingerprint();
+  if(recoveredDirty){
+    try{savedSnapshot=JSON.stringify(validateDraft({format:'amost-draft/1',document:draft._savedDocument},LANGUAGES));}
+    catch{savedSnapshot=JSON.stringify({name:'my-skill',language:'python',mode:'code',code:STARTERS.python,skillmd:''});}
+  }
   const inspector=document.createElement('details');inspector.className='create-inspector';
   inspector.innerHTML='<summary>技能识别信息</summary>';inspector.append($('#recog-card'));
   $('.create-grid').after(inspector,$('#result'));
@@ -128,7 +132,7 @@ function currentText() {
   return state.mode === 'skillmd' ? state.skillmd : state.code;
 }
 
-function persistRecovery(){const recovery={...draftDocument(state),_dirty:isDirty()};if(new Blob([JSON.stringify(recovery)]).size<500*1024)sandbox.write(DRAFT_KEY,recovery);}
+function persistRecovery(){const recovery={...draftDocument(state),_dirty:isDirty(),_savedDocument:JSON.parse(savedSnapshot)};if(new Blob([JSON.stringify(recovery)]).size<500*1024)sandbox.write(DRAFT_KEY,recovery);}
 function markSaved(snapshot){if(fingerprint()===snapshot){savedSnapshot=snapshot;recoveredDirty=false;}persistRecovery();updateMeta();}
 function replaceDocument(doc,{saved=false}={}){
   Object.assign(state,draftDocument(doc));$('#skill-name').value=state.name;$('#language').value=state.language;$('#code').value=currentText();syncModeUI();
@@ -151,13 +155,20 @@ function confirmSave(){
   guardOpen=true;
   return new Promise(resolve=>{
     const dialog=document.createElement('dialog');dialog.className='draft-dialog';dialog.id='unsaved-dialog';
-    dialog.innerHTML='<h2>保存这次更改？</h2><p>保存为技能，或将当前内容存为私密草稿</p><p class="draft-error" role="status"></p><div class="draft-actions"><button data-choice="cancel" class="button-line">取消</button><button data-choice="draft" class="button-line">草稿</button><button data-choice="save" class="button-dark">保存</button></div>';
+    dialog.innerHTML='<h2>保存这次更改？</h2><p>保存为技能，或将当前内容存为私密草稿</p><p class="draft-error" role="status"></p><div class="draft-actions"><button data-choice="discard" class="button-line" type="button">不保存</button><button data-choice="cancel" class="button-line" type="button">取消</button><button data-choice="draft" class="button-line">草稿</button><button data-choice="save" class="button-dark">保存</button></div>';
     document.body.append(dialog);dialog.showModal();let finished=false;
     const finish=value=>{if(finished)return;finished=true;guardOpen=false;dialog.close();dialog.remove();resolve(value);};
     dialog.oncancel=e=>{e.preventDefault();finish(false);};
     dialog.querySelectorAll('button').forEach(button=>button.onclick=async()=>{
       if(button.dataset.choice==='cancel')return finish(false);
       dialog.querySelectorAll('button').forEach(b=>b.disabled=true);
+      if(button.dataset.choice==='discard'){
+        clearTimeout(analyzeNow.timer);
+        replaceDocument(JSON.parse(savedSnapshot),{saved:true});undoAI=null;$('#undo-ai').dataset.ready='false';
+        if(await sandbox.flush())return finish(true);
+        dialog.querySelector('.draft-error').textContent='已放弃改动，但同步尚未完成，请重试或取消';
+        dialog.querySelectorAll('button').forEach(b=>b.disabled=false);return;
+      }
       const ok=button.dataset.choice==='save'?await submit():await saveDraft();
       if(ok)return finish(true);
       dialog.querySelector('.draft-error').textContent='尚未保存成功，或保存期间内容又有更改，请重试';

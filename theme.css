@@ -54,3 +54,17 @@ html[data-theme=dark] .wind-logo .c3-plane{fill:#a48abd}
 html[data-theme=dark] .skill-card :is(.preview-poster,.preview-video,.preview-gif){filter:brightness(.68) saturate(.48)}html[data-theme=dark] :is(.auth-error,.form-error,.gate-error,.field-error){color:#dfa7b7!important}
 
 .theme-picker-host .glide-select__menu[data-align=right]{left:auto;right:0}.theme-picker-host .glide-select__menu[data-side=top]{top:auto;bottom:calc(100% + 6px)}.theme-picker-host .glide-select__menu[data-side=bottom]{bottom:auto;top:calc(100% + 6px)}.theme-picker-host .glide-select__list{max-height:none;overflow:visible}
+
+/* Light attachment surfaces keep dark text, independent of the page theme. */
+html[data-theme] :is(.chat-add-menu,.chat-attachment,.chat-attach-list button,.draft-list button,.chat-code-head,.chat-code pre){color:#111!important}
+html[data-theme] :is(.chat-add-menu button,.chat-attachment button,.chat-attach-list button,.draft-list button,.chat-code code,.chat-code-head button){color:#111!important;-webkit-text-fill-color:#111}
+html[data-theme] .chat-attach-list button:disabled{opacity:1;color:#333!important;-webkit-text-fill-color:#333;cursor:wait}
+html[data-theme] .chat-add-menu button:is(:hover,:focus-visible),html[data-theme] .chat-attach-list button:is(:hover,:focus-visible){background:#dde1d5!important;color:#000!important;-webkit-text-fill-color:#000}
+html[data-theme] :is(.chat-add-menu button,.chat-attach-list button,.draft-list button):focus-visible{outline:2px solid #655078;outline-offset:-3px}
+html[data-theme=light] :is(.attach-help,.chat-source,.chat-model-label,.chat-composer-status){color:#4c5048!important}
+html[data-theme=dark] :is(.attach-help,.chat-source,.chat-model-label,.chat-composer-status){color:#d4cbdc!important}
+html[data-theme=dark] .chat-attach-dialog input{color:#e3dce9!important}
+html[data-theme=dark] .chat-attach-dialog input::placeholder{color:#beb5c8!important}
+.draft-actions{flex-wrap:wrap}
+.draft-actions [data-choice=discard]{margin-right:auto}
+html[data-theme=dark] .draft-dialog .draft-actions .button-line{color:#e0d4ec!important;border-color:#83748d!important;background:#333037}
