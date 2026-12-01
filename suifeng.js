@@ -1,11 +1,12 @@
-import {api} from './auth-client.js';
+import {api,bindAccount} from './auth-client.js?v=20261201-chat2';
+import {getSession} from './sandbox.js';
 /* ── suifeng · 站内技能识别 Agent ────────────────────────────────
    suifeng 是这个站点自己的 Agent：
    1) 识别：读你上传的代码，判断语言、用途、依赖、风险，生成标准 SKILL.md；
    2) 对话：在技能库里检索、解释沙盒机制、给出创建建议；
    3) 接入：可以把对话转给外部模型（OpenAI 兼容接口）或记录插件式接入。
 
-   全部在浏览器本地完成，不发送代码到任何服务器。
+   分类规则在浏览器执行；发送对话及附件时，通过云端转发给用户选择的模型。
    ------------------------------------------------------------------ */
 
 /* ── 语言与模板 ───────────────────────────────────────────── */
@@ -457,9 +458,10 @@ export function connectorById(id) {
 }
 
 /* OpenAI 兼容接口调用；失败时抛出可读错误，由页面回退到本地引擎 */
-export async function callRemote(connection,messages){
+export async function callRemote(connection,messages,{signal,maxTokens=4096}={}){
+  bindAccount(getSession()?.accountId);
   if(!connection?.endpoint||!connection.compatible)throw new Error('请选择 OpenAI 兼容接口');
-  const result=await api('model/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({endpoint:connection.endpoint,model:connection.model,key:connection.key,messages})});
+  const result=await api('model/chat',{method:'POST',signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({endpoint:connection.endpoint,model:connection.model,key:connection.key,messages,maxTokens})});
   if(!result.content)throw new Error('模型返回了空内容');
   return String(result.content);
 }

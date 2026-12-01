@@ -35,11 +35,11 @@ async function workerRequest(route, payload, token) {
   return data;
 }
 
-async function vaultRequest(route, {method='GET',body,headers={},binary=false}={},token) {
+async function vaultRequest(route, {method='GET',body,headers={},binary=false,signal}={},token) {
   let response;
   try {
     response = await fetch(FILE_API_ORIGIN + '/api/' + route, {
-      method, body, credentials:'omit', cache:'no-store',
+      method, body, signal, credentials:'omit', cache:'no-store',
       headers:{
         'X-Amost-Request':'1',
         Authorization:'Bearer '+token,
@@ -47,7 +47,8 @@ async function vaultRequest(route, {method='GET',body,headers={},binary=false}={
         ...headers,
       },
     });
-  } catch {
+  } catch(error) {
+    if(signal?.aborted||error.name==='AbortError')throw error;
     throw new Error('文件服务暂时离线，请稍后重试');
   }
   if(response.ok && binary)return response.blob();
@@ -120,11 +121,11 @@ async function cloudRequest(route, options) {
   return vaultRequest(route,options,session.token);
 }
 
-export async function api(route, {method='GET',body,headers={},binary=false}={}) {
+export async function api(route, {method='GET',body,headers={},binary=false,signal}={}) {
   try {
-    if(cloudAuth)return await cloudRequest(route,{method,body,headers,binary});
+    if(cloudAuth)return await cloudRequest(route,{method,body,headers,binary,signal});
     const response=await fetch('/api/'+route,{
-      method,body,credentials:'include',cache:'no-store',
+      method,body,signal,credentials:'include',cache:'no-store',
       headers:{'X-Amost-Request':'1',...(accountId?{'X-Amost-Account':accountId}:{}),...headers},
     });
     if(response.ok && binary)return response.blob();
