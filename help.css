@@ -6,3 +6,25 @@
 
 /* Only desktop changes shape; the mobile cylinder keeps its original dimensions. */
 @media(min-width:701px){.help-main{max-width:none;padding-left:2.5vw;padding-right:2.5vw}#help-ring{height:clamp(660px,calc(29vw + 290px),1100px);min-height:660px}}
+
+/* Help panels reserve space around search, moving rows and long question text. */
+.help-layout{grid-template-columns:minmax(320px,380px) minmax(0,1fr);gap:clamp(28px,4vw,64px)}
+.help-sidebar{box-sizing:border-box;padding:26px 28px;border:1px solid var(--line);border-radius:26px;overflow-x:hidden;overflow-y:auto;scrollbar-gutter:stable}
+.help-search{box-sizing:border-box;width:100%;gap:12px;padding:14px 16px;margin:0 0 20px;border:1px solid var(--line);border-radius:16px}
+.help-search>span{flex:none}
+.help-search input{min-width:0;font-size:14px;line-height:1.7;background:transparent!important;padding:0!important;border:0!important;border-radius:0!important}
+.help-search:focus-within{outline:2px solid var(--theme-focus,#8e779e);outline-offset:3px}
+.help-search input:focus-visible{outline:none}
+html[data-theme] .help-search input{background:transparent!important}
+#help-count{display:block;font-size:11px;margin:0 0 8px}
+#help-nav{margin-top:18px;padding:4px 12px 4px 0;gap:10px}
+#help-nav button{box-sizing:border-box;width:100%;padding:16px 32px 16px 14px;grid-template-columns:24px minmax(0,1fr);gap:10px;font-size:14px;line-height:1.8;border-radius:15px;transform:translateX(calc(var(--proximity) * 6px))}
+#help-nav button>span{overflow-wrap:anywhere;min-width:0}
+#help-nav button i{right:8px}
+.help-line-index{font-size:10px;line-height:2.5}
+#help-content{box-sizing:border-box;max-width:none;padding:30px 36px;border:1px solid var(--line);border-radius:26px;background:#faf8f3}
+html[data-theme=dark] #help-content{background:#242426;border-color:#45404b}
+html[data-theme=light] .help-sidebar{background:#f9f7f2}
+html[data-theme=dark] .help-search{background:#2c2a30}
+@media(max-width:1000px) and (min-width:701px){.help-layout{grid-template-columns:minmax(280px,320px) minmax(0,1fr);gap:24px}.help-sidebar{padding:22px 20px}#help-content{padding:26px 24px}}
+@media(max-width:700px){.help-layout{grid-template-columns:1fr;gap:24px}.help-sidebar{padding:24px 22px;max-height:min(460px,54svh)}#help-content{padding:26px 22px}#help-nav{margin-top:16px}.help-search{padding:13px 14px}.help-detail-head{flex-wrap:wrap}.help-detail-head select{max-width:100%}}

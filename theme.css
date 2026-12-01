@@ -81,7 +81,7 @@ html[data-theme] .agent-chat-page .quick-chips{border-top:0!important}
 /* Text audit: stronger small print without brightening the night surfaces. */
 html[data-theme=light]{--muted:#625b50}
 html[data-theme=light] :is(.brand-divider,.cloud-sync-status,.eyebrow,.sidebar-section,.category-button b,.library-summary,.library-summary span,.library-intro p,.results-heading span,.card-category,.card-english,.card-meta,.card-body>p,.library-footer,.resource-card p,.resource-tag,.resource-os,.resource-note,.resource-source,#resource-count,.create-head p,.workspace-card p,.create-inspector summary,.recog-card p,.recog-card .meta,.chat-current-note,.chat-status,.msg-time,.agent-sandbox .meta,#sbx-meta,#editor-meta,#ca-status,.ca-msg.note,.ca-msg.note>span,.auth-back,.auth-brand,#switch-mode,.auth-stage p,.auth-panel label,.legal-intro p,#legal-nav a,#legal-content p,#legal-content small,#help-nav button,.help-line-index,#help-count,.help-answer-copy,.help-related button,.public-footer p,.public-footer-copy,.public-footer-brand,.legal-links a,.draft-dialog p,.auth-terms,.auth-terms a){color:#61574b!important}
-html[data-theme=light] :is(.nav-link:not(.active),#resource-platforms button,.mode-switch button:not(.active),.ambient-toggle){color:#5b5147!important}
+html[data-theme=light] :is(.nav-link:not(.active):not(.nav-liquid-target),#resource-platforms button,.mode-switch button:not(.active),.ambient-toggle){color:#5b5147!important}
 html[data-theme=dark] .nav-link:not(.active){color:#d6c5e4!important}
 html[data-theme=dark] #app .sidebar .category-button{color:#cdc0da!important}
 html[data-theme=dark] #app .sidebar .category-button :is(span,b){color:inherit!important}
@@ -112,3 +112,8 @@ html[data-theme] .auth-card .password-wrap{background:var(--auth-field-bg)!impor
 html[data-theme] .auth-card input:-webkit-autofill{-webkit-text-fill-color:var(--ink)!important;-webkit-box-shadow:0 0 0 1000px var(--auth-field-bg) inset!important;caret-color:var(--ink)}
 html[data-theme=dark] .auth-card .eye-button{color:#d7c2e8!important}
 @media(max-width:600px){.auth-body .auth-panel{padding:78px 16px 30px}.auth-body .auth-panel .auth-card{padding:26px 22px}.auth-card .auth-title{font-size:28px}}
+
+/* The moving navigation pill always carries white text, including hover and focus. */
+html[data-theme] .top-nav .nav-link.nav-liquid-target{color:#fff!important}
+html[data-theme] .top-nav .nav-link.nav-liquid-target>*{color:inherit!important}
+html[data-theme=light] .top-nav .nav-link.active:not(.nav-liquid-target){color:#5b5147!important}
