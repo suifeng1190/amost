@@ -40,7 +40,6 @@ function init() {
   if (state.mode === 'skillmd' && !state.skillmd.trim()) state.skillmd = skillMdTemplate(state.name);
   codeArea.value = state.mode === 'skillmd' ? state.skillmd : state.code;
   syncModeUI();
-  queueMicrotask(initCreateAgent);
 
   $$('.mode-switch [data-mode]').forEach(button => {
     button.onclick = () => setMode(button.dataset.mode);
@@ -446,3 +445,5 @@ async function onSubmitCA(event) {
     caState.busy = false;
   }
 }
+
+if (getSession()) queueMicrotask(initCreateAgent);
