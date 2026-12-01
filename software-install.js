@@ -28,7 +28,7 @@ function permissionDialog(app,kind){
  const address=shortcut?app.url:app.installer?.url||app.official;const source=node('a',new URL(address).hostname,'software-install-source');source.href=address;source.target='_blank';source.rel='noopener noreferrer';d.append(source);
  if(app.installer?.license){const a=node('a','查看软件许可');a.href=app.installer.source;a.target='_blank';a.rel='noopener noreferrer';d.append(a);}
  if(app.backup?.sha256&&!shortcut){const detail=node('details'),summary=node('summary','收录备份的校验信息'),hash=node('code',app.backup.sha256);detail.append(summary,hash,node('p','官方安装包可能更新；校验值对应本站记录的备份版本'));d.append(detail);}
- const label=node('label',null,'software-install-consent'),check=node('input');check.type='checkbox';check.setAttribute('aria-label','允许本次操作');label.append(check,node('span',shortcut?'我允许下载该快捷方式安装包':'我允许本次从官方渠道下载或打开安装入口'));d.append(label);
+ const label=node('label',null,'software-install-consent'),check=node('input');check.type='checkbox';check.setAttribute('aria-label','允许本次操作');label.append(check,node('span',shortcut?(windows?'我允许下载该快捷方式安装包':'我允许打开软件官网，并自行确认安装网页应用'):'我允许本次从官方渠道下载或打开安装入口'));d.append(label);
  const status=node('p',null,'software-install-status');status.setAttribute('role','status');d.append(status);
  const actions=node('div',null,'software-install-actions'),cancel=node('button','取消','button-line'),confirm=node('button',shortcut?'下载快捷方式包':app.kind==='publisher'?'打开官方入口':'开始下载','button-dark');cancel.type=confirm.type='button';confirm.disabled=true;check.onchange=()=>confirm.disabled=!check.checked;
  if(shortcut&&!windows)confirm.textContent='打开官网并安装';
