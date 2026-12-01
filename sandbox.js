@@ -6,7 +6,7 @@ function notify(status){syncState=status;renderBadge();window.dispatchEvent(new 
 function renderBadge(){
   if(!user)return;
   const host=document.querySelector('.header-actions');if(!host)return;
-  if(!badge?.isConnected){badge=document.createElement('button');badge.type='button';badge.className='cloud-sync-status';badge.setAttribute('aria-live','polite');badge.onclick=async()=>{if(syncState.pending)await sync.flush();else badge.title='收藏、对话与设置已保存在当前账号的云端';};host.prepend(badge);}
+  if(!badge?.isConnected){badge=document.createElement('button');badge.type='button';badge.className='cloud-sync-status';badge.setAttribute('aria-live','polite');badge.onclick=async()=>{if(syncState.pending)await sync.flush();else badge.title=syncState.error||'收藏、对话与设置已保存在当前账号的云端';};host.prepend(badge);}
   const label=syncState.state==='saved'?'已同步云端':syncState.state==='syncing'?'正在同步':syncState.state==='error'?'保存失败':'未同步 · 重试';
   if(badge.dataset.state!==syncState.state)badge.dataset.state=syncState.state;
   if(badge.textContent!==label)badge.textContent=label;

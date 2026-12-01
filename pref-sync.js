@@ -15,7 +15,7 @@ export class PreferenceSync{
   key(name){return PREFIX+this.accountId+'.'+name;}
   persist(item){if(privateKeys.has(item.name))return;try{this.storage.setItem(this.key(item.name),JSON.stringify(item));}catch{this.lastError='临时恢复存储不可用，请保持页面打开直到云端同步成功';}}
   notify(){this.onStatus({state:this.pending.size?(this.running?'syncing':'pending'):this.lastError?'error':'saved',pending:this.pending.size,error:this.lastError});}
-  read(key,fallback){return Object.hasOwn(this.prefs,key)?clone(this.prefs[key]):fallback;}
+  read(key,fallback){return Object.hasOwn(this.prefs,key)&&this.prefs[key]!=null?clone(this.prefs[key]):fallback;}
   write(name,value){
     if(this.closed||!/^\w[\w.-]{0,63}$/.test(name))return false;
     let body;try{body=JSON.stringify(value);if(body===undefined||new Blob([body]).size>512*1024)throw Error('内容超过云端单项保存限制');}catch(e){this.lastError=e.message;this.notify();return false;}
