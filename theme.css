@@ -56,8 +56,8 @@ html[data-theme=dark] .skill-card :is(.preview-poster,.preview-video,.preview-gi
 .theme-picker-host .glide-select__menu[data-align=right]{left:auto;right:0}.theme-picker-host .glide-select__menu[data-side=top]{top:auto;bottom:calc(100% + 6px)}.theme-picker-host .glide-select__menu[data-side=bottom]{bottom:auto;top:calc(100% + 6px)}.theme-picker-host .glide-select__list{max-height:none;overflow:visible}
 
 /* Light attachment surfaces keep dark text, independent of the page theme. */
-html[data-theme] :is(.chat-add-menu,.chat-attachment,.chat-attach-list button,.draft-list button,.chat-code-head,.chat-code pre){color:#111!important}
-html[data-theme] :is(.chat-add-menu button,.chat-attachment button,.chat-attach-list button,.draft-list button,.chat-code code,.chat-code-head button){color:#111!important;-webkit-text-fill-color:#111}
+html[data-theme] :is(.chat-add-menu,.chat-attachment,.chat-attach-list button,.draft-list button,.chat-code-head){color:#111!important}
+html[data-theme] :is(.chat-add-menu button,.chat-attachment button,.chat-attach-list button,.draft-list button,.chat-code-head button){color:#111!important;-webkit-text-fill-color:#111}
 html[data-theme] .chat-attach-list button:disabled{opacity:1;color:#333!important;-webkit-text-fill-color:#333;cursor:wait}
 html[data-theme] .chat-add-menu button:is(:hover,:focus-visible),html[data-theme] .chat-attach-list button:is(:hover,:focus-visible){background:#dde1d5!important;color:#000!important;-webkit-text-fill-color:#000}
 html[data-theme] :is(.chat-add-menu button,.chat-attach-list button,.draft-list button):focus-visible{outline:2px solid #655078;outline-offset:-3px}
@@ -117,3 +117,7 @@ html[data-theme=dark] .auth-card .eye-button{color:#d7c2e8!important}
 html[data-theme] .top-nav .nav-link.nav-liquid-target{color:#fff!important}
 html[data-theme] .top-nav .nav-link.nav-liquid-target>*{color:inherit!important}
 html[data-theme=light] .top-nav .nav-link.active:not(.nav-liquid-target){color:#5b5147!important}
+
+/* Code bodies use white text on a consistent dark surface in both themes. */
+html[data-theme] .chat-code pre{background:#232327!important;color:#fff!important;-webkit-text-fill-color:#fff}
+html[data-theme] .chat-code pre code,html[data-theme] .chat-code pre code *{color:#fff!important;-webkit-text-fill-color:#fff;background:transparent!important;text-decoration:none;border:0;box-shadow:none}
