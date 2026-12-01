@@ -399,6 +399,7 @@ function initCreateAgentInner() {
   const form = $('#ca-form');
   if (form) form.onsubmit = onSubmitCA;
   caReady = true;
+  if (record) noteRecognition(record);
 }
 
 function renderCA() {
