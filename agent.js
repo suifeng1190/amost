@@ -1,7 +1,8 @@
-import {mountAmbient,mountFuzzyText} from './experience-effects.js?v=20261201-brand7';
+import {mountFuzzyText} from './experience-effects.js?v=20261201-res8';
+import {mountAgentTerminal} from './agent-effects.js?v=20261201-res8';
 /* ── Agent 页：与 suifeng 对话 + 接入其他智能体 ─────────────────── */
 
-import {mountShell, planetLogo} from './shell.js?v=20261201-brand7';
+import {mountShell, planetLogo} from './shell.js?v=20261201-res8';
 import {api} from './auth-client.js?v=20261201-nav5';
 import {requireSession, escapeHTML, toast} from './nav.js?v=20261201-nav5';
 import {sandbox, getSession, displayName} from './sandbox.js?v=20261201-nav5';
@@ -31,7 +32,7 @@ const state = {
 
 if (requireSession()) {
   mountShell('agent');
-  const ambient=mountAmbient(document.body,'terminal');mountFuzzyText(document.querySelector('.hero-wordmark'),'suifeng');document.querySelector('.chat-avatar').innerHTML=planetLogo;let ambientOn=true;document.querySelector('#ambient-toggle').onclick=e=>{ambientOn=!ambientOn;ambient.setMotion(ambientOn);e.currentTarget.textContent=ambientOn?'暂停背景':'继续背景';e.currentTarget.setAttribute('aria-pressed',String(!ambientOn));};
+  const ambient=mountAgentTerminal(document.body);mountFuzzyText(document.querySelector('.hero-wordmark'),'suifeng','./suifeng.svg');document.querySelector('.chat-avatar').innerHTML=planetLogo;let ambientOn=true;document.querySelector('#ambient-toggle').onclick=e=>{ambientOn=!ambientOn;ambient.setMotion(ambientOn);e.currentTarget.textContent=ambientOn?'暂停背景':'继续背景';e.currentTarget.setAttribute('aria-pressed',String(!ambientOn));};
   init();
 }
 

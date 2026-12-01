@@ -1,0 +1,2 @@
+let bound=false;
+export function bindAccountTheme(sandbox,account){if(bound||!account)return;bound=true;const theme=window.WithwindTheme,value=sandbox.read('ui.theme',null);if(theme?.pending){sandbox.write('ui.theme',theme.mode);theme.acknowledge();}else if(['light','dark','system'].includes(value))theme?.set(value,{source:'cloud'});window.addEventListener('withwind:theme',e=>{if(e.detail.source==='user'){sandbox.write('ui.theme',e.detail.mode);theme?.acknowledge();}});}

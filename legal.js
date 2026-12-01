@@ -1,4 +1,4 @@
-import {mountShell} from './shell.js?v=20261201-brand7';
+import {mountShell} from './shell.js?v=20261201-res8';
 import {footerHTML} from './brand.js?v=20261201-brand7';
 import {legalDocuments,legalVersion,operator} from './legal-data.js?v=20261201-brand7';
 mountShell('');document.body.insertAdjacentHTML('beforeend',footerHTML());

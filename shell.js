@@ -1,3 +1,5 @@
+import {bindAccountTheme} from './theme-account.js?v=20261201-res8';
+import {sandbox} from './sandbox.js?v=20261201-nav5';
 /* ── 独立页统一外壳：与首页/技能库同一套顶栏 ───────────────────── */
 
 import {navHTML, bindNav, bindAccountButton, requireSession} from './nav.js?v=20261201-nav5';
@@ -16,7 +18,7 @@ export function mountShell(active) {
       <button class="avatar" id="profile-button" aria-label="账号与沙盒">${displayName((getSession() || {}).account).slice(0, 1).toUpperCase()}</button>
     </div>`;
   bindNav();
-  bindAccountButton();
+  bindAccountButton();bindAccountTheme(sandbox,getSession()?.account);
 }
 
 export {requireSession};

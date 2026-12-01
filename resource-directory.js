@@ -1,5 +1,5 @@
 import {shareLink} from './share.js?v=20261201-nav5';
-import {categories,resources} from './resource-data.js?v=20261201-box6';
+import {categories,resources} from './resource-data.js?v=20261201-res8';
 let selected='magic',query='',platform='全部';
 let draftbox=null,draftboxLoading=null;
 const el=id=>document.getElementById(id);
