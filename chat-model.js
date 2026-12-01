@@ -1,4 +1,4 @@
-import {CONNECTORS} from './suifeng.js?v=20261201-sync3';
+import {CONNECTORS} from './suifeng.js?v=20261201-nav5';
 // Saved connections may use custom IDs or predate the mode field.
 export function activeConnection(connections,id){
   const saved=connections.find(c=>c.id===id);if(!saved)return null;

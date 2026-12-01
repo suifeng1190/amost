@@ -1,8 +1,8 @@
 import JSZip from './vendor/zip.js';
-import {listFiles,fileBlob} from './auth-client.js?v=20261201-sync3';
-import {toast} from './nav.js?v=20261201-sync3';
-import {connectionLabel} from './chat-model.js?v=20261201-sync3';
-import {sandbox} from './sandbox.js?v=20261201-sync3';
+import {listFiles,fileBlob} from './auth-client.js?v=20261201-nav5';
+import {toast} from './nav.js?v=20261201-nav5';
+import {connectionLabel} from './chat-model.js?v=20261201-nav5';
+import {sandbox} from './sandbox.js?v=20261201-nav5';
 
 const TEXT=/\.(txt|md|mdx|csv|tsv|json|jsonl|ya?ml|xml|html?|css|scss|less|[cm]?jsx?|tsx?|py|ipynb|java|c|cpp|h|hpp|cs|go|rs|sh|ps1|sql|toml|ini|log|vue|svelte|svg)$/i;
 const LIMIT=50000,MAX_FILE=8*1024*1024;
@@ -83,7 +83,7 @@ export function mountComposer({form,input,onSubmit,getConnection}){
           let blob,name;
           if(kind==='skill'){
             name=(row.callName||row.id)+'.zip';
-            if(row.id.startsWith('react-bits-')){const {reactBitsBlob}=await import('./react-bits-download.js?v=20261201-sync3');blob=await reactBitsBlob(row);}
+            if(row.id.startsWith('react-bits-')){const {reactBitsBlob}=await import('./react-bits-download.js?v=20261201-nav5');blob=await reactBitsBlob(row);}
             else{const response=await fetch('https://files.withwind.cn/api/public-skill/'+encodeURIComponent(row.id));if(!response.ok)throw Error('技能原件加载失败');blob=await response.blob();}
           }else{name=row.filename;blob=await fileBlob(row.id);}
           await add(new File([blob],name,{type:blob.type}));dialog.close();

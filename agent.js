@@ -1,13 +1,13 @@
 /* ── Agent 页：与 suifeng 对话 + 接入其他智能体 ─────────────────── */
 
-import {mountShell, planetLogo} from './shell.js?v=20261201-sync3';
-import {api} from './auth-client.js?v=20261201-sync3';
-import {requireSession, escapeHTML, toast} from './nav.js?v=20261201-sync3';
-import {sandbox, getSession, displayName} from './sandbox.js?v=20261201-sync3';
-import {chat, CONNECTORS, callRemote} from './suifeng.js?v=20261201-sync3';
-import {mountComposer} from './chat-composer.js?v=20261201-sync3';
-import {activeConnection,remoteProblem,connectionLabel,attachmentContent} from './chat-model.js?v=20261201-sync3';
-import {renderChatText} from './chat-message.js?v=20261201-sync3';
+import {mountShell, planetLogo} from './shell.js?v=20261201-nav5';
+import {api} from './auth-client.js?v=20261201-nav5';
+import {requireSession, escapeHTML, toast} from './nav.js?v=20261201-nav5';
+import {sandbox, getSession, displayName} from './sandbox.js?v=20261201-nav5';
+import {chat, CONNECTORS, callRemote} from './suifeng.js?v=20261201-nav5';
+import {mountComposer} from './chat-composer.js?v=20261201-nav5';
+import {activeConnection,remoteProblem,connectionLabel,attachmentContent} from './chat-model.js?v=20261201-nav5';
+import {renderChatText} from './chat-message.js?v=20261201-nav5';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];

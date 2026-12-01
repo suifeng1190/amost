@@ -1,132 +1,27 @@
-import {api} from './auth-client.js?v=20261201-sync3';
-const form=document.querySelector('#account-form');
-const {password,confirmPassword,email,code}=form.elements;
-const message=document.querySelector('#auth-message');
-const codeStatus=document.querySelector('#code-status');
-const registrationFields=document.querySelector('#registration-fields');
-const sendCode=document.querySelector('#send-code');
-const submit=document.querySelector('#submit');
-const toggle=document.querySelector('#switch-mode');
-const pages=['library.html','create.html','agent.html','resources.html','help.html'];
-const requested=new URLSearchParams(location.search).get('next');
-let register=false;
-let sending=false;
-let cooldownEnd=0;
-let cooldownTimer;
-const cooldownKey='amost-register-code-cooldown';
-try { cooldownEnd=Number(sessionStorage.getItem(cooldownKey)) || 0; } catch {}
-const passwordPolicy='新密码至少 8 位，必须同时包含英文字母和数字，可加英文键盘符号。';
-message.textContent=sessionStorage.getItem('amost-login-notice')||'';
-sessionStorage.removeItem('amost-login-notice');
-
-function post(route, data) {
-  return api(route, {
-    method:'POST',
-    headers:{'Content-Type':'application/json'},
-    body:JSON.stringify(data),
-  });
+import {api} from './auth-client.js?v=20261201-nav5';
+import {REGISTER_KEY,destination,post,readCooldown,setCooldown} from './auth-flow.js?v=20261201-nav5';
+const form=document.querySelector('#account-form'),email=form.elements.email,password=form.elements.password,message=document.querySelector('#auth-message'),submit=document.querySelector('#submit'),toggle=document.querySelector('#switch-mode'),passwordField=document.querySelector('#login-password-field'),intro=document.querySelector('#register-intro');
+const params=new URLSearchParams(location.search),next=destination(params.get('next'));let register=params.get('mode')==='register',busy=false,timer;
+message.textContent=sessionStorage.getItem('amost-login-notice')||'';sessionStorage.removeItem('amost-login-notice');
+let previous;try{previous=JSON.parse(sessionStorage.getItem(REGISTER_KEY)||'null');}catch{}if(register&&typeof previous?.email==='string')email.value=previous.email;
+function render(){
+  passwordField.hidden=register;password.disabled=register;password.required=!register;intro.hidden=!register;
+  document.querySelector('#auth-title').textContent=register?'创建你的账号':'登录你的沙盒';toggle.textContent=register?'已有账号，返回登录':'注册新账号';toggle.disabled=busy;
+  const seconds=Math.max(0,Math.ceil((readCooldown(email.value.trim().toLowerCase())-Date.now())/1000));
+  submit.disabled=busy;submit.textContent=busy?(register?'正在发送…':'正在登录…'):register?(seconds?'继续输入验证码':'发送验证码'):'登录';
+  clearTimeout(timer);if(register&&seconds)timer=setTimeout(render,500);
 }
-
-function updateCountdown() {
-  clearTimeout(cooldownTimer);
-  const seconds=Math.max(0,Math.ceil((cooldownEnd-Date.now())/1000));
-  sendCode.disabled=sending || submit.disabled || seconds>0;
-  sendCode.textContent=sending?'发送中…':seconds>0?`${seconds} 秒后重发`:'发送验证码';
-  if(register && seconds>0) cooldownTimer=setTimeout(updateCountdown,250);
-}
-
-function startCountdown(seconds) {
-  if(!Number.isFinite(seconds) || seconds<=0)return;
-  cooldownEnd=Date.now()+seconds*1000;
-  try { sessionStorage.setItem(cooldownKey,String(cooldownEnd)); } catch {}
-}
-
-toggle.onclick=()=>{
-  register=!register;
-  password.value='';
-  confirmPassword.value='';
-  code.value='';
-  codeStatus.textContent='';
-  registrationFields.hidden=!register;
-  registrationFields.disabled=!register;
-  password.autocomplete=register?'new-password':'current-password';
-  document.querySelector('#auth-title').textContent=register?'创建账号':'登录你的沙盒';
-  toggle.textContent=register?'已有账号，返回登录':'注册新账号';
-  submit.textContent=register?'创建并登录':'登录';
-  message.textContent='';
-  updateCountdown();
-};
-
-const EYE_OPEN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.2 12S5.7 5.6 12 5.6 21.8 12 21.8 12 18.3 18.4 12 18.4 2.2 12 2.2 12Z"/><circle cx="12" cy="12" r="2.6"/></svg>';
-
-
-
-function passwordInvalid(value){
-  return !(/^[!-~]{8,256}$/.test(value) && /[A-Za-z]/.test(value) && /[0-9]/.test(value));
-}
-
-password.addEventListener('input',()=>{
-  if(register && message.textContent===passwordPolicy && password.value && !passwordInvalid(password.value))message.textContent='';
-});
-password.addEventListener('blur',()=>{
-  if(register && password.value && passwordInvalid(password.value))message.textContent=passwordPolicy;
-});
-
-email.addEventListener('input',()=>{
-  code.value='';
-  codeStatus.textContent='';
-});
-
-sendCode.onclick=async()=>{
-  if(!register || sending || Date.now()<cooldownEnd)return;
-  if(!email.reportValidity())return;
-  sending=true;
-  toggle.disabled=true;
-  submit.disabled=true;
-  email.readOnly=true;
-  codeStatus.textContent='';
-  code.value='';
-  updateCountdown();
-  try {
-    const address=email.value.trim();
-    const result=await post('register-code',{account:address,email:address});
-    startCountdown(result.retryAfter);
-    codeStatus.textContent='验证码已发到邮箱，5 分钟内有效。';
-    code.focus();
-  } catch(error){
-    startCountdown(error.retryAfter);
-    codeStatus.textContent=error.message;
-  } finally {
-    sending=false;
-    toggle.disabled=submit.disabled=false;
-    email.readOnly=false;
-    updateCountdown();
-  }
-};
-
+toggle.onclick=()=>{if(busy)return;register=!register;password.value='';message.textContent='';render();};email.oninput=()=>{message.textContent='';render();};
 form.onsubmit=async event=>{
-  event.preventDefault();
-  if(sending || submit.disabled)return;
-  const value=password.value;
-  if(register && (!value || passwordInvalid(value))){
-    message.textContent=passwordPolicy;
-    password.focus();
-    return;
-  }
-  if(register && confirmPassword.value!==value){
-    message.textContent='两次输入的密码不一致。';
-    confirmPassword.focus();
-    return;
-  }
-  const address=email.value.trim();
-  const payload={account:address,password:value};
-  if(register)Object.assign(payload,{
-    confirmPassword:confirmPassword.value,email:address,code:code.value.trim(),
-  });
-  submit.disabled=true;toggle.disabled=true;message.textContent='';updateCountdown();
+  event.preventDefault();if(busy)return;const address=email.value.trim().toLowerCase();busy=true;message.textContent='';render();
   try{
-    await post(register?'register':'login',payload);
-    password.value=confirmPassword.value=code.value='';
-    location.replace(pages.includes(requested)?requested:'library.html');
-  }catch(error){message.textContent=error.message;}finally{submit.disabled=false;toggle.disabled=false;updateCountdown();}
+    if(register){
+      const cooldown=readCooldown(address);if(cooldown<=Date.now()){const r=await post(api,'register-code',{account:address,email:address});setCooldown(address,r.retryAfter);}
+      // Only the email and destination cross pages; passwords and codes never enter storage or URLs.
+      sessionStorage.setItem(REGISTER_KEY,JSON.stringify({email:address,next,at:Date.now()}));
+      location.assign('verify.html');
+    }else{await post(api,'login',{account:address,password:password.value});password.value='';location.replace(next);}
+  }catch(error){if(register&&error.retryAfter)setCooldown(address,error.retryAfter);message.textContent=error.message;}
+  finally{busy=false;render();}
 };
+render();

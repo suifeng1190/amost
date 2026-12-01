@@ -1,15 +1,15 @@
 /* ── 创建页：写代码 → suifeng 识别 → 两份产物 ───────────────────── */
 
-import {uploadFile,fileBlob,listFiles} from './auth-client.js?v=20261201-sync3';
-import {draftDocument,validateDraft,parseGenerated} from './create-drafts.js?v=20261201-sync3';
+import {uploadFile,fileBlob,listFiles} from './auth-client.js?v=20261201-nav5';
+import {draftDocument,validateDraft,parseGenerated} from './create-drafts.js?v=20261201-nav5';
 import JSZip from './vendor/zip.js';
-import {mountShell} from './shell.js?v=20261201-sync3';
-import {requireSession, escapeHTML, toast} from './nav.js?v=20261201-sync3';
-import {sandbox, getSession, displayName} from './sandbox.js?v=20261201-sync3';
-import {LANGUAGES, STARTERS, analyzeCode, analyzeSkillMd, skillMdTemplate, packageEntries, vscodeScaffold, chat, callRemote} from './suifeng.js?v=20261201-sync3';
-import {mountComposer} from './chat-composer.js?v=20261201-sync3';
-import {activeConnection,remoteProblem,connectionLabel,attachmentContent} from './chat-model.js?v=20261201-sync3';
-import {renderChatText} from './chat-message.js?v=20261201-sync3';
+import {mountShell} from './shell.js?v=20261201-nav5';
+import {requireSession, escapeHTML, toast} from './nav.js?v=20261201-nav5';
+import {sandbox, getSession, displayName} from './sandbox.js?v=20261201-nav5';
+import {LANGUAGES, STARTERS, analyzeCode, analyzeSkillMd, skillMdTemplate, packageEntries, vscodeScaffold, chat, callRemote} from './suifeng.js?v=20261201-nav5';
+import {mountComposer} from './chat-composer.js?v=20261201-nav5';
+import {activeConnection,remoteProblem,connectionLabel,attachmentContent} from './chat-model.js?v=20261201-nav5';
+import {renderChatText} from './chat-message.js?v=20261201-nav5';
 
 const $ = sel => document.querySelector(sel);
 const $$ = sel => [...document.querySelectorAll(sel)];
