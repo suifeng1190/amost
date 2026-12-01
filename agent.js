@@ -297,9 +297,22 @@ function renderConnectorList() {
     option.addEventListener('mouseenter', () => movePill(index));
     option.addEventListener('focus', () => movePill(index));
     option.addEventListener('click', () => {
-      choose(index);
       closeMenu();
-      if (conn.mode !== 'local') openConnectDialog(conn);
+      if (conn.mode === 'local') {
+        state.activeId = '';
+        saveConnections();
+        renderStatus();
+        choose(index);
+        return;
+      }
+      openConnectDialog(conn);
+      const dialog = document.querySelector('dialog.connect-dialog');
+      if (dialog) {
+        dialog.addEventListener('close', () => {
+          renderStatus();
+          syncFromState();
+        }, {once: true});
+      }
     });
     list.appendChild(option);
     return option;
@@ -322,6 +335,12 @@ function renderConnectorList() {
     label.removeAttribute('data-empty');
   }
 
+  function syncFromState() {
+    const id = state.activeId || 'suifeng';
+    const index = items.findIndex(item => item.id === id);
+    choose(index >= 0 ? index : 0);
+  }
+
   function openMenu() {
     menu.dataset.state = 'open';
     trigger.setAttribute('aria-expanded', 'true');
@@ -333,7 +352,7 @@ function renderConnectorList() {
     trigger.setAttribute('aria-expanded', 'false');
   }
 
-  choose(0);
+  syncFromState();
 
   trigger.addEventListener('click', event => {
     event.stopPropagation();
