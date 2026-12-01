@@ -5,7 +5,7 @@ import {sandbox} from './sandbox.js?v=20261201-nav5';
 import {navHTML, bindNav, bindAccountButton, requireSession} from './nav.js?v=20261201-nav5';
 import {displayName, getSession} from './sandbox.js?v=20261201-nav5';
 
-import {windLogo} from './brand.js?v=20261201-brand7';
+import {windLogo} from './brand.js?v=20261201-c3ui11';
 export const planetLogo=windLogo;
 
 export function mountShell(active) {

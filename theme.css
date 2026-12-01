@@ -29,3 +29,28 @@ html[data-theme=dark] .resource-card{background:var(--resource-night-surface,#29
 html[data-theme=dark] .resource-card:hover{background:var(--resource-night-top,#322f37)!important;border-color:var(--resource-night-line,#655d6d)!important}
 html[data-theme=dark] .resource-card-top{background:linear-gradient(135deg,var(--resource-night-top,#322f37),var(--resource-night-deep,#242426))!important}
 html[data-theme=dark] .resource-mark{background:var(--resource-night-mark,#39343f);color:var(--resource-night-ink,#bca9cf)}
+
+/* Readable night type, brighter charcoal cards, and an unboxed category sidebar. */
+html[data-theme=dark]{--ink:#ded9e5;--muted:#b9b2c2;color:#ded9e5}
+html[data-theme=dark] :is(.brand,.hero-copy h1,.hero-sub,h1,h2,h3,strong,.collection-title,.db-title,.card-title){color:#ded9e5}
+html[data-theme=dark] :is(p,label,.eyebrow,.head-note,.start-note,.hero-description,.private-label,.db-node-name,.db-node-meta,.db-summary,.help-answer-copy,.help-line-index,.public-footer-copy,.public-footer p,.chat-status,.msg-time,.composer-model-label,.legal-intro>p,#legal-content section p,#legal-content>p){color:#bdb5c7!important}
+html[data-theme=dark] .skill-card{background:#353538!important}
+html[data-theme=dark] .skill-card:nth-child(4n+2),html[data-theme=dark] .skill-card:nth-child(4n+3){background:#3b3245!important}
+html[data-theme=dark] .skill-card:hover{background:#423a4b!important}
+html[data-theme=dark] :is(.card-body p,.card-category,.card-english,.card-meta,.resource-card p,.resource-note,.resource-os,.resource-tag,.resource-source,.sidebar-section,.results-heading span,.library-footer){color:#bfb7ca!important}
+html[data-theme=dark] :is(.nav-link,.tabs button,.card-hover-actions button,.favorite-button,.resource-links a,.resource-share,.filter-actions button,.text-button,.cloud-sync-status){color:#cebddf}
+html[data-theme=dark] .skill-card .card-art{background:#37343d!important}
+html[data-theme=dark] #app .sidebar .category-button{position:relative;background:transparent!important;border:0!important;box-shadow:none!important;color:#bdb5c9;transition:color .18s ease}
+html[data-theme=dark] #app .sidebar .category-button :is(b,.category-symbol){color:inherit!important;opacity:.8}
+html[data-theme=dark] #app .sidebar .category-button.active{background:transparent!important;color:#d3b7ed!important}
+html[data-theme=dark] #app .sidebar .category-button:is(:hover,:focus-visible){background:transparent!important;color:#e0c7f5!important;outline:none}
+html[data-theme=dark] #app .sidebar .category-button:is(.active,:focus-visible):before{content:'';position:absolute;left:-5px;top:50%;width:3px;height:16px;border-radius:4px;background:currentColor;transform:translateY(-50%)}
+html[data-theme=dark] .sidebar .random-button{background:transparent!important;border:0!important;color:#cdb7df!important;box-shadow:none}
+html[data-theme=dark] .wind-logo{color:#cbb8e3!important}
+html[data-theme=dark] .wind-logo .c3-plane{fill:#a48abd}
+.theme-control .theme-picker-host{display:inline-flex}.theme-control [hidden]{display:none!important}.theme-control .theme-glide{z-index:45}.theme-control .glide-select__menu{z-index:60;background:var(--gs-surface)!important;color:var(--gs-text)!important;border:1px solid #91809f30;box-shadow:0 8px 30px #00000026}.theme-control .glide-select__trigger{background:var(--gs-surface)!important;color:var(--gs-text)!important;white-space:nowrap;min-height:34px}.theme-control .glide-select__trigger:focus-visible{outline:2px solid var(--theme-focus);outline-offset:3px}.theme-control .glide-select__name{color:var(--gs-text)}.theme-control .glide-select__option{color:var(--gs-text)}
+@media(max-width:700px){.theme-control .glide-select__trigger{font-size:11px;padding:0 7px;gap:4px}.theme-control .glide-select__trigger svg{width:11px}.theme-control .glide-select__option{min-height:40px}.theme-control .glide-select{--gs-row:40px!important}.theme-control-auth{right:16px}}
+
+html[data-theme=dark] .skill-card :is(.preview-poster,.preview-video,.preview-gif){filter:brightness(.68) saturate(.48)}html[data-theme=dark] :is(.auth-error,.form-error,.gate-error,.field-error){color:#dfa7b7!important}
+
+.theme-picker-host .glide-select__menu[data-align=right]{left:auto;right:0}.theme-picker-host .glide-select__menu[data-side=top]{top:auto;bottom:calc(100% + 6px)}.theme-picker-host .glide-select__menu[data-side=bottom]{bottom:auto;top:calc(100% + 6px)}.theme-picker-host .glide-select__list{max-height:none;overflow:visible}

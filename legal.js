@@ -1,5 +1,5 @@
-import {mountShell} from './shell.js?v=20261201-res8';
-import {footerHTML} from './brand.js?v=20261201-brand7';
+import {mountShell} from './shell.js?v=20261201-c3ui11';
+import {footerHTML} from './brand.js?v=20261201-c3ui11';
 import {legalDocuments,legalVersion,operator} from './legal-data.js?v=20261201-brand7';
 mountShell('');document.body.insertAdjacentHTML('beforeend',footerHTML());
 const nav=document.querySelector('#legal-nav'),article=document.querySelector('#legal-content');

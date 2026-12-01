@@ -1,4 +1,4 @@
-import {mountPublicBrand} from './brand.js?v=20261201-brand7';
+import {mountPublicBrand} from './brand.js?v=20261201-c3ui11';
 mountPublicBrand();
 import {api} from './auth-client.js?v=20261201-nav5';
 import {mountCodeSlots} from './code-slots.js?v=20261201-nav5';

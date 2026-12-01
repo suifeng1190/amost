@@ -1,5 +1,5 @@
 import {bindAccountTheme} from './theme-account.js?v=20261201-res8';
-import {windLogo,footerHTML} from './brand.js?v=20261201-brand7';
+import {windLogo,footerHTML} from './brand.js?v=20261201-c3ui11';
 import {mountLandingDither} from './landing-effects.js?v=20261201-res8';
 import {previewMarkup,bindCardPreviews} from './card-previews.js?v=20261201-nav5';
 import {reactBitsBlob} from './react-bits-download.js?v=20261201-nav5';

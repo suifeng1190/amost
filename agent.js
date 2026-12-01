@@ -2,7 +2,7 @@ import {mountFuzzyText} from './experience-effects.js?v=20261201-res8';
 import {mountAgentTerminal} from './agent-effects.js?v=20261201-res8';
 /* ── Agent 页：与 suifeng 对话 + 接入其他智能体 ─────────────────── */
 
-import {mountShell, planetLogo} from './shell.js?v=20261201-res8';
+import {mountShell, planetLogo} from './shell.js?v=20261201-c3ui11';
 import {api} from './auth-client.js?v=20261201-nav5';
 import {requireSession, escapeHTML, toast} from './nav.js?v=20261201-nav5';
 import {sandbox, getSession, displayName} from './sandbox.js?v=20261201-nav5';
