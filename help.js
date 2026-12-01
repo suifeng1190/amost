@@ -1,7 +1,7 @@
 import {mountShell} from './shell.js?v=20261201-c3ui11';
 import {chapters} from './help-data.js?v=20261201-brand7';
 import {footerHTML} from './brand.js?v=20261201-c3ui11';
-import {mountHelpRing,mountLineSidebar} from './help-motion.js?v=20261201-gray9';
+import {mountHelpRing,mountLineSidebar} from './help-motion.js?v=20261201-visual15';
 mountShell('help');document.body.insertAdjacentHTML('beforeend',footerHTML());
 const $=id=>document.getElementById(id),content=$('help-content'),nav=$('help-nav'),template='问题标题：\n页面地址：\n发生时间：\n系统与浏览器版本：\n复现步骤：\n期待的结果：\n实际的结果与报错：\n截图或无隐私的最小示例：\n\n请移除密码、验证码、API Key、Cookie 与登录令牌';
 let topic=null,question=0,query='',disposeSidebar=()=>{};

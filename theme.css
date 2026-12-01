@@ -68,3 +68,47 @@ html[data-theme=dark] .chat-attach-dialog input::placeholder{color:#beb5c8!impor
 .draft-actions{flex-wrap:wrap}
 .draft-actions [data-choice=discard]{margin-right:auto}
 html[data-theme=dark] .draft-dialog .draft-actions .button-line{color:#e0d4ec!important;border-color:#83748d!important;background:#333037}
+
+/* Readable purple model options in both themes, including the moving hover pill. */
+html[data-theme=light] #agent-select :is(.glide-select__trigger,.glide-select__option){color:#643b80!important}
+html[data-theme=light] #agent-select .glide-select__pill{background:#e4d8ee!important}
+html[data-theme=dark] #agent-select :is(.glide-select__trigger,.glide-select__option){color:#dfc1f4!important}
+html[data-theme=dark] #agent-select .glide-select__trigger{background:#2d2c30!important}
+html[data-theme=dark] #agent-select .glide-select__menu{background:#242426!important}
+html[data-theme=dark] #agent-select .glide-select__pill{background:#493451!important}
+html[data-theme] #agent-select :is(.glide-select__label,.glide-select__name,.glide-select__tag,.glide-select__check,.glide-select__chevron){color:inherit!important;opacity:1}
+html[data-theme] .agent-chat-page .quick-chips{border-top:0!important}
+/* Text audit: stronger small print without brightening the night surfaces. */
+html[data-theme=light]{--muted:#625b50}
+html[data-theme=light] :is(.brand-divider,.cloud-sync-status,.eyebrow,.sidebar-section,.category-button b,.library-summary,.library-summary span,.library-intro p,.results-heading span,.card-category,.card-english,.card-meta,.card-body>p,.library-footer,.resource-card p,.resource-tag,.resource-os,.resource-note,.resource-source,#resource-count,.create-head p,.workspace-card p,.create-inspector summary,.recog-card p,.recog-card .meta,.chat-current-note,.chat-status,.msg-time,.agent-sandbox .meta,#sbx-meta,#editor-meta,#ca-status,.ca-msg.note,.ca-msg.note>span,.auth-back,.auth-brand,#switch-mode,.auth-stage p,.auth-panel label,.legal-intro p,#legal-nav a,#legal-content p,#legal-content small,#help-nav button,.help-line-index,#help-count,.help-answer-copy,.help-related button,.public-footer p,.public-footer-copy,.public-footer-brand,.legal-links a,.draft-dialog p,.auth-terms,.auth-terms a){color:#61574b!important}
+html[data-theme=light] :is(.nav-link:not(.active),#resource-platforms button,.mode-switch button:not(.active),.ambient-toggle){color:#5b5147!important}
+html[data-theme=dark] .nav-link:not(.active){color:#d6c5e4!important}
+html[data-theme=dark] #app .sidebar .category-button{color:#cdc0da!important}
+html[data-theme=dark] #app .sidebar .category-button :is(span,b){color:inherit!important}
+html[data-theme=dark] #app .sidebar .category-button:is(.active,:hover,:focus-visible){color:#e4c8f8!important}
+html[data-theme=dark] :is(.chat-add,.mode-switch button:not(.active),#help-nav button,#help-nav button span,#legal-content h2,.auth-brand,.auth-back,#switch-mode,.create-inspector summary){color:#d6c0e6!important}
+html[data-theme=dark] #resource-back{color:#dfc9ef!important;background:#302d35!important}
+html[data-theme=dark] :is(.plugin-block,.plugin-block code){background:#302d35!important;color:#d6c0e6!important;border-color:#5d5365}
+html[data-theme=light] :is(input,textarea)::placeholder{color:#696154!important;opacity:1}
+html[data-theme=dark] :is(input,textarea)::placeholder{color:#c1b4cd!important;opacity:1}
+html[data-theme=light] :is(.sidebar-top h2>span,.sidebar-bottom p,.library-intro h1>span,.search-field kbd,.tabs button,#favorite-count,#download-filter,#agent-current-note,.help-links a){color:#61574b!important}
+html[data-theme=light] :is(.pagination,.pagination button,.quick-chips button,.page-foot,.page-foot span,.recog-card dt,.recog-card dd,.recog-card .tag,.recog-card .tags span,#recog-tags span,.public-footer button){color:#61574b!important}
+html[data-theme=light] #recog-confidence{color:#684481!important}
+html[data-theme=dark] :is(.pagination button){background:#302d35!important;color:#d8c4e9!important;border-color:#66586f}
+html[data-theme=dark] :is(.recog-card dt,.recog-card dd,.recog-card .tag,.recog-card .tags span,#recog-tags span,#recog-confidence){color:#d9c4eb!important}
+html[data-theme=light] .legal-contact a{color:#61574b!important}
+/* Enlarge the auth surface and keep fields away from rounded outer corners. */
+.auth-body .auth-panel .auth-card{box-sizing:border-box;max-width:552px;width:100%;padding:34px 38px;border:1px solid var(--line);border-radius:28px;corner-shape:round;overflow:visible;min-width:0}
+.auth-body .auth-panel{padding:76px 30px 42px}
+.auth-card :is(.field,.password-wrap,#account-form){min-width:0}
+.auth-card .auth-title{line-height:1.4;margin-top:16px;margin-bottom:24px}
+.auth-card .field>input,.auth-card .password-wrap{box-sizing:border-box;width:100%;height:54px;border-radius:14px}
+.auth-card .password-wrap{overflow:hidden}
+.auth-card .password-wrap input{width:0;min-width:0;flex:1 1 0;border-radius:0!important;box-sizing:border-box}
+.auth-card .password-wrap .eye-button{flex-basis:38px;margin:0 6px;border-radius:10px}
+html[data-theme=light] .auth-card{--auth-field-bg:#fbfaf6}
+html[data-theme=dark] .auth-card{--auth-field-bg:#202022}
+html[data-theme] .auth-card .password-wrap{background:var(--auth-field-bg)!important}
+html[data-theme] .auth-card input:-webkit-autofill{-webkit-text-fill-color:var(--ink)!important;-webkit-box-shadow:0 0 0 1000px var(--auth-field-bg) inset!important;caret-color:var(--ink)}
+html[data-theme=dark] .auth-card .eye-button{color:#d7c2e8!important}
+@media(max-width:600px){.auth-body .auth-panel{padding:78px 16px 30px}.auth-body .auth-panel .auth-card{padding:26px 22px}.auth-card .auth-title{font-size:28px}}

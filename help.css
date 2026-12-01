@@ -3,3 +3,6 @@
 #help-ring{height:660px;max-height:none;min-height:530px;perspective:1600px;user-select:none;cursor:grab}.help-ring-camera{top:65%;transform:none;transform-style:preserve-3d}.help-ring-card{height:var(--help-card-height);top:calc(var(--help-card-height) / -2);backface-visibility:visible;padding:29px 28px;box-shadow:0 18px 44px #3a4c2118}.help-ring-card strong{font-size:23px}.help-ring-glyph{font-size:76px;margin:31px 0}.help-ring-intro{font-size:12px;max-width:215px}.help-ring-card small{font-size:9px}.help-ring-card:hover{box-shadow:0 26px 60px #3a4c2127}.help-ring-controls{display:none}@media(max-width:700px){#help-ring{height:570px;min-height:500px;perspective:1000px}.help-ring-camera{top:65%}.help-ring-card{padding:20px 17px}.help-ring-card strong{font-size:17px}.help-ring-glyph{font-size:48px;margin:25px 0}.help-ring-intro{font-size:10px}.help-ring-card small{font-size:7px}}
 .help-ring-card{background:linear-gradient(155deg,#fff,var(--card-hue))}
 #help-ring{perspective:none;cursor:default}#help-ring .circular-carousel__stage{will-change:transform}#help-ring .circular-carousel{color:#5a7047}
+
+/* Only desktop changes shape; the mobile cylinder keeps its original dimensions. */
+@media(min-width:701px){.help-main{max-width:none;padding-left:2.5vw;padding-right:2.5vw}#help-ring{height:clamp(660px,calc(29vw + 290px),1100px);min-height:660px}}
