@@ -1,4 +1,4 @@
-import {reactBitsBlob} from './react-bits-download.js?v=20261201-bugs1';
+import {reactBitsBlob} from './react-bits-download.js?v=20261201-bugs2';
 import {shareLink} from './share.js?v=20261201-bugs1';
 import {publicSkillBlob} from './skill-download.js?v=20261201-bugs1';
 import {attachMagneticButton} from './magnetic-button.js';

@@ -8,7 +8,13 @@ export async function reactBitsBlob(skill){
     const url='https://raw.githubusercontent.com/DavidHDev/react-bits/'+m.commit+'/'+path;
     const r=await fetch(url,{signal:AbortSignal.timeout(30000)});if(!r.ok)throw Error('官方源码下载失败，请检查 GitHub 网络连接');
     const b=await r.arrayBuffer(),actual=[...new Uint8Array(await crypto.subtle.digest('SHA-256',b))].map(x=>x.toString(16).padStart(2,'0')).join('');
-    if(actual!==sha)throw Error('官方源码校验失败');zip.file(path,b);
+    if(actual!==sha){
+      // The installed Windows manifest hashes CRLF checkout bytes; GitHub raw serves LF.
+      const text=new TextDecoder('utf-8',{fatal:true}).decode(b).replace(/\r?\n/g,'\r\n');
+      const normalized=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text)))].map(x=>x.toString(16).padStart(2,'0')).join('');
+      if(normalized!==sha)throw Error('官方源码校验失败');
+    }
+    zip.file(path,b);
   }));
   const license=await fetch('https://raw.githubusercontent.com/DavidHDev/react-bits/'+m.commit+'/LICENSE.md',{signal:AbortSignal.timeout(30000)});if(!license.ok)throw Error('许可文件下载失败');zip.file('LICENSE.md',await license.text());
   zip.file('用途.md',`# ${m.zh} · ${m.component}\n\n${skill.description}\n\n官方资料：${skill.source}\n版本：${m.commit}\n`);
