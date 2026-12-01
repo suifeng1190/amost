@@ -1,3 +1,4 @@
+import {enableCodeEditor} from './create-editor.js?v=20261202-editor22';
 import {runOpenClaw} from './openclaw-client.js?v=20261202-openclaw19c';
 /* ── 创建页：写代码 → suifeng 识别 → 两份产物 ───────────────────── */
 
@@ -16,6 +17,7 @@ const $ = sel => document.querySelector(sel);
 const $$ = sel => [...document.querySelectorAll(sel)];
 const DRAFT_KEY = 'drafts.current';
 
+let codeEditor=null;
 let record = null;
 let typeTimer = null;
 let caReady = false;
@@ -117,9 +119,11 @@ function init() {
 
   analyzeNow();
   updateMeta();
+  enableCodeEditor(codeArea,()=>state.language,()=>state.mode).then(value=>{codeEditor=value;});
 }
 
 function schedule({save = false} = {}) {
+  codeEditor?.syncLanguage();
   updateMeta();
   if (save) {
     clearTimeout(typeTimer);
@@ -213,6 +217,7 @@ function syncModeUI() {
   const area = $('#code');
   if (!select || !area) return;
   select.disabled = false;
+  codeEditor?.syncLanguage();
   area.placeholder = state.mode === 'skillmd' ? '把 SKILL.md 写在这里：frontmatter、使用说明、示例…' : '';
   document.querySelectorAll('.mode-switch [data-mode]').forEach(button => {
     button.classList.toggle('active', button.dataset.mode === state.mode);
@@ -531,7 +536,10 @@ function noteRecognition(rec) {
   if (summary === caState.lastNote) return;
   caState.lastNote = summary;
   const risk = rec.risks.length ? ` · 注意：${rec.risks[0]}` : '';
-  pushCA('note', `识别：${summary}${risk}`);
+  // Recognition is live editor status, not a new chat message on every line change.
+  const previous=caState.messages.findLast(m=>m.role==='note'&&m.text.startsWith('识别：'));
+  if(previous){previous.text=`识别：${summary}${risk}`;sandbox.write(CA_KEY,caState.messages);renderCA();}
+  else pushCA('note', `识别：${summary}${risk}`);
 }
 
 function applyGenerated(generated){

@@ -160,3 +160,10 @@ ClawHub 固定公开快照 87,871 项，Awesome OpenClaw 5,226 项，合并去�
 
 
 全量归档的实际取得数量、快照／来源记录及校验结果见 [归档报告](assets/catalog/archive-report.json)。两个分组允许重复归属；完整原件 ZIP 和私有运行资料保存在本地备份，不随公开仓库发布。运行资料用于检索，不等于模型训练成果。
+
+
+## 创建页代码编辑器与人物宣传素材
+
+创建页懒加载同源 Monaco 0.58.0（VS Code 编辑器内核），配套六个 Worker、自动缩进、建议列表、Tab 接受、函数提示、局部名称行内预览、问题面板与主题同步。JavaScript/TypeScript、JSON 和 HTML/CSS 使用各自语言服务；Python 使用 @lezer/python 语法解析、内置与本文件定义建议，不等于完整 Pyright/CPython；其他语言完整语义服务未接入，状态栏如实提示。兼容 textarea 数据桥保留现有草稿、保存确认和 AI 写入。Ctrl+S 保存草稿；编辑器不执行用户代码。复用源码、构建脚本与说明见 skills/vscode-web-editor。
+
+原创新人物概念图与简约宣传图见 assets/brand/suifeng，含生成原画、1024×1536成品、HTML排版源文件、二维码与完整提示词。二维码从成品图验证为 https://withwind.cn/。生成画面不自动替换站点 Logo 或 Agent 头像。
