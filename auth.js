@@ -13,9 +13,9 @@ function render(){
   submit.disabled=busy;submit.textContent=busy?(register?'正在发送…':'正在登录…'):register?(seconds?'继续输入验证码':'发送验证码'):'登录';
   clearTimeout(timer);if(register&&seconds)timer=setTimeout(render,500);
 }
-toggle.onclick=()=>{if(busy)return;register=!register;password.value='';message.textContent='';render();};email.oninput=()=>{message.textContent='';render();};
+toggle.onclick=()=>{if(busy)return;register=!register;document.querySelector('#login-accept-terms').checked=false;password.value='';message.textContent='';render();};email.oninput=()=>{message.textContent='';render();};
 form.onsubmit=async event=>{
-  event.preventDefault();if(busy)return;const address=email.value.trim().toLowerCase();busy=true;message.textContent='';render();
+  event.preventDefault();if(busy)return;if(!document.querySelector('#login-accept-terms').checked){message.textContent='请先阅读隐私政策和服务条款，并勾选确认';document.querySelector('#login-accept-terms').focus();return;}const address=email.value.trim().toLowerCase();busy=true;message.textContent='';render();
   try{
     if(register){
       const cooldown=readCooldown(address);if(cooldown<=Date.now()){const r=await post(api,'register-code',{account:address,email:address});setCooldown(address,r.retryAfter);}
