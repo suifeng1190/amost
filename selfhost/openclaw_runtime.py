@@ -77,5 +77,6 @@ class SkillIndex:
    if not relative or row.get('staticFlags'):continue
    file=(base/relative).resolve()
    if not file.is_relative_to(base) or not file.is_file() or file.is_symlink():continue
-   text=file.read_text(encoding='utf-8')[:min(6000,remaining)];item['referenceDocument']=text;remaining-=len(text)
+   with file.open(encoding='utf-8',errors='replace') as document:text=document.read(min(6000,remaining))
+   item['referenceDocument']=text;remaining-=len(text)
   return selected
