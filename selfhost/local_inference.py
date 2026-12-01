@@ -38,7 +38,8 @@ def chat(b:Input,authorization:str|None=Header(default=None)):
     import torch
     with lock,torch.inference_mode():
         inputs=tokenizer.apply_chat_template(b.messages,add_generation_prompt=True,return_tensors='pt',return_dict=True).to(model.device)
-        if inputs['input_ids'].shape[1]>4096: raise HTTPException(413,'Context exceeds local development limit')
+        limit=min(int(os.environ.get('SUIFENG_CONTEXT_WINDOW','32768')),getattr(model.config,'max_position_embeddings',32768))
+        if inputs['input_ids'].shape[1]+b.max_tokens>limit: raise HTTPException(413,'Input and output exceed the configured self-hosted context window')
         output=model.generate(**inputs,max_new_tokens=b.max_tokens,do_sample=True,temperature=max(.1,min(1,b.temperature)),pad_token_id=tokenizer.eos_token_id)
         text=tokenizer.decode(output[0,inputs['input_ids'].shape[1]:],skip_special_tokens=True)
     identity='chatcmpl-'+uuid.uuid4().hex

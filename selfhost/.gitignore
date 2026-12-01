@@ -9,3 +9,9 @@ datasets/
 *.safetensors
 *.gguf
 *.jsonl
+
+# Private OpenClaw instance credentials and state
+openclaw.json
+runtime.json
+openclaw-profiles/
+openclaw/

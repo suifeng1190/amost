@@ -1,6 +1,6 @@
 import {api} from './auth-client.js?v=20261201-nav5';
 import {sandbox} from './sandbox.js?v=20261201-nav5';
-import {loadSkillCollections} from './collection-sidebar.js?v=20261202-openclaw19';
+import {loadSkillCollections} from './collection-sidebar.js?v=20261202-openclaw19c';
 let collectionIndex,collectionRows=[];
 export async function siteAnswer(text,catalog){
  if(/政治|政党|选举|执政|政权|地缘政治|总统|总理|\bpolitic|\belection/i.test(text))return '本站暂不讨论政治问题，可以聊科学、历史文化、生活或代码';

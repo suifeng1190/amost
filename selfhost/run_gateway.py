@@ -11,6 +11,8 @@ def main():
  root=Path(os.environ.get('SUIFENG_OPENCLAW_ROOT','/data/openclaw')).resolve();root.mkdir(parents=True,exist_ok=True)
  entry=Path(os.environ.get('SUIFENG_OPENCLAW_ENTRY','/opt/openclaw/node_modules/openclaw/openclaw.mjs'))
  if not entry.is_file():raise RuntimeError('Pinned OpenClaw runtime entry is missing')
+ index=os.environ.get('SUIFENG_SKILL_INDEX')
+ if index and not Path(index).is_file():raise RuntimeError('Configured private skill index is missing; extract the runtime retrieval bundle first')
  children=[]
  def stop(signum,frame):raise KeyboardInterrupt
  signal.signal(signal.SIGTERM,stop)

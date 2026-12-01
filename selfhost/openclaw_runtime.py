@@ -59,11 +59,11 @@ class SkillIndex:
   if not self.path.is_file():return []
   rows=self.rows()
   terms=re.findall(r'[a-z0-9_.-]{2,}|[\u4e00-\u9fff]{2,}',query.lower())[:15]
-  aliases={'天气':'weather','搜索':'search','网页':'web','代码':'code','视频':'video','图片':'image','文件':'file','笔记':'notes','日历':'calendar','浏览器':'browser','设计':'design'}
-  terms+= [v for k,v in aliases.items() if k in query]
+  aliases={'天气':'weather','搜索':'search','网页':'web','代码':'code','视频':'video','图片':'image','文件':'file','笔记':'notes','日历':'calendar','浏览器':'browser','设计':'design','翻译':'translat','配音':'tts','音频':'audio','表格':'spreadsheet','文档':'document','邮件':'email','日程':'calendar','数据':'data','部署':'deploy','游戏':'game','健康':'health','音乐':'music','金融':'finance','购物':'shop','自动化':'automat','剪映':'jianying','草稿':'draft'}
+  terms+= [v for k,v in aliases.items() if k in query]+[k for k in aliases if k in query]
   scored=[]
   for r in rows:
-   hay=' '.join(str(r.get(k,'')) for k in ['name','zhName','description','slug','category','callName']).lower()
+   hay=' '.join(str(r.get(k,'')) for k in ['name','zhName','description','slug','category','callName','tags']).lower()
    score=sum(3 if t==r.get('slug') else 1 for t in set(terms) if t in hay)
    if score:scored.append((score,r))
   scored.sort(key=lambda x:(-x[0],x[1]['id']))

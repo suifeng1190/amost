@@ -31,4 +31,11 @@ class OpenClawTests(unittest.TestCase):
   p=self.root/'catalog.json';p.write_text(json.dumps({'skills':[{'id':str(i),'name':'browser weather','slug':'weather','description':'天气查询','source':'https://example.invalid'} for i in range(10)]}))
   self.assertEqual(len(SkillIndex(p).search('天气',3)),3);self.assertEqual(SkillIndex(p).search('unmatched'),[])
 
+class ChineseRetrievalTests(unittest.TestCase):
+ def test_long_chinese_request_matches_aliases_and_tags(self):
+  with tempfile.TemporaryDirectory() as directory:
+   p=Path(directory)/'index.json';p.write_text(json.dumps({'skills':[{'id':'translate','name':'Translator','slug':'translator','description':'Translate text'},{'id':'voice','name':'Speech','slug':'speech','tags':['配音']}]}))
+   self.assertEqual(SkillIndex(p).search('帮我查找一个翻译工具')[0]['id'],'translate')
+   self.assertEqual(SkillIndex(p).search('给这段视频配音')[0]['id'],'voice')
+
 if __name__=='__main__':unittest.main()

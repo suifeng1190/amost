@@ -1,4 +1,4 @@
-import {runOpenClaw} from './openclaw-client.js?v=20261202-openclaw19';
+import {runOpenClaw} from './openclaw-client.js?v=20261202-openclaw19c';
 /* ── 创建页：写代码 → suifeng 识别 → 两份产物 ───────────────────── */
 
 import {uploadFile,fileBlob,listFiles} from './auth-client.js?v=20261201-nav5';
@@ -9,7 +9,7 @@ import {requireSession, escapeHTML, toast} from './nav.js?v=20261201-nav5';
 import {sandbox, getSession, displayName} from './sandbox.js?v=20261201-nav5';
 import {LANGUAGES, STARTERS, analyzeCode, analyzeSkillMd, skillMdTemplate, packageEntries, vscodeScaffold, chat, callRemote} from './suifeng.js?v=20261201-nav5';
 import {mountComposer} from './chat-composer.js?v=20261201-nav5';
-import {activeConnection,remoteProblem,connectionLabel,attachmentContent} from './chat-model.js?v=20261202-openclaw19';
+import {activeConnection,remoteProblem,connectionLabel,attachmentContent} from './chat-model.js?v=20261202-openclaw19c';
 import {renderChatText} from './chat-message.js?v=20261201-nav5';
 
 const $ = sel => document.querySelector(sel);

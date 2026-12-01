@@ -1,5 +1,5 @@
-import {mountWorkbench,recordTask,approveSample} from './agent-workbench.js?v=20261202-openclaw19';
-import {runOpenClaw,openClawStatus,siteAnswer,resetOpenClawThread} from './openclaw-client.js?v=20261202-openclaw19';
+import {mountWorkbench,recordTask,approveSample} from './agent-workbench.js?v=20261202-openclaw19c';
+import {runOpenClaw,openClawStatus,siteAnswer,resetOpenClawThread} from './openclaw-client.js?v=20261202-openclaw19c';
 import {mountFuzzyText} from './experience-effects.js?v=20261201-res8';
 import {mountAgentTerminal} from './agent-effects.js?v=20261201-res8';
 /* ── Agent 页：与 suifeng 对话 + 接入其他智能体 ─────────────────── */
@@ -10,7 +10,7 @@ import {requireSession, escapeHTML, toast} from './nav.js?v=20261201-nav5';
 import {sandbox, getSession, displayName} from './sandbox.js?v=20261201-nav5';
 import {chat, CONNECTORS, callRemote} from './suifeng.js?v=20261201-nav5';
 import {mountComposer} from './chat-composer.js?v=20261201-nav5';
-import {activeConnection,remoteProblem,connectionLabel,attachmentContent} from './chat-model.js?v=20261202-openclaw19';
+import {activeConnection,remoteProblem,connectionLabel,attachmentContent} from './chat-model.js?v=20261202-openclaw19c';
 import {renderChatText} from './chat-message.js?v=20261201-nav5';
 
 const $ = (sel, root = document) => root.querySelector(sel);
