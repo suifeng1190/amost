@@ -3,7 +3,7 @@
 import {uploadFile,fileBlob,listFiles} from './auth-client.js?v=20261201-nav5';
 import {draftDocument,validateDraft,parseGenerated} from './create-drafts.js?v=20261201-nav5';
 import JSZip from './vendor/zip.js';
-import {mountShell} from './shell.js?v=20261201-nav5';
+import {mountShell} from './shell.js?v=20261201-brand7';
 import {requireSession, escapeHTML, toast} from './nav.js?v=20261201-nav5';
 import {sandbox, getSession, displayName} from './sandbox.js?v=20261201-nav5';
 import {LANGUAGES, STARTERS, analyzeCode, analyzeSkillMd, skillMdTemplate, packageEntries, vscodeScaffold, chat, callRemote} from './suifeng.js?v=20261201-nav5';

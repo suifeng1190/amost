@@ -1,3 +1,5 @@
+import {mountPublicBrand} from './brand.js?v=20261201-brand7';
+mountPublicBrand();
 import {api} from './auth-client.js?v=20261201-nav5';
 import {mountCodeSlots} from './code-slots.js?v=20261201-nav5';
 import {REGISTER_KEY,destination,passwordInvalid,passwordPolicy,post,readCooldown,setCooldown} from './auth-flow.js?v=20261201-nav5';
@@ -18,6 +20,7 @@ function init(registration){
   };
   form.onsubmit=async event=>{
     event.preventDefault();if(busy||sending)return;
+    if(!$('#accept-terms').checked){message.textContent='请先阅读并确认服务条款与隐私政策';$('#accept-terms').focus();return;}
     if(!/^\d{6}$/.test(slots.value)){slots.status('error');message.textContent='请输入完整的 6 位验证码';slots.input.focus();return;}
     const password=$('#new-password').value,confirmPassword=$('#confirm-password').value;
     if(passwordInvalid(password)){message.textContent=passwordPolicy;$('#new-password').focus();return;}

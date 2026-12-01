@@ -1,6 +1,7 @@
+import {mountAmbient,mountFuzzyText} from './experience-effects.js?v=20261201-brand7';
 /* ── Agent 页：与 suifeng 对话 + 接入其他智能体 ─────────────────── */
 
-import {mountShell, planetLogo} from './shell.js?v=20261201-nav5';
+import {mountShell, planetLogo} from './shell.js?v=20261201-brand7';
 import {api} from './auth-client.js?v=20261201-nav5';
 import {requireSession, escapeHTML, toast} from './nav.js?v=20261201-nav5';
 import {sandbox, getSession, displayName} from './sandbox.js?v=20261201-nav5';
@@ -30,6 +31,7 @@ const state = {
 
 if (requireSession()) {
   mountShell('agent');
+  const ambient=mountAmbient(document.body,'terminal');mountFuzzyText(document.querySelector('.hero-wordmark'),'suifeng');document.querySelector('.chat-avatar').innerHTML=planetLogo;let ambientOn=true;document.querySelector('#ambient-toggle').onclick=e=>{ambientOn=!ambientOn;ambient.setMotion(ambientOn);e.currentTarget.textContent=ambientOn?'暂停背景':'继续背景';e.currentTarget.setAttribute('aria-pressed',String(!ambientOn));};
   init();
 }
 
@@ -49,7 +51,7 @@ async function init() {
   if (!state.messages.length) {
     const hello = {
       role: 'agent',
-      text: '我是 suifeng，这个站自己的 Agent。\n\n我能读你上传的代码、判断语言和用途、生成 SKILL.md，也能在这 262 个技能里替你找东西。\n\n代码分类在浏览器中完成，提交的文件会发送至账号服务扫描。',
+      text: '我是 suifeng，这个站自己的 Agent。\n\n我能读你上传的代码、判断语言和用途、生成 SKILL.md，也能在技能库里替你查找合适的工具。\n\n代码分类在浏览器中完成，提交的文件会发送至账号服务扫描。',
       at: Date.now()
     };
     state.messages.push(hello);

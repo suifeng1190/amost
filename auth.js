@@ -1,3 +1,5 @@
+import {mountPublicBrand} from './brand.js?v=20261201-brand7';
+mountPublicBrand();
 import {api} from './auth-client.js?v=20261201-nav5';
 import {REGISTER_KEY,destination,post,readCooldown,setCooldown} from './auth-flow.js?v=20261201-nav5';
 const form=document.querySelector('#account-form'),email=form.elements.email,password=form.elements.password,message=document.querySelector('#auth-message'),submit=document.querySelector('#submit'),toggle=document.querySelector('#switch-mode'),passwordField=document.querySelector('#login-password-field'),intro=document.querySelector('#register-intro');
@@ -6,7 +8,7 @@ message.textContent=sessionStorage.getItem('amost-login-notice')||'';sessionStor
 let previous;try{previous=JSON.parse(sessionStorage.getItem(REGISTER_KEY)||'null');}catch{}if(register&&typeof previous?.email==='string')email.value=previous.email;
 function render(){
   passwordField.hidden=register;password.disabled=register;password.required=!register;intro.hidden=!register;
-  document.querySelector('#auth-title').textContent=register?'创建你的账号':'登录你的沙盒';toggle.textContent=register?'已有账号，返回登录':'注册新账号';toggle.disabled=busy;
+  document.querySelector('#auth-title').textContent=register?'创建你的账号':'登录你的账号';toggle.textContent=register?'已有账号，返回登录':'注册新账号';toggle.disabled=busy;
   const seconds=Math.max(0,Math.ceil((readCooldown(email.value.trim().toLowerCase())-Date.now())/1000));
   submit.disabled=busy;submit.textContent=busy?(register?'正在发送…':'正在登录…'):register?(seconds?'继续输入验证码':'发送验证码'):'登录';
   clearTimeout(timer);if(register&&seconds)timer=setTimeout(render,500);
