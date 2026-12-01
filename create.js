@@ -7,15 +7,13 @@ import {requireSession, escapeHTML, toast} from './nav.js';
 import {sandbox, getSession, displayName} from './sandbox.js';
 import {LANGUAGES, STARTERS, analyzeCode, analyzeSkillMd, skillMdTemplate, packageEntries, vscodeScaffold, chat, callRemote} from './suifeng.js';
 
-window.addEventListener('error', event => { document.title = 'ERR · ' + String(event.message).slice(0, 90); });
-window.addEventListener('unhandledrejection', event => { document.title = 'REJ · ' + String(event.reason && event.reason.message || event.reason).slice(0, 90); });
-
 const $ = sel => document.querySelector(sel);
 const $$ = sel => [...document.querySelectorAll(sel)];
 const DRAFT_KEY = 'drafts.current';
 
 let record = null;
 let typeTimer = null;
+let caReady = false;
 
 const draft = sandbox.read(DRAFT_KEY, null) || {};
 const state = {
@@ -400,6 +398,7 @@ function initCreateAgentInner() {
 
   const form = $('#ca-form');
   if (form) form.onsubmit = onSubmitCA;
+  caReady = true;
 }
 
 function renderCA() {
@@ -417,7 +416,7 @@ function pushCA(role, text) {
 }
 
 function noteRecognition(rec) {
-  if (!rec) return;
+  if (!caReady || !rec) return;
   const summary = `${rec.languageLabel} · ${rec.lineCount} 行 · ${rec.categoryName}`;
   if (summary === caState.lastNote) return;
   caState.lastNote = summary;
