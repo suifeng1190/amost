@@ -1,0 +1,64 @@
+{
+  "capturedAt": "2026-12-01T16:23:51Z",
+  "completedAt": "2026-12-01T19:57:40.459751+00:00",
+  "scope": "fully paginated public snapshot",
+  "availability": {
+    "clawhub": {
+      "total": 87871,
+      "fullOriginals": 87851,
+      "instructionSnapshots": 3,
+      "sourceOnlyRecords": 17
+    },
+    "awesome": {
+      "total": 5226,
+      "fullOriginals": 4587,
+      "instructionSnapshots": 568,
+      "sourceOnlyRecords": 71
+    }
+  },
+  "uniqueExternalEntries": 88552,
+  "baseSkills": 265,
+  "uniqueIncludingBase": 88817,
+  "groupMembershipsMayOverlap": true,
+  "integrityAudit": {
+    "checked": 93097,
+    "counts": {
+      "16 ClawHub Skill": 87871,
+      "17 Awesome OpenClaw Skill": 5226
+    },
+    "fullOriginalVerification": "SHA-256 verified against downloaded originals; full ZIP CRC verified by completed archive pipeline; two updated whole-ZIP entries separately verified",
+    "archiveAuditCompletedBeforeRuntimeExport": true
+  },
+  "localArchives": [
+    {
+      "name": "ClawHub Skill.zip",
+      "files": 175827,
+      "bytes": 3594218595
+    },
+    {
+      "name": "Awesome OpenClaw Skill.zip",
+      "files": 10545,
+      "bytes": 83571633
+    },
+    {
+      "name": "压缩包文件夹.zip",
+      "files": 186639,
+      "bytes": 3768173209
+    }
+  ],
+  "runtimeBundle": {
+    "name": "随风运行资料.zip",
+    "bytes": 379894124,
+    "indexed": 88817,
+    "documents": 68339,
+    "licenseNotices": "Preserved in corresponding complete desktop original archives; source and version retained per entry",
+    "trainedModel": false,
+    "executedSkills": false,
+    "sample": false
+  },
+  "originalPackagesPublishedHere": false,
+  "previews": "category illustrations with GIF motion; not execution recordings",
+  "openclawVersion": "2026.11.13",
+  "gpuModelDeployed": false,
+  "trainedModel": false
+}
