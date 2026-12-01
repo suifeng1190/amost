@@ -370,6 +370,13 @@ const caState = {messages: sandbox.read(CA_KEY, []), busy: false, lastNote: ''};
 let caConn = null;
 
 function initCreateAgent() {
+  try { initCreateAgentInner(); } catch (error) {
+    const log = $('#ca-log');
+    if (log) log.innerHTML = `<div class="ca-msg note">面板启动失败：${escapeHTML(error.message)}</div>`;
+  }
+}
+
+function initCreateAgentInner() {
   const links = sandbox.read('agent.connections', []);
   const activeId = sandbox.read('agent.active', '');
   caConn = links.find(item => item.id === activeId) || null;
