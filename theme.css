@@ -19,3 +19,13 @@ html[data-theme=dark] .agent-chat-page .hero-wordmark:before{background:radial-g
 html[data-theme=dark]{--ios-surface:#242426;--ios-border:#3f3e43;--ios-shadow:0 6px 28px #00000020}html[data-theme=dark] :is(.search-field,.sort-select,.resource-search,.help-search,.random-button,#resource-platforms button,.collection-title-row button){background:#2c2b2f!important;color:#afa4ba!important;border-color:#45404b!important;box-shadow:none}html[data-theme=dark] #resource-platforms button[aria-pressed=true]{background:#43384e!important;color:#c6b4d6!important;box-shadow:none}html[data-theme=dark] .top-nav{box-shadow:none}html[data-theme=dark] .resource-links a:hover{background:#403447;color:#c6b4d6}
 
 html[data-theme=dark] :is(.library,.library-main){background:#181818!important;color:#c9c7cd}html[data-theme=dark] .library-intro h1 span{color:#a69aaf}html[data-theme=dark] :is(.card-category,.card-english,.sidebar-section,.category-button b,.results-heading span,.library-footer,.skill-card .card-meta){color:#9c94a4}html[data-theme=dark] .skill-card .card-meta{border-color:#403b46}html[data-theme=dark] :is(.tabs,.detail-tabs){background:#252427;box-shadow:none}html[data-theme=dark] #favorite-count{background:#4b4156;color:#c2b0d2}html[data-theme=dark] :is(.card-hover-actions button,.call-command,.detail-note,.detail-stats,.prompt-copy,.copy-card,.about-stats,.auth-code-btn,.orbit-account-dialog){background:#2d2932!important;color:#b6a8c4;border-color:#4a4152}html[data-theme=dark] .resource-os{background:transparent}html[data-theme=dark] .skill-card.is-favorite .favorite-button,html[data-theme=dark] .favorite-button.is-favorite{background:#45394f;color:#c4afd6}
+
+/* Skill canvas is black; resource colors keep their own hues at a lower lightness. */
+html[data-theme=dark] :is(.library,.library-main){background:#080809!important}
+html[data-theme=dark] .skill-card{background:#29292c!important}
+html[data-theme=dark] .skill-card:nth-child(4n+2),html[data-theme=dark] .skill-card:nth-child(4n+3){background:#302938!important}
+html[data-theme=dark] .skill-card:hover{background:#35303c!important}
+html[data-theme=dark] .resource-card{background:var(--resource-night-surface,#29292c)!important;border-color:color-mix(in srgb,var(--resource-night-line,#655d6d) 42%,#252427)!important}
+html[data-theme=dark] .resource-card:hover{background:var(--resource-night-top,#322f37)!important;border-color:var(--resource-night-line,#655d6d)!important}
+html[data-theme=dark] .resource-card-top{background:linear-gradient(135deg,var(--resource-night-top,#322f37),var(--resource-night-deep,#242426))!important}
+html[data-theme=dark] .resource-mark{background:var(--resource-night-mark,#39343f);color:var(--resource-night-ink,#bca9cf)}

@@ -1,5 +1,6 @@
 import {shareLink} from './share.js?v=20261201-nav5';
 import {categories,resources} from './resource-data.js?v=20261201-res8';
+import {resourcePalette} from './resource-colors.js?v=20261201-gray10';
 let selected='magic',query='',platform='全部';
 let draftbox=null,draftboxLoading=null;
 const el=id=>document.getElementById(id);
@@ -12,7 +13,7 @@ function render(){
   el('resource-count').textContent=rows.length+' 个资源';
   el('resource-grid').replaceChildren();
   for(const r of rows){
-    const card=document.createElement('article');card.className='resource-card';card.style.setProperty('--resource-color',categories.find(c=>c.id===r.category).color);
+    const card=document.createElement('article');card.className='resource-card';const sourceColor=categories.find(c=>c.id===r.category).color;card.style.setProperty('--resource-color',sourceColor);const night=resourcePalette(sourceColor,true);for(const key of ['surface','top','deep','mark','line','ink'])card.style.setProperty('--resource-night-'+key,night[key]);
     const top=document.createElement('div');top.className='resource-card-top';
     const mark=document.createElement('span');mark.className='resource-mark';mark.textContent=r.mark;mark.setAttribute('aria-hidden','true');
     const tag=document.createElement('span');tag.className='resource-tag';tag.textContent=r.tag;top.append(mark,tag);
@@ -53,7 +54,7 @@ export async function mountDirectory(){
   el('resource-back').onclick=()=>{if(history.state?.resource)history.back();else{history.replaceState(null,'',location.pathname);show('');}};
   const initial=location.hash.slice(1);
   show(initial);
-  await import('./resource-carousel.js?v=20261201-gray9').catch(()=>{
+  await import('./resource-carousel.js?v=20261201-gray10').catch(()=>{
     const host=el('resource-carousel');host.classList.add('carousel-fallback');
     for(const c of categories){const b=button(c.name,()=>show(c.id,true));host.append(b);}
   });
