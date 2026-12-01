@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./magnetic-button.css">
   <link rel="stylesheet" href="./app.css?v=6">
-<link rel="stylesheet" href="./ios.css"></head>
+<link rel="stylesheet" href="./ios.css?v=20261201-bugs1"></head>
 <body class="app-body">
   <div class="app-page">
     <header class="topbar" id="shell-header"></header>
@@ -85,7 +85,7 @@
             </header>
             <div class="ca-log" id="ca-log" aria-live="polite"></div>
             <form class="ca-composer" id="ca-form">
-              <input id="ca-input" placeholder="问点关于这段代码的问题…" autocomplete="off">
+              <textarea id="ca-input" rows="1" placeholder="问点关于这段代码的问题…" aria-label="向助手提问" autocomplete="off"></textarea>
               <button class="ca-send" type="submit" aria-label="发送">
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
               </button>
@@ -114,6 +114,6 @@
     </main>
   </div>
   <div id="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="./create.js?v=8"></script>
+  <script type="module" src="./create.js?v=20261201-bugs1"></script>
 </body>
 </html>

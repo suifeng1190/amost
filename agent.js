@@ -4,7 +4,7 @@ import {mountShell, planetLogo} from './shell.js';
 import {api} from './auth-client.js';
 import {requireSession, escapeHTML, toast} from './nav.js';
 import {sandbox, getSession, displayName} from './sandbox.js';
-import {chat, CONNECTORS, connectorById, callRemote} from './suifeng.js';
+import {chat, CONNECTORS, connectorById, callRemote} from './suifeng.js?v=20261201-bugs1';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -400,7 +400,7 @@ function openConnectDialog(conn) {
     <h2>接入 ${escapeHTML(conn.name)}</h2>
     <p class="dialog-note">${
       isApi
-        ? '填 OpenAI 兼容接口即可直接对话。密钥只保存在当前账号的沙盒里，由账号服务加密保存。浏览器直连可能被 CORS 拦，被拦时会自动退回本地引擎。'
+        ? '填 OpenAI 兼容接口即可直接对话。密钥只保存在当前账号的沙盒里，由账号服务加密保存。请求通过云端转发，供应商密钥无效、余额不足或服务故障会显示具体原因。'
         : '这类工具以插件方式接入：保存后会记录在你的沙盒里，并给出配置方式。'
     }</p>
     ${isApi ? `

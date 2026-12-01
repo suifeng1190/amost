@@ -5,7 +5,7 @@ import JSZip from './vendor/zip.js';
 import {mountShell} from './shell.js';
 import {requireSession, escapeHTML, toast} from './nav.js';
 import {sandbox, getSession, displayName} from './sandbox.js';
-import {LANGUAGES, STARTERS, analyzeCode, analyzeSkillMd, skillMdTemplate, packageEntries, vscodeScaffold, chat, callRemote} from './suifeng.js';
+import {LANGUAGES, STARTERS, analyzeCode, analyzeSkillMd, skillMdTemplate, packageEntries, vscodeScaffold, chat, callRemote} from './suifeng.js?v=20261201-bugs1';
 
 const $ = sel => document.querySelector(sel);
 const $$ = sel => [...document.querySelectorAll(sel)];
@@ -90,6 +90,7 @@ function init() {
     toast('已回到当前运行时的模板');
   };
 
+  if(!getSession()?.privateCatalogEnabled){const choice=document.createElement('select');choice.id='create-visibility';choice.setAttribute('aria-label','技能可见性');choice.innerHTML='<option value=private>私密</option><option value=public>公开</option>';$('#submit').before(choice);}
   $('#submit').onclick = submit;
   $('#download-workspace').onclick = downloadWorkspace;
   bindWorkspace();
@@ -219,7 +220,7 @@ async function submit() {
     const zip = new JSZip();
     for (const [path, content] of Object.entries(entries)) zip.file(path, content);
     const blob = await zip.generateAsync({type: 'blob', compression: 'DEFLATE'});
-    const saved = await uploadFile(blob, rec.slug + ".zip", "skill");
+    const saved = await uploadFile(blob,rec.slug+'.zip','skill',getSession()?.privateCatalogEnabled?'public':($('#create-visibility')?.value||'private'));
     const id = saved.id;
 
     const recognized = sandbox.read('recognized', []);
@@ -398,6 +399,9 @@ function initCreateAgentInner() {
 
   const form = $('#ca-form');
   if (form) form.onsubmit = onSubmitCA;
+  $('#ca-input')?.addEventListener('keydown',event=>{
+    if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing&&event.keyCode!==229){event.preventDefault();form?.requestSubmit();}
+  });
   caReady = true;
   if (record) noteRecognition(record);
 }

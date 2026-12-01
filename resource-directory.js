@@ -1,3 +1,4 @@
+import {shareLink} from './share.js?v=20261201-bugs1';
 import {categories,resources} from './resource-data.js';
 let selected='magic',query='',platform='全部';
 const el=id=>document.getElementById(id);
@@ -19,7 +20,7 @@ function render(){
     if(r.platforms){const os=document.createElement('div');os.className='resource-os';os.textContent=r.platforms.join(' / ');card.append(os);}
     const links=document.createElement('div');links.className='resource-links';
     for(const l of r.links.filter(l=>platform==='全部'||!l.platform||l.platform===platform)){const a=document.createElement('a');a.textContent=l.label+' ↗';external(a,l.url);links.append(a);}
-    card.append(links);
+    const share=button('转发',async()=>{const result=await shareLink(r.name,r.links[0]?.url||location.href);const t=document.querySelector('#toast');if(t&&result){t.textContent=result;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500);}});share.className='text-button';links.append(share);card.append(links);
     if(r.note){const note=document.createElement('p');note.className='resource-note';note.textContent=r.note;card.append(note);}
     if(r.source){const a=document.createElement('a');a.className='resource-source';a.textContent='官方说明 ↗';external(a,r.source);card.append(a);}
     el('resource-grid').append(card);

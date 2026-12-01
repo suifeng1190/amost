@@ -1,3 +1,4 @@
+import {api} from './auth-client.js';
 /* ── suifeng · 站内技能识别 Agent ────────────────────────────────
    suifeng 是这个站点自己的 Agent：
    1) 识别：读你上传的代码，判断语言、用途、依赖、风险，生成标准 SKILL.md；
@@ -332,7 +333,7 @@ export function searchSkills(catalog, query, limit = 6) {
 /* ── 对话引擎 ─────────────────────────────────────────────── */
 
 const INTENTS = [
-  { id:'review', test:/病毒|冻结|封禁|扫描|损坏|修复/, reply:()=> '提交文件后我会调用站长电脑的杀毒引擎检查文件和 ZIP 内成员。病毒命中才记警告，第 3 次封禁并冻结数据。损坏文件提示原因。能验证的 JSON 修复会出现在技能库的「我的文件」里，Python 和 JS 语法错误会标出位置。', chips:['怎么上传文件','沙盒是什么'] },
+  { id:'review', test:/病毒|冻结|封禁|扫描|损坏|修复/, reply:()=> '提交文件后我会调用云端文件检查服务检查文件和 ZIP 内成员。病毒命中才记警告，第 3 次封禁并冻结数据。损坏文件提示原因。能验证的 JSON 修复会出现在技能库的「我的文件」里，Python 和 JS 语法错误会标出位置。', chips:['怎么上传文件','沙盒是什么'] },
   {
     id: 'greet',
     test: /^(hi|hello|hey|你好|在吗|嗨|哈喽)[\s!！。?？]*$/i,
@@ -456,42 +457,11 @@ export function connectorById(id) {
 }
 
 /* OpenAI 兼容接口调用；失败时抛出可读错误，由页面回退到本地引擎 */
-export async function callRemote(connection, messages, {timeout = 45000} = {}) {
-  if (!connection || !connection.endpoint) throw new Error('还没有配置可用的接口');
-  if (!connection.compatible) throw new Error(`${connection.name} 不是 OpenAI 兼容协议，请在「插件」里按说明接入`);
-  const url = connection.endpoint.replace(/\/+$/, '') + '/chat/completions';
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeout);
-  try {
-    const response = await fetch(url, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        ...(connection.key ? {Authorization: `Bearer ${connection.key}`} : {})
-      },
-      body: JSON.stringify({
-        model: connection.model,
-        messages,
-        temperature: 0.6,
-        max_tokens: 800
-      }),
-      signal: controller.signal
-    });
-    if (!response.ok) {
-      const detail = await response.text().catch(() => '');
-      throw new Error(`接口返回 ${response.status}${detail ? '：' + detail.slice(0, 120) : ''}`);
-    }
-    const data = await response.json();
-    const content = data?.choices?.[0]?.message?.content || data?.choices?.[0]?.text;
-    if (!content) throw new Error('接口返回里没有内容');
-    return String(content);
-  } catch (error) {
-    if (error.name === 'AbortError') throw new Error('接口响应超时');
-    if (error instanceof TypeError) throw new Error('浏览器直连被拦截（CORS 或网络不可达）');
-    throw error;
-  } finally {
-    clearTimeout(timer);
-  }
+export async function callRemote(connection,messages){
+  if(!connection?.endpoint||!connection.compatible)throw new Error('请选择 OpenAI 兼容接口');
+  const result=await api('model/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({endpoint:connection.endpoint,model:connection.model,key:connection.key,messages})});
+  if(!result.content)throw new Error('模型返回了空内容');
+  return String(result.content);
 }
 
 /* ── 技能包结构（供创建页打包） ───────────────────────────── */

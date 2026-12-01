@@ -146,10 +146,12 @@ export async function api(route, {method='GET',body,headers={},binary=false}={})
 export const logout=()=>api('logout',{method:'POST'});
 export const listFiles=async()=>(await api('files')).files;
 export const fileBlob=id=>api('file/'+encodeURIComponent(id),{binary:true});
-export function uploadFile(file,name,kind='file'){
+export function uploadFile(file,name,kind='file',visibility='private'){
   if(file.size>8*1024*1024)throw new Error('单个文件上限为 8 MiB');
-  return api('upload?'+new URLSearchParams({name,kind}),{
+  return api('upload?'+new URLSearchParams({name,kind,visibility}),{
     method:'POST',body:file,headers:{'Content-Type':'application/octet-stream','X-Upload-ID':crypto.randomUUID()},
   });
 }
 
+
+export async function publicFiles(){const r=await fetch(FILE_API_ORIGIN+'/api/public-files');if(!r.ok)throw new Error('公开目录暂不可用');return (await r.json()).files;}
