@@ -1,7 +1,7 @@
 /* ── 独立页统一外壳：与首页/技能库同一套顶栏 ───────────────────── */
 
-import {navHTML, bindNav, bindAccountButton, requireSession} from './nav.js';
-import {displayName, getSession} from './sandbox.js';
+import {navHTML, bindNav, bindAccountButton, requireSession} from './nav.js?v=20261201-sync3';
+import {displayName, getSession} from './sandbox.js?v=20261201-sync3';
 
 export const planetLogo = `<svg class="planet-logo" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="10" fill="currentColor"/><ellipse cx="22" cy="22" rx="20" ry="7" transform="rotate(-35 22 22)" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>`;
 

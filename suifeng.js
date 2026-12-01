@@ -1,5 +1,5 @@
-import {api,bindAccount} from './auth-client.js?v=20261201-chat2';
-import {getSession} from './sandbox.js';
+import {api,bindAccount} from './auth-client.js?v=20261201-sync3';
+import {getSession} from './sandbox.js?v=20261201-sync3';
 /* ── suifeng · 站内技能识别 Agent ────────────────────────────────
    suifeng 是这个站点自己的 Agent：
    1) 识别：读你上传的代码，判断语言、用途、依赖、风险，生成标准 SKILL.md；

@@ -1,7 +1,8 @@
 import JSZip from './vendor/zip.js';
-import {listFiles,fileBlob} from './auth-client.js';
-import {toast} from './nav.js';
-import {connectionLabel} from './chat-model.js?v=20261201-chat2';
+import {listFiles,fileBlob} from './auth-client.js?v=20261201-sync3';
+import {toast} from './nav.js?v=20261201-sync3';
+import {connectionLabel} from './chat-model.js?v=20261201-sync3';
+import {sandbox} from './sandbox.js?v=20261201-sync3';
 
 const TEXT=/\.(txt|md|mdx|csv|tsv|json|jsonl|ya?ml|xml|html?|css|scss|less|[cm]?jsx?|tsx?|py|ipynb|java|c|cpp|h|hpp|cs|go|rs|sh|ps1|sql|toml|ini|log|vue|svelte|svg)$/i;
 const LIMIT=50000,MAX_FILE=8*1024*1024;
@@ -44,6 +45,9 @@ export async function readAttachment(file){
 
 export function mountComposer({form,input,onSubmit,getConnection}){
   let attachments=[],reading=0,busy=false,controller=null;
+  const draftKey=form.id==='composer'?'agent.input-draft':'create.input-draft';
+  const savedInput=sandbox.read(draftKey,'');if(typeof savedInput==='string')input.value=savedInput;
+  const rememberInput=()=>sandbox.write(draftKey,input.value);
   const send=form.querySelector('[type=submit]');form.classList.add('gpt-composer');
   input.placeholder='发送消息，或添加文件与技能';
   const tray=document.createElement('div');tray.className='chat-attachments';tray.setAttribute('aria-live','polite');
@@ -79,7 +83,7 @@ export function mountComposer({form,input,onSubmit,getConnection}){
           let blob,name;
           if(kind==='skill'){
             name=(row.callName||row.id)+'.zip';
-            if(row.id.startsWith('react-bits-')){const {reactBitsBlob}=await import('./react-bits-download.js');blob=await reactBitsBlob(row);}
+            if(row.id.startsWith('react-bits-')){const {reactBitsBlob}=await import('./react-bits-download.js?v=20261201-sync3');blob=await reactBitsBlob(row);}
             else{const response=await fetch('https://files.withwind.cn/api/public-skill/'+encodeURIComponent(row.id));if(!response.ok)throw Error('技能原件加载失败');blob=await response.blob();}
           }else{name=row.filename;blob=await fileBlob(row.id);}
           await add(new File([blob],name,{type:blob.type}));dialog.close();
@@ -89,15 +93,15 @@ export function mountComposer({form,input,onSubmit,getConnection}){
   }
   form.addEventListener('dragover',e=>{e.preventDefault();form.classList.add('is-dragging');});form.addEventListener('dragleave',()=>form.classList.remove('is-dragging'));form.addEventListener('drop',e=>{e.preventDefault();form.classList.remove('is-dragging');if(!busy)addMany([...e.dataTransfer.files]);});
   input.addEventListener('paste',e=>{const files=[...e.clipboardData.files];if(files.length){e.preventDefault();if(!busy)addMany(files);}});
-  input.addEventListener('input',()=>{input.style.height='auto';input.style.height=Math.min(input.scrollHeight,150)+'px';});
+  input.addEventListener('input',()=>{input.style.height='auto';input.style.height=Math.min(input.scrollHeight,150)+'px';rememberInput();});
   input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229){e.preventDefault();form.requestSubmit();}});
   form.onsubmit=e=>{e.preventDefault();if(!busy&&!reading&&(input.value.trim()||attachments.length))onSubmit(input.value.trim());};
   stop.onclick=()=>{controller?.abort();};render();
   return {
     refresh:render,
     get attachments(){return attachments;},
-    consume(){const items=attachments;attachments=[];input.value='';input.style.height='auto';render();return items;},
-    restore(items){attachments=[...items,...attachments].slice(0,5);render();},
+    consume(){const items=attachments;attachments=[];input.value='';input.style.height='auto';rememberInput();render();return items;},
+    restore(items,text){attachments=[...items,...attachments].slice(0,5);if(!input.value&&typeof text==='string')input.value=text;rememberInput();render();},
     async run(task){if(busy)return;busy=true;controller=new AbortController();render();try{return await task(controller.signal);}finally{busy=false;controller=null;render();}},
     cancel(){controller?.abort();},
     get busy(){return busy;}

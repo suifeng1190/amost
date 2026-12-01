@@ -1,6 +1,6 @@
-import {getSession} from './sandbox.js';
-import {shareLink} from './share.js?v=20261201-bugs1';
-import {uploadFile,listFiles,fileBlob} from './auth-client.js';
+import {getSession} from './sandbox.js?v=20261201-sync3';
+import {shareLink} from './share.js?v=20261201-sync3';
+import {uploadFile,listFiles,fileBlob} from './auth-client.js?v=20261201-sync3';
 export function mountFileVault(host){
   host.innerHTML='<div class="file-vault-head"><h2>我的文件</h2><label class="outline-button file-upload-label">选择文件<input type="file" id="resource-upload" multiple aria-label="上传文件"></label></div><p class="file-vault-note">代码、文档、ZIP</p><p id="review-status" role="status" aria-live="polite"></p><ul id="my-files"></ul>';
   const owner=getSession()?.privateCatalogEnabled;

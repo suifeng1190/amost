@@ -1,15 +1,15 @@
 /* ── 创建页：写代码 → suifeng 识别 → 两份产物 ───────────────────── */
 
-import {uploadFile,fileBlob,listFiles} from './auth-client.js';
-import {draftDocument,validateDraft,parseGenerated} from './create-drafts.js?v=20261201-workspace1';
+import {uploadFile,fileBlob,listFiles} from './auth-client.js?v=20261201-sync3';
+import {draftDocument,validateDraft,parseGenerated} from './create-drafts.js?v=20261201-sync3';
 import JSZip from './vendor/zip.js';
-import {mountShell} from './shell.js';
-import {requireSession, escapeHTML, toast} from './nav.js';
-import {sandbox, getSession, displayName} from './sandbox.js';
-import {LANGUAGES, STARTERS, analyzeCode, analyzeSkillMd, skillMdTemplate, packageEntries, vscodeScaffold, chat, callRemote} from './suifeng.js?v=20261201-chat2';
-import {mountComposer} from './chat-composer.js?v=20261201-chat2';
-import {activeConnection,remoteProblem,connectionLabel,attachmentContent} from './chat-model.js?v=20261201-chat2';
-import {renderChatText} from './chat-message.js?v=20261201-chat2';
+import {mountShell} from './shell.js?v=20261201-sync3';
+import {requireSession, escapeHTML, toast} from './nav.js?v=20261201-sync3';
+import {sandbox, getSession, displayName} from './sandbox.js?v=20261201-sync3';
+import {LANGUAGES, STARTERS, analyzeCode, analyzeSkillMd, skillMdTemplate, packageEntries, vscodeScaffold, chat, callRemote} from './suifeng.js?v=20261201-sync3';
+import {mountComposer} from './chat-composer.js?v=20261201-sync3';
+import {activeConnection,remoteProblem,connectionLabel,attachmentContent} from './chat-model.js?v=20261201-sync3';
+import {renderChatText} from './chat-message.js?v=20261201-sync3';
 
 const $ = sel => document.querySelector(sel);
 const $$ = sel => [...document.querySelectorAll(sel)];
@@ -128,7 +128,7 @@ function currentText() {
   return state.mode === 'skillmd' ? state.skillmd : state.code;
 }
 
-function persistRecovery(){const recovery={...draftDocument(state),_dirty:isDirty()};if(JSON.stringify(recovery).length<500*1024)sandbox.write(DRAFT_KEY,recovery);}
+function persistRecovery(){const recovery={...draftDocument(state),_dirty:isDirty()};if(new Blob([JSON.stringify(recovery)]).size<500*1024)sandbox.write(DRAFT_KEY,recovery);}
 function markSaved(snapshot){if(fingerprint()===snapshot){savedSnapshot=snapshot;recoveredDirty=false;}persistRecovery();updateMeta();}
 function replaceDocument(doc,{saved=false}={}){
   Object.assign(state,draftDocument(doc));$('#skill-name').value=state.name;$('#language').value=state.language;$('#code').value=currentText();syncModeUI();
@@ -507,7 +507,7 @@ function renderCA() {
 function pushCA(role, text, generated, context) {
   caState.messages.push({role, text, at: Date.now(),...(generated?{generated}:{}),...(context?{context}:{}),...(role==='agent'?{source:connectionLabel(caConn)}:{})});
   if (caState.messages.length > 40) caState.messages = caState.messages.slice(-40);
-  while(caState.messages.length>1&&JSON.stringify(caState.messages).length>450000)caState.messages.shift();
+  while(caState.messages.length>1&&new Blob([JSON.stringify(caState.messages)]).size>450000)caState.messages.shift();
   sandbox.write(CA_KEY, caState.messages);
   renderCA();
 }
@@ -564,7 +564,7 @@ async function onSubmitCA(text) {
       else pushCA('agent', chat(text, {}).text);
     }catch(error){
       pushCA('agent',signal.aborted||error.name==='AbortError'?'已停止生成，可重新发送':`模型调用失败：${error.message}\n请检查当前接入设置后重试`);
-      caComposer.restore(items);if(!input.value)input.value=text;
+      caComposer.restore(items,text);
     }finally{caState.busy=false;}
   });
 }

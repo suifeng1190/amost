@@ -1,4 +1,4 @@
-import {escapeHTML,toast} from './nav.js';
+import {escapeHTML,toast} from './nav.js?v=20261201-sync3';
 export function renderChatText(text){
   const fragment=document.createDocumentFragment(),pattern=/```([^\n`]*)\n([\s\S]*?)```/g;let start=0;
   const plain=value=>{const span=document.createElement('span');span.innerHTML=escapeHTML(value).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/`([^`\n]+)`/g,'<code>$1</code>');fragment.append(span);};

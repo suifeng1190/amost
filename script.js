@@ -1,15 +1,15 @@
-import {previewMarkup,bindCardPreviews} from './card-previews.js?v=20261201-preview1';
-import {reactBitsBlob} from './react-bits-download.js?v=20261201-bugs2';
-import {shareLink} from './share.js?v=20261201-bugs1';
-import {publicSkillBlob} from './skill-download.js?v=20261201-bugs1';
-import {attachMagneticButton} from './magnetic-button.js';
-import {publicFiles,api,uploadFile,fileBlob} from './auth-client.js?v=20261201-bugs1';
-import {mountFileVault} from './private-files.js?v=20261201-workspace1';
+import {previewMarkup,bindCardPreviews} from './card-previews.js?v=20261201-sync3';
+import {reactBitsBlob} from './react-bits-download.js?v=20261201-sync3';
+import {shareLink} from './share.js?v=20261201-sync3';
+import {publicSkillBlob} from './skill-download.js?v=20261201-sync3';
+import {attachMagneticButton} from './magnetic-button.js?v=20261201-sync3';
+import {publicFiles,api,uploadFile,fileBlob} from './auth-client.js?v=20261201-sync3';
+import {mountFileVault} from './private-files.js?v=20261201-sync3';
 import JSZip from './vendor/zip.js';
-import {navHTML, bindNav, bindAccountButton} from './nav.js';
-import {sandbox, isLoggedIn, getSession, displayName, vaultAll} from './sandbox.js';
-import {createOrb} from './orb.js';
-import {aligned,validSession} from './gate-rules.js';
+import {navHTML, bindNav, bindAccountButton} from './nav.js?v=20261201-sync3';
+import {sandbox, isLoggedIn, getSession, displayName, vaultAll} from './sandbox.js?v=20261201-sync3';
+import {createOrb} from './orb.js?v=20261201-sync3';
+import {aligned,validSession} from './gate-rules.js?v=20261201-sync3';
 window.addEventListener('hashchange',()=>{if(/library(?:\.html)?\/?$/.test(location.pathname))document.querySelector(location.hash==='#files'?'[data-tab="files"]':'[data-tab="all"]')?.click();});
 
 const app=document.querySelector('#app');

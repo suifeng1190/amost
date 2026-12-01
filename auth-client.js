@@ -35,11 +35,11 @@ async function workerRequest(route, payload, token) {
   return data;
 }
 
-async function vaultRequest(route, {method='GET',body,headers={},binary=false,signal}={},token) {
+async function vaultRequest(route, {method='GET',body,headers={},binary=false,signal,keepalive=false}={},token) {
   let response;
   try {
     response = await fetch(FILE_API_ORIGIN + '/api/' + route, {
-      method, body, signal, credentials:'omit', cache:'no-store',
+      method, body, signal, keepalive, credentials:'omit', cache:'no-store',
       headers:{
         'X-Amost-Request':'1',
         Authorization:'Bearer '+token,
@@ -121,11 +121,11 @@ async function cloudRequest(route, options) {
   return vaultRequest(route,options,session.token);
 }
 
-export async function api(route, {method='GET',body,headers={},binary=false,signal}={}) {
+export async function api(route, {method='GET',body,headers={},binary=false,signal,keepalive=false}={}) {
   try {
-    if(cloudAuth)return await cloudRequest(route,{method,body,headers,binary,signal});
+    if(cloudAuth)return await cloudRequest(route,{method,body,headers,binary,signal,keepalive});
     const response=await fetch('/api/'+route,{
-      method,body,signal,credentials:'include',cache:'no-store',
+      method,body,signal,keepalive,credentials:'include',cache:'no-store',
       headers:{'X-Amost-Request':'1',...(accountId?{'X-Amost-Account':accountId}:{}),...headers},
     });
     if(response.ok && binary)return response.blob();

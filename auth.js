@@ -1,4 +1,4 @@
-import {api} from './auth-client.js';
+import {api} from './auth-client.js?v=20261201-sync3';
 const form=document.querySelector('#account-form');
 const {password,confirmPassword,email,code}=form.elements;
 const message=document.querySelector('#auth-message');

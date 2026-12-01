@@ -1,13 +1,13 @@
 /* ── Agent 页：与 suifeng 对话 + 接入其他智能体 ─────────────────── */
 
-import {mountShell, planetLogo} from './shell.js';
-import {api} from './auth-client.js';
-import {requireSession, escapeHTML, toast} from './nav.js';
-import {sandbox, getSession, displayName} from './sandbox.js';
-import {chat, CONNECTORS, callRemote} from './suifeng.js?v=20261201-chat2';
-import {mountComposer} from './chat-composer.js?v=20261201-chat2';
-import {activeConnection,remoteProblem,connectionLabel,attachmentContent} from './chat-model.js?v=20261201-chat2';
-import {renderChatText} from './chat-message.js?v=20261201-chat2';
+import {mountShell, planetLogo} from './shell.js?v=20261201-sync3';
+import {api} from './auth-client.js?v=20261201-sync3';
+import {requireSession, escapeHTML, toast} from './nav.js?v=20261201-sync3';
+import {sandbox, getSession, displayName} from './sandbox.js?v=20261201-sync3';
+import {chat, CONNECTORS, callRemote} from './suifeng.js?v=20261201-sync3';
+import {mountComposer} from './chat-composer.js?v=20261201-sync3';
+import {activeConnection,remoteProblem,connectionLabel,attachmentContent} from './chat-model.js?v=20261201-sync3';
+import {renderChatText} from './chat-message.js?v=20261201-sync3';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -65,7 +65,7 @@ async function init() {
 
 function saveChat() {
   state.messages = state.messages.slice(-MAX_MESSAGES);
-  while(state.messages.length>1&&JSON.stringify(state.messages).length>450000)state.messages.shift();
+  while(state.messages.length>1&&new Blob([JSON.stringify(state.messages)]).size>450000)state.messages.shift();
   sandbox.write(CHAT_KEY, state.messages);
 }
 
@@ -186,7 +186,7 @@ async function send(text) {
     } catch (error) {
       const stopped=signal.aborted||error.name==='AbortError';
       appendMessage({role:'agent',text:stopped?'已停止生成，可重新发送':`模型调用失败：${error.message}\n请检查当前接入设置后重试`,source:connectionLabel(active),at:Date.now()});
-      composer.restore(items);if(!$('#composer-input').value)$('#composer-input').value=text;
+      composer.restore(items,text);
     } finally {
       typing.remove();state.busy=false;renderChips();
     }
@@ -431,7 +431,7 @@ function openConnectDialog(conn) {
   dialog.querySelector('#c-cancel').onclick = () => dialog.close();
   dialog.addEventListener('close', () => dialog.remove());
 
-  dialog.querySelector('#c-save').onclick = () => {
+  dialog.querySelector('#c-save').onclick = async () => {
     const endpoint = dialog.querySelector('#c-endpoint')?.value.trim() || conn.endpoint || '';
     const model = dialog.querySelector('#c-model')?.value.trim() || conn.model || '';
     const key = dialog.querySelector('#c-key')?.value.trim() || '';
@@ -454,6 +454,8 @@ function openConnectDialog(conn) {
     else state.connections.push(record);
     state.activeId = conn.id;
     saveConnections();
+    const button=dialog.querySelector('#c-save');button.disabled=true;dialog.querySelector('#c-note').textContent='正在保存到云端…';
+    if(!await sandbox.flush()){button.disabled=false;dialog.querySelector('#c-note').textContent='配置尚未保存到云端，请重试后再关闭';return;}
     renderConnections();
     renderStatus();
     dialog.close();

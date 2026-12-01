@@ -1,5 +1,5 @@
 import * as THREE from "./vendor/three.js";
-import { makeLiquidMaterial } from "./liquid-material.js";
+import { makeLiquidMaterial } from "./liquid-material.js?v=20261201-sync3";
 
 function createStudio(renderer) {
   const canvas = document.createElement("canvas");

@@ -3,8 +3,8 @@
    和所有独立页共用一份实现，避免各页面各写一套。
    ------------------------------------------------------------------ */
 
-import {isLoggedIn, getSession, clearSession, displayName} from './sandbox.js';
-import {logout as revokeSession} from './auth-client.js';
+import {isLoggedIn, getSession, clearSession, displayName, sandbox} from './sandbox.js?v=20261201-sync3';
+import {logout as revokeSession} from './auth-client.js?v=20261201-sync3';
 
 export const NAV_ITEMS = [
   {id: 'skills', label: '技能', href: 'library.html', auth: true},
@@ -97,7 +97,9 @@ export function bindAccountButton(onExit) {
     dialog.querySelector('.orbit-dialog-close').onclick = () => dialog.close();
     dialog.addEventListener('close', () => dialog.remove());
     dialog.querySelector('#sign-out').onclick = async () => {
-      try { await revokeSession(); } catch (err) { toast(err.message); return; }
+      const button=dialog.querySelector('#sign-out');button.disabled=true;button.textContent='正在保存…';
+      if(!await sandbox.flush()){button.disabled=false;button.textContent='退出登录';toast('仍有未同步内容，请点击顶部「未同步 · 重试」后再退出');return;}
+      try { await revokeSession(); } catch (err) { button.disabled=false;button.textContent='退出登录';toast(err.message);return; }
       clearSession();
       if (typeof onExit === 'function') onExit();
       else location.assign('index.html');
