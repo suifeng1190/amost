@@ -1,0 +1,549 @@
+{
+  "updatedAt": "2026-12-01",
+  "platform": "Windows x64",
+  "hosting": "official",
+  "items": [
+    {
+      "id": "pinterest",
+      "name": "Pinterest",
+      "kind": "web",
+      "platforms": [
+        "Web"
+      ],
+      "official": "https://www.pinterest.com/",
+      "url": "https://www.pinterest.com/",
+      "installer": null,
+      "permission": "",
+      "icon": "./assets/software/pinterest.ico",
+      "backup": {
+        "status": "web_only"
+      },
+      "shortcutAvailable": true,
+      "iconSha256": "4f593c0e5259018b215612dc1680a30b3eb75e075277fa8228abff49aa7b2a56",
+      "iconSource": "https://s.pinimg.com/webapp/logo_transparent_144x144-3da7a67b.png",
+      "iconOrigin": "publisher website artwork"
+    },
+    {
+      "id": "discord",
+      "name": "Discord",
+      "kind": "installer",
+      "platforms": [
+        "Windows",
+        "macOS",
+        "iOS",
+        "Android"
+      ],
+      "official": "https://discord.com/api/download?platform=win",
+      "url": "https://discord.com/api/download?platform=win",
+      "installer": {
+        "url": "https://discord.com/api/download?platform=win",
+        "filename": "DiscordSetup.exe",
+        "source": "https://discord.com/download"
+      },
+      "permission": "",
+      "icon": "./assets/software/discord.ico",
+      "backup": {
+        "status": "downloaded",
+        "filename": "DiscordSetup.exe",
+        "bytes": 107226856,
+        "sha256": "85060117d7c75378fcbf8b3824e79549002bc5298ae46fcaa2524c83c476596a",
+        "publisherDigestVerified": false
+      },
+      "shortcutAvailable": false
+    },
+    {
+      "id": "instagram",
+      "name": "Instagram",
+      "kind": "web",
+      "platforms": [
+        "Web"
+      ],
+      "official": "https://www.instagram.com/",
+      "url": "https://www.instagram.com/",
+      "installer": null,
+      "permission": "",
+      "icon": "./assets/software/instagram.ico",
+      "backup": {
+        "status": "web_only"
+      },
+      "shortcutAvailable": true,
+      "iconSha256": "bc0ecc3e5ed8eb1e5e245476791f9448199c89f7db73c2af6ccc1d747c646e8f",
+      "iconSource": "https://static.cdninstagram.com/rsrc.php/y4/r/QaBlI0OZiks.ico",
+      "iconOrigin": "publisher website artwork"
+    },
+    {
+      "id": "chrome",
+      "name": "Google / Chrome",
+      "kind": "installer",
+      "platforms": [
+        "Windows",
+        "macOS",
+        "iOS",
+        "Android"
+      ],
+      "official": "https://www.google.com/",
+      "url": "https://www.google.com/",
+      "installer": {
+        "url": "https://dl.google.com/dl/chrome/install/googlechromestandaloneenterprise64.msi",
+        "filename": "GoogleChromeStandaloneEnterprise64.msi",
+        "source": "https://chromeenterprise.google/download/"
+      },
+      "permission": "",
+      "icon": "./assets/software/chrome.ico",
+      "backup": {
+        "status": "downloaded",
+        "filename": "GoogleChromeStandaloneEnterprise64.msi",
+        "bytes": 175624192,
+        "sha256": "aa958c31c82a744eba52e1354bf2d97ae3b413d5ecd14125bdf7db1b1f44c99b",
+        "publisherDigestVerified": false
+      },
+      "shortcutAvailable": true,
+      "iconSha256": "6da5620880159634213e197fafca1dde0272153be3e4590818533fab8d040770",
+      "iconSource": "https://www.google.com/favicon.ico",
+      "iconOrigin": "publisher website artwork"
+    },
+    {
+      "id": "facebook",
+      "name": "Facebook",
+      "kind": "web",
+      "platforms": [
+        "Web"
+      ],
+      "official": "https://www.facebook.com/",
+      "url": "https://www.facebook.com/",
+      "installer": null,
+      "permission": "",
+      "icon": "./assets/software/facebook.ico",
+      "backup": {
+        "status": "web_only"
+      },
+      "shortcutAvailable": true,
+      "iconSha256": "8924f44d76426a340b105cbdc5b93678c6b772e847b393f2568d94847c0d8d80",
+      "iconSource": "https://static.xx.fbcdn.net/rsrc.php/y1/r/ay1hV6OlegS.ico",
+      "iconOrigin": "publisher website artwork"
+    },
+    {
+      "id": "github-desktop",
+      "name": "GitHub Desktop",
+      "kind": "installer",
+      "platforms": [
+        "Windows",
+        "macOS"
+      ],
+      "official": "https://desktop.github.com/download/",
+      "url": "https://desktop.github.com/download/",
+      "installer": {
+        "url": "https://central.github.com/deployments/desktop/desktop/latest/win32",
+        "filename": "GitHubDesktopSetup-x64.exe",
+        "source": "https://github.com/apps/desktop"
+      },
+      "permission": "",
+      "icon": "./assets/software/github-desktop.ico",
+      "backup": {
+        "status": "downloaded",
+        "filename": "GitHubDesktopSetup-x64.exe",
+        "bytes": 288976160,
+        "sha256": "4d11c290f8d29c87849f48edd06e233254e924273b21c44829cfd9a05af9668f",
+        "publisherDigestVerified": false
+      },
+      "shortcutAvailable": false
+    },
+    {
+      "id": "warp",
+      "name": "Cloudflare · 1.1.1.1 / WARP",
+      "kind": "installer",
+      "platforms": [
+        "Windows",
+        "macOS",
+        "iOS",
+        "Android"
+      ],
+      "official": "https://one.one.one.one/",
+      "url": "https://one.one.one.one/",
+      "installer": {
+        "url": "https://1111-releases.cloudflareclient.com/win/latest",
+        "filename": "Cloudflare-WARP-Windows.msi",
+        "source": "https://one.one.one.one/"
+      },
+      "permission": "",
+      "icon": "./assets/software/warp.ico",
+      "backup": {
+        "status": "downloaded",
+        "filename": "Cloudflare-WARP-Windows.msi",
+        "bytes": 68624384,
+        "sha256": "7f3e84d21fff9d54ca799b6448424aeddaec6bea676706dd7c512040a3622976",
+        "publisherDigestVerified": false
+      },
+      "shortcutAvailable": false
+    },
+    {
+      "id": "youtube",
+      "name": "YouTube · 视频与创作",
+      "kind": "web",
+      "platforms": [
+        "Web",
+        "iOS",
+        "Android"
+      ],
+      "official": "https://www.youtube.com/",
+      "url": "https://www.youtube.com/",
+      "installer": null,
+      "permission": "",
+      "icon": "./assets/software/youtube.ico",
+      "backup": {
+        "status": "web_only"
+      },
+      "shortcutAvailable": true,
+      "iconSha256": "8f713bc9f87f7260c7ed2b40210c6ece088276a3ed0cf6c5181f26df3fb3cc81",
+      "iconSource": "https://www.youtube.com/s/desktop/b8c5c80a/img/favicon.ico",
+      "iconOrigin": "publisher website artwork"
+    },
+    {
+      "id": "unity",
+      "name": "Unity · 游戏引擎",
+      "kind": "publisher",
+      "platforms": [
+        "Windows",
+        "macOS",
+        "Linux"
+      ],
+      "official": "https://unity.com/releases/editor/archive",
+      "url": "https://unity.com/releases/editor/archive",
+      "installer": null,
+      "permission": "通过 Unity Hub 选择编辑器版本及所需模块",
+      "icon": "./assets/software/unity.ico",
+      "backup": {
+        "status": "publisher_required"
+      },
+      "shortcutAvailable": true,
+      "iconSha256": "3fdf0b9149ea23a695bb22498a0f7af3b9ff66d4274dc30d6da497e640b31d8b",
+      "iconSource": "https://unity.com/favicon.ico",
+      "iconOrigin": "publisher website artwork"
+    },
+    {
+      "id": "unity-hub",
+      "name": "Unity Hub · 项目与版本管理",
+      "kind": "installer",
+      "platforms": [
+        "Windows",
+        "macOS",
+        "Linux"
+      ],
+      "official": "https://unity.com/download",
+      "url": "https://unity.com/download",
+      "installer": {
+        "url": "https://public-cdn.cloud.unity3d.com/hub/prod/UnityHubSetup.exe",
+        "filename": "UnityHubSetup.exe",
+        "source": "https://unity.com/download"
+      },
+      "permission": "",
+      "icon": "./assets/software/unity-hub.ico",
+      "backup": {
+        "status": "downloaded",
+        "filename": "UnityHubSetup.exe",
+        "bytes": 137590016,
+        "sha256": "4f4efeb050ae6c1c8b7b7d301d17561cfb48b8d2cf8da6687f1d64fa41a276a3",
+        "publisherDigestVerified": false
+      },
+      "shortcutAvailable": false
+    },
+    {
+      "id": "3ds-max",
+      "name": "3ds Max · 三维建模与动画",
+      "kind": "publisher",
+      "platforms": [
+        "Windows"
+      ],
+      "official": "https://www.autodesk.com/products/3ds-max/free-trial",
+      "url": "https://www.autodesk.com/products/3ds-max/free-trial",
+      "installer": null,
+      "permission": "需要 Autodesk 账号及试用、订阅或教育许可",
+      "icon": "./assets/software/3ds-max.ico",
+      "backup": {
+        "status": "publisher_required"
+      },
+      "shortcutAvailable": true,
+      "iconSha256": "a47bc8f06bb66240f060a598f05eebcf65767dcf41a8d6d1e3c5088c4866dfaf",
+      "iconSource": "https://images.ctfassets.net/v7wr16nrr0mz/1FH00E70y9nbJI0f0TOqGR/54ed9214461787846bd657d265db8394/3ds-max-full-product-icon.svg",
+      "iconOrigin": "publisher website artwork"
+    },
+    {
+      "id": "designdoll",
+      "name": "DesignDoll · 人体姿势参考",
+      "kind": "installer",
+      "platforms": [
+        "Windows"
+      ],
+      "official": "https://terawell.net/en/page-download.php",
+      "url": "https://terawell.net/en/page-download.php",
+      "installer": {
+        "url": "https://www.terawell-installer.info/setup/en/Setup.exe",
+        "filename": "DesignDoll-Setup.exe",
+        "source": "https://terawell.net/en/page-download.php",
+        "license": true
+      },
+      "permission": "",
+      "icon": "./assets/software/designdoll.ico",
+      "backup": {
+        "status": "downloaded",
+        "filename": "DesignDoll-Setup.exe",
+        "bytes": 45329072,
+        "sha256": "737b8ba2b7237d3fb796877f49748682d4a8be63ef5bef59e601ec1020ed4f86",
+        "publisherDigestVerified": false
+      },
+      "shortcutAvailable": false
+    },
+    {
+      "id": "blender",
+      "name": "Blender · 开源三维创作",
+      "kind": "installer",
+      "platforms": [
+        "Windows",
+        "macOS",
+        "Linux"
+      ],
+      "official": "https://www.blender.org/download/",
+      "url": "https://www.blender.org/download/",
+      "installer": {
+        "url": "https://mirror.blender.org/release/Blender5.3/blender-5.3.0-windows-x64.msi",
+        "filename": "blender-5.3.0-windows-x64.msi",
+        "size": 383557632,
+        "source": "https://www.blender.org/download/"
+      },
+      "permission": "",
+      "icon": "./assets/software/blender.ico",
+      "backup": {
+        "status": "downloaded",
+        "filename": "blender-5.3.0-windows-x64.msi",
+        "bytes": 383557632,
+        "sha256": "3ff4ec8a488be1148aa2bdb2cb229be21b8050e75931da617934cac254dd726c",
+        "publisherDigestVerified": false
+      },
+      "shortcutAvailable": false
+    },
+    {
+      "id": "godot",
+      "name": "Godot · 开源游戏引擎",
+      "kind": "installer",
+      "platforms": [
+        "Windows",
+        "macOS",
+        "Linux",
+        "Android"
+      ],
+      "official": "https://godotengine.org/download/windows/",
+      "url": "https://godotengine.org/download/windows/",
+      "installer": {
+        "id": "godot",
+        "version": "4.7.2-stable",
+        "url": "https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_win64.exe.zip",
+        "filename": "Godot_v4.7.2-stable_win64.exe.zip",
+        "size": 86013866,
+        "sha256": "731980f9608d61333e5baf54a2ef17210acc7a538446c0cb9969f002aca1e953",
+        "source": "https://github.com/godotengine/godot/releases/tag/4.7.2-stable"
+      },
+      "permission": "",
+      "icon": "./assets/software/godot.ico",
+      "backup": {
+        "status": "downloaded",
+        "filename": "Godot_v4.7.2-stable_win64.exe.zip",
+        "bytes": 86013866,
+        "sha256": "731980f9608d61333e5baf54a2ef17210acc7a538446c0cb9969f002aca1e953",
+        "publisherDigestVerified": true
+      },
+      "shortcutAvailable": false
+    },
+    {
+      "id": "localsend",
+      "name": "LocalSend · 局域网传文件",
+      "kind": "installer",
+      "platforms": [
+        "Windows",
+        "macOS",
+        "iOS",
+        "Android",
+        "Linux"
+      ],
+      "official": "https://localsend.org/download",
+      "url": "https://localsend.org/download",
+      "installer": {
+        "id": "localsend",
+        "version": "v1.19.0",
+        "url": "https://github.com/localsend/localsend/releases/download/v1.19.0/LocalSend-1.19.0-windows-x86-64.exe",
+        "filename": "LocalSend-1.19.0-windows-x86-64.exe",
+        "size": 19907936,
+        "sha256": "0df76352124634c8d998867b813cb5ae96613f4a3b6e52d8d3e497dba63c01e0",
+        "source": "https://github.com/localsend/localsend/releases/tag/v1.19.0"
+      },
+      "permission": "",
+      "icon": "./assets/software/localsend.ico",
+      "backup": {
+        "status": "downloaded",
+        "filename": "LocalSend-1.19.0-windows-x86-64.exe",
+        "bytes": 19907936,
+        "sha256": "0df76352124634c8d998867b813cb5ae96613f4a3b6e52d8d3e497dba63c01e0",
+        "publisherDigestVerified": true
+      },
+      "shortcutAvailable": false
+    },
+    {
+      "id": "workbuddy",
+      "name": "WorkBuddy · AI 工作助手",
+      "kind": "installer",
+      "platforms": [
+        "Windows",
+        "macOS"
+      ],
+      "official": "https://www.workbuddy.cn/",
+      "url": "https://www.workbuddy.cn/",
+      "installer": {
+        "url": "https://download.codebuddy.cn/workbuddy/saas/win32-x64-user/WorkBuddy-win32-x64-user-5.11.3.43806934-ecace0f7.exe",
+        "filename": "WorkBuddy-win32-x64-user-5.11.3.43806934-ecace0f7.exe",
+        "sha256": "2fd40059eea2f9a2d641c675a66f2476d71b49d9eb32f19db8c318768133b56b",
+        "version": "5.11.3.43806934",
+        "source": "https://www.workbuddy.cn/work/"
+      },
+      "permission": "",
+      "icon": "./assets/software/workbuddy.ico",
+      "backup": {
+        "status": "downloaded",
+        "filename": "WorkBuddy-win32-x64-user-5.11.3.43806934-ecace0f7.exe",
+        "bytes": 459823168,
+        "sha256": "2fd40059eea2f9a2d641c675a66f2476d71b49d9eb32f19db8c318768133b56b",
+        "publisherDigestVerified": true
+      },
+      "shortcutAvailable": false
+    },
+    {
+      "id": "uu-remote",
+      "name": "UU 远程 · 远程控制",
+      "kind": "installer",
+      "platforms": [
+        "Windows",
+        "macOS",
+        "iOS",
+        "Android"
+      ],
+      "official": "https://uuyc.163.com/download/",
+      "url": "https://uuyc.163.com/download/",
+      "installer": {
+        "url": "https://api.nrd.nie.163.com/api/v1/release/dl/1?channel=gwqd",
+        "filename": "UU-Remote-Windows.exe",
+        "source": "https://uuyc.163.com/download/"
+      },
+      "permission": "",
+      "icon": "./assets/software/uu-remote.ico",
+      "backup": {
+        "status": "downloaded",
+        "filename": "UU-Remote-Windows.exe",
+        "bytes": 99500288,
+        "sha256": "6466c6b00a7bff54bed8ff25486e5e120f80f741c9f8070d566a14c713325d3f",
+        "publisherDigestVerified": false
+      },
+      "shortcutAvailable": false
+    },
+    {
+      "id": "overstrike",
+      "name": "Overstrike · 游戏模组管理器",
+      "kind": "installer",
+      "platforms": [
+        "Windows"
+      ],
+      "official": "https://github.com/Tkachov/Overstrike/releases/latest",
+      "url": "https://github.com/Tkachov/Overstrike/releases/latest",
+      "installer": {
+        "id": "overstrike",
+        "version": "OS/v1.9.0",
+        "url": "https://github.com/Tkachov/Overstrike/releases/download/OS/v1.9.0/Overstrike_v1.9.0.zip",
+        "filename": "Overstrike_v1.9.0.zip",
+        "size": 2938378,
+        "sha256": "bfa08e865f5278b5cd23d193bf0d4613b5d971e218707ba8ba2cf3736839c3e9",
+        "source": "https://github.com/Tkachov/Overstrike/releases/tag/OS/v1.9.0"
+      },
+      "permission": "",
+      "icon": "./assets/software/overstrike.ico",
+      "backup": {
+        "status": "downloaded",
+        "filename": "Overstrike_v1.9.0.zip",
+        "bytes": 2938378,
+        "sha256": "bfa08e865f5278b5cd23d193bf0d4613b5d971e218707ba8ba2cf3736839c3e9",
+        "publisherDigestVerified": true
+      },
+      "shortcutAvailable": false
+    },
+    {
+      "id": "photoshop",
+      "name": "Photoshop / PS · 图像编辑",
+      "kind": "publisher",
+      "platforms": [
+        "Windows",
+        "macOS"
+      ],
+      "official": "https://www.adobe.com/products/photoshop.html",
+      "url": "https://www.adobe.com/products/photoshop.html",
+      "installer": null,
+      "permission": "需要 Adobe 账号，通过 Creative Cloud 选择版本与许可",
+      "icon": "./assets/software/photoshop.ico",
+      "backup": {
+        "status": "publisher_required"
+      },
+      "shortcutAvailable": true,
+      "iconSha256": "2f14424e455470eeb6a593bc2c001edd5591591a1dbdf028e1171533f109108e",
+      "iconSource": "https://www.adobe.com/products/photoshop.html",
+      "iconOrigin": "installed application resource"
+    },
+    {
+      "id": "illustrator",
+      "name": "Adobe Illustrator / AI · 矢量设计",
+      "kind": "publisher",
+      "platforms": [
+        "Windows",
+        "macOS"
+      ],
+      "official": "https://www.adobe.com/products/illustrator.html",
+      "url": "https://www.adobe.com/products/illustrator.html",
+      "installer": null,
+      "permission": "需要 Adobe 账号，通过 Creative Cloud 选择版本与许可",
+      "icon": "./assets/software/illustrator.ico",
+      "backup": {
+        "status": "publisher_required"
+      },
+      "shortcutAvailable": true,
+      "iconSha256": "292e6ef8ebc56671c0869ec7a3ed9258753238132b25dc61463cc3756b4d785f",
+      "iconSource": "https://www.adobe.com/products/illustrator.html",
+      "iconOrigin": "installed application resource"
+    },
+    {
+      "id": "cc-switch",
+      "name": "CC Switch · AI 编程配置管理",
+      "kind": "installer",
+      "platforms": [
+        "Windows",
+        "macOS",
+        "Linux"
+      ],
+      "official": "https://github.com/farion1231/cc-switch/releases/latest",
+      "url": "https://github.com/farion1231/cc-switch/releases/latest",
+      "installer": {
+        "id": "cc-switch",
+        "version": "v4.0.46",
+        "url": "https://github.com/farion1231/cc-switch/releases/download/v4.0.46/CC-Switch-v4.0.46-Windows.msi",
+        "filename": "CC-Switch-v4.0.46-Windows.msi",
+        "size": 22016000,
+        "sha256": "dad5a6b4ebcdfe95cf7ef406388fc502ca599407816123dea3a75bf80b37f504",
+        "source": "https://github.com/farion1231/cc-switch/releases/tag/v4.0.46"
+      },
+      "permission": "",
+      "icon": "./assets/software/cc-switch.ico",
+      "backup": {
+        "status": "downloaded",
+        "filename": "CC-Switch-v4.0.46-Windows.msi",
+        "bytes": 22016000,
+        "sha256": "dad5a6b4ebcdfe95cf7ef406388fc502ca599407816123dea3a75bf80b37f504",
+        "publisherDigestVerified": true
+      },
+      "shortcutAvailable": false
+    }
+  ],
+  "iconNotice": "软件图标及商标归原作者所有，仅用于标识官方链接。部分图标从本机应用资源提取；PNG/SVG 仅等比例转换为 ICO。"
+}

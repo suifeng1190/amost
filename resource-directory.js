@@ -1,3 +1,4 @@
+import {attachInstallControls} from './software-install.js?v=20261201-install17';
 import {shareLink} from './share.js?v=20261201-nav5';
 import {categories,resources} from './resource-data.js?v=20261201-res8';
 import {resourcePalette} from './resource-colors.js?v=20261201-gray10';
@@ -25,7 +26,7 @@ function render(){
     const share=button('转发',async()=>{const result=await shareLink(r.name,r.links[0]?.url||location.href);const t=document.querySelector('#toast');if(t&&result){t.textContent=result;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500);}});share.className='text-button';links.append(share);card.append(links);
     if(r.note){const note=document.createElement('p');note.className='resource-note';note.textContent=r.note;card.append(note);}
     if(r.source){const a=document.createElement('a');a.className='resource-source';a.textContent='官方说明 ↗';external(a,r.source);card.append(a);}
-    el('resource-grid').append(card);
+    el('resource-grid').append(card);attachInstallControls(card,r,platform);
   }
   if(!rows.length){const empty=document.createElement('p');empty.className='resource-empty';empty.textContent='还没有匹配项，试试其他关键词或系统';el('resource-grid').append(empty);}
 }
