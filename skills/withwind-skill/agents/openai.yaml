@@ -1,0 +1,14 @@
+interface:
+  display_name: "Withwind Skill · 随风网站技能手册"
+  short_description: "定位随风网站内容，检索并核对技能真实用法，经用户选择后按需使用相关流程"
+  brand_color: "#9C82B9"
+  default_prompt: "使用 $withwind-skill 查找适合当前任务的技能，核对真实步骤后让我选择启用范围。"
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "withwind"
+      description: "随风公共技能库只读 MCP"
+      transport: "streamable_http"
+      url: "https://mcp.withwind.cn/mcp"
+policy:
+  allow_implicit_invocation: true

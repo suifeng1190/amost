@@ -1,6 +1,7 @@
 import JSZip from './vendor/zip.js';
 export function addPublicSkill(zip,skill,prefix=''){
   const name=skill.callName||skill.id;
+  if(name==='withwind-skill'){zip.file(prefix+'SKILL.md',skill.body);zip.file(prefix+'README.md','# Withwind Skill\n\n完整参考资料：https://github.com/suifeng1190/amost/tree/main/skills/withwind-skill\nMCP：https://mcp.withwind.cn/mcp\n');return;}
   const source=skill.source||(name.startsWith('remotion-')?'https://github.com/remotion-dev/skills':name==='find-skills'?'https://github.com/vercel-labs/skills/tree/main/skills/find-skills':'');
   const description=skill.description.replace(/包含.*(?:源码|版本|安装脚本).*$/,'从官方资料安装并集成到项目');
   const manifest=`---\nname: ${name}\ndescription: ${JSON.stringify(description)}\n---\n\n# ${skill.name}\n\n${description}\n\n## 执行步骤\n\n1. 阅读当前项目的 README、运行环境和依赖\n2. ${source?'打开官方资料 '+source+'，按官方安装流程获取组件、依赖和示例':'确认用户已有的本地技能或查找上游官方仓库，再按照官方安装流程获取依赖'}\n3. 根据项目的语言与样式方案选择合适版本，实际接入页面或工程\n4. 运行项目检查并验证效果、键盘操作和移动端\n5. 保留上游许可，不将受限组件原件重新打包分发\n\n## 包的范围\n\n这是可导入的技能安装指引，不含第三方组件源码或私人原件。组件与其他依赖通过官方渠道安装。\n`;
