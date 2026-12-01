@@ -4,7 +4,7 @@ import {shareLink} from './share.js?v=20261201-bugs1';
 import {publicSkillBlob} from './skill-download.js?v=20261201-bugs1';
 import {attachMagneticButton} from './magnetic-button.js';
 import {publicFiles,api,uploadFile,fileBlob} from './auth-client.js?v=20261201-bugs1';
-import {mountFileVault} from './private-files.js?v=20261201-bugs1';
+import {mountFileVault} from './private-files.js?v=20261201-workspace1';
 import JSZip from './vendor/zip.js';
 import {navHTML, bindNav, bindAccountButton} from './nav.js';
 import {sandbox, isLoggedIn, getSession, displayName, vaultAll} from './sandbox.js';

@@ -10,16 +10,17 @@
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./magnetic-button.css">
   <link rel="stylesheet" href="./app.css?v=6">
-<link rel="stylesheet" href="./ios.css?v=20261201-bugs1"></head>
-<body class="app-body">
+<link rel="stylesheet" href="./ios.css?v=20261201-bugs1">
+<link rel="stylesheet" href="./create-workspace.css?v=20261201-workspace1"></head>
+<body class="app-body create-body">
   <div class="app-page">
     <header class="topbar" id="shell-header"></header>
     <main class="page-main">
       <section class="page-head create-head">
         <div class="create-head-copy">
           <p class="eyebrow">CREATE / 做点自己的东西</p>
-          <h1>写一个技能它会自己归位</h1>
-          <p>选运行环境、写代码、提交时生成两份：一份进你的沙盒可以直接导入，一份由 suifeng 识别成标准技能条目。两份都只属于这个账号。</p>
+          <h1>创建技能</h1>
+          <p>编写代码或 SKILL.md，也可以让右侧 AI 直接构建，草稿保存在个人文件中</p>
           <p class="head-note">MODULE 04 / CREATE<br>SUBMIT · 2 COPIES</p>
         </div>
         <div class="recog-card" id="recog-card">
@@ -60,6 +61,10 @@
           <div class="editor-foot">
             <span class="meta" id="editor-meta">0 行 · 0 B · 草稿自动保存</span>
             <button class="button-line" id="reset-template" type="button">重置为模板</button>
+            <button class="button-line" id="save-draft" type="button">存为草稿</button>
+            <button class="button-line" id="import-draft" type="button">导入草稿</button>
+            <button class="button-line" id="undo-ai" type="button">撤销 AI 写入</button>
+            <input type="file" id="draft-file" accept=".json,application/json" hidden>
             <button class="button-line" id="download-workspace" type="button">
               <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v6h16v-6"/></svg>
               工程包
@@ -114,6 +119,6 @@
     </main>
   </div>
   <div id="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="./create.js?v=20261201-bugs1"></script>
+  <script type="module" src="./create.js?v=20261201-workspace1"></script>
 </body>
 </html>

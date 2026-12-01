@@ -1,6 +1,7 @@
 /* ── 创建页：写代码 → suifeng 识别 → 两份产物 ───────────────────── */
 
-import {uploadFile,fileBlob} from './auth-client.js';
+import {uploadFile,fileBlob,listFiles} from './auth-client.js';
+import {draftDocument,validateDraft,parseGenerated} from './create-drafts.js?v=20261201-workspace1';
 import JSZip from './vendor/zip.js';
 import {mountShell} from './shell.js';
 import {requireSession, escapeHTML, toast} from './nav.js';
@@ -23,6 +24,9 @@ const state = {
   code: draft.code ?? STARTERS.python,
   skillmd: draft.skillmd ?? ''
 };
+let savedSnapshot='', recoveredDirty=Boolean(draft._dirty), guardOpen=false, undoAI=null;
+const fingerprint=()=>JSON.stringify(draftDocument(state));
+const isDirty=()=>recoveredDirty||fingerprint()!==savedSnapshot;
 
 if (requireSession()) {
   mountShell('create');
@@ -41,15 +45,22 @@ function init() {
   if (state.mode === 'skillmd' && !state.skillmd.trim()) state.skillmd = skillMdTemplate(state.name);
   codeArea.value = state.mode === 'skillmd' ? state.skillmd : state.code;
   syncModeUI();
+  savedSnapshot=fingerprint();
+  const inspector=document.createElement('details');inspector.className='create-inspector';
+  inspector.innerHTML='<summary>技能识别信息</summary>';inspector.append($('#recog-card'));
+  $('.create-grid').after(inspector,$('#result'));
+  bindDrafts();
 
   $$('.mode-switch [data-mode]').forEach(button => {
-    button.onclick = () => setMode(button.dataset.mode);
+    button.onclick = async () => {if(button.dataset.mode!==state.mode&&await confirmSave())setMode(button.dataset.mode);};
   });
 
-  select.onchange = () => {
+  select.onchange = async () => {
+    const next=select.value;select.value=state.language;
+    if(next===state.language||!await confirmSave())return;
     const previous = STARTERS[state.language];
-    state.language = select.value;
-    if (!codeArea.value.trim() || codeArea.value === previous) {
+    state.language = next;select.value=next;
+    if (state.mode==='code'&&(!codeArea.value.trim() || codeArea.value === previous)) {
       codeArea.value = STARTERS[state.language] || '';
       state.code = codeArea.value;
     }
@@ -74,11 +85,12 @@ function init() {
     const end = codeArea.selectionEnd;
     codeArea.value = codeArea.value.slice(0, start) + '  ' + codeArea.value.slice(end);
     codeArea.selectionStart = codeArea.selectionEnd = start + 2;
-    state.code = codeArea.value;
+    if(state.mode==='skillmd')state.skillmd=codeArea.value;else state.code = codeArea.value;
     schedule({save: true});
   });
 
-  $('#reset-template').onclick = () => {
+  $('#reset-template').onclick = async () => {
+    if(!await confirmSave())return;
     if (state.mode === 'skillmd') {
       state.skillmd = skillMdTemplate(state.name);
       codeArea.value = state.skillmd;
@@ -103,7 +115,7 @@ function schedule({save = false} = {}) {
   updateMeta();
   if (save) {
     clearTimeout(typeTimer);
-    typeTimer = setTimeout(() => sandbox.write(DRAFT_KEY, state), 400);
+    typeTimer = setTimeout(persistRecovery, 400);
   }
   clearTimeout(analyzeNow.timer);
   analyzeNow.timer = setTimeout(analyzeNow, 260);
@@ -113,11 +125,79 @@ function currentText() {
   return state.mode === 'skillmd' ? state.skillmd : state.code;
 }
 
+function persistRecovery(){const recovery={...draftDocument(state),_dirty:isDirty()};if(JSON.stringify(recovery).length<500*1024)sandbox.write(DRAFT_KEY,recovery);}
+function markSaved(snapshot){if(fingerprint()===snapshot){savedSnapshot=snapshot;recoveredDirty=false;}persistRecovery();updateMeta();}
+function replaceDocument(doc,{saved=false}={}){
+  Object.assign(state,draftDocument(doc));$('#skill-name').value=state.name;$('#language').value=state.language;$('#code').value=currentText();syncModeUI();
+  if(saved){savedSnapshot=fingerprint();recoveredDirty=false;}schedule({save:true});analyzeNow();
+}
+async function saveDraft(){
+  const button=$('#save-draft');if(button.disabled)return false;button.disabled=true;
+  const snapshot=fingerprint();
+  try{
+    const document=JSON.parse(snapshot),body={format:'amost-draft/1',savedAt:new Date().toISOString(),document};
+    validateDraft(body,LANGUAGES);
+    const slug=(state.name||'my-skill').replace(/[^a-zA-Z0-9_-]/g,'-').slice(0,42)||'my-skill';
+    await uploadFile(new Blob([JSON.stringify(body,null,2)],{type:'application/json'}),`${slug}.${Date.now()}.amost-draft.json`,'draft','private');
+    markSaved(snapshot);toast('草稿已存入技能库 → 我的文件');return !isDirty();
+  }catch(error){toast('草稿保存失败：'+error.message);return false;}finally{button.disabled=false;}
+}
+function confirmSave(){
+  if(guardOpen)return Promise.resolve(false);
+  if(!isDirty())return Promise.resolve(true);
+  guardOpen=true;
+  return new Promise(resolve=>{
+    const dialog=document.createElement('dialog');dialog.className='draft-dialog';dialog.id='unsaved-dialog';
+    dialog.innerHTML='<h2>保存这次更改？</h2><p>保存为技能，或将当前内容存为私密草稿</p><p class="draft-error" role="status"></p><div class="draft-actions"><button data-choice="cancel" class="button-line">取消</button><button data-choice="draft" class="button-line">草稿</button><button data-choice="save" class="button-dark">保存</button></div>';
+    document.body.append(dialog);dialog.showModal();let finished=false;
+    const finish=value=>{if(finished)return;finished=true;guardOpen=false;dialog.close();dialog.remove();resolve(value);};
+    dialog.oncancel=e=>{e.preventDefault();finish(false);};
+    dialog.querySelectorAll('button').forEach(button=>button.onclick=async()=>{
+      if(button.dataset.choice==='cancel')return finish(false);
+      dialog.querySelectorAll('button').forEach(b=>b.disabled=true);
+      const ok=button.dataset.choice==='save'?await submit():await saveDraft();
+      if(ok)return finish(true);
+      dialog.querySelector('.draft-error').textContent='尚未保存成功，或保存期间内容又有更改，请重试';
+      dialog.querySelectorAll('button').forEach(b=>b.disabled=false);
+    });
+  });
+}
+async function importBlob(blob){
+  if(blob.size>1024*1024)throw Error('草稿不能超过 1 MiB');
+  const doc=validateDraft(JSON.parse(await blob.text()),LANGUAGES);
+  if(await confirmSave()){replaceDocument(doc,{saved:true});toast('草稿已导入');return true;}return false;
+}
+async function importCloud(id){try{return await importBlob(await fileBlob(id));}catch(error){toast('导入失败：'+error.message);return false;}}
+async function showDrafts(){
+  const dialog=document.createElement('dialog');dialog.className='draft-dialog';dialog.id='draft-picker';
+  dialog.innerHTML='<h2>导入草稿</h2><p>从个人文件继续编辑，或选择本地草稿 JSON</p><div class="draft-list">正在读取…</div><p class="draft-error" role="status"></p><div class="draft-actions"><button data-local class="button-line">本地文件</button><button data-close class="button-line">关闭</button></div>';
+  document.body.append(dialog);dialog.showModal();dialog.onclose=()=>dialog.remove();
+  dialog.querySelector('[data-close]').onclick=()=>dialog.close();dialog.querySelector('[data-local]').onclick=()=>{dialog.close();$('#draft-file').click();};
+  try{
+    const files=(await listFiles()).filter(f=>f.filename.endsWith('.amost-draft.json'));const list=dialog.querySelector('.draft-list');list.replaceChildren();
+    if(!files.length)list.textContent='个人文件中还没有草稿';
+    for(const file of files){const button=document.createElement('button');button.textContent=file.filename;button.onclick=async()=>{dialog.close();await importCloud(file.id);};list.append(button);}
+  }catch(error){dialog.querySelector('.draft-list').textContent='';dialog.querySelector('.draft-error').textContent=error.message;}
+}
+function bindDrafts(){
+  $('#save-draft').onclick=saveDraft;$('#import-draft').onclick=showDrafts;
+  $('#draft-file').onchange=async e=>{const file=e.target.files[0];if(file)try{await importBlob(file);}catch(error){toast('导入失败：'+error.message);}e.target.value='';};
+  $('#undo-ai').onclick=async()=>{if(!undoAI||!await confirmSave())return;const doc=undoAI;undoAI=null;replaceDocument(doc);$('#undo-ai').dataset.ready='false';toast('已撤销上一次 AI 写入');};
+  document.addEventListener('click',async e=>{
+    const exit=e.target.closest('#sign-out');if(exit&&isDirty()){e.preventDefault();e.stopImmediatePropagation();if(await confirmSave())exit.click();return;}
+    const link=e.target.closest('a[href]');if(!link||e.defaultPrevented||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||link.target==='_blank'||link.hasAttribute('download'))return;
+    const url=new URL(link.href,location.href);if(!['http:','https:'].includes(url.protocol)||url.href===location.href||url.hash&&url.pathname===location.pathname)return;
+    if(isDirty()){e.preventDefault();e.stopImmediatePropagation();if(await confirmSave())location.assign(url.href);}
+  },true);
+  window.addEventListener('beforeunload',e=>{persistRecovery();if(isDirty()){e.preventDefault();e.returnValue='';}});
+  const id=new URLSearchParams(location.search).get('draft');if(id)queueMicrotask(()=>importCloud(id));
+}
+
 function syncModeUI() {
   const select = $('#language');
   const area = $('#code');
   if (!select || !area) return;
-  select.disabled = state.mode === 'skillmd';
+  select.disabled = false;
   area.placeholder = state.mode === 'skillmd' ? '把 SKILL.md 写在这里：frontmatter、使用说明、示例…' : '';
   document.querySelectorAll('.mode-switch [data-mode]').forEach(button => {
     button.classList.toggle('active', button.dataset.mode === state.mode);
@@ -142,7 +222,8 @@ function updateMeta() {
   const text = currentText();
   const lines = text ? text.split(/\r?\n/).length : 0;
   const bytes = new Blob([text]).size;
-  $('#editor-meta').textContent = `${lines} 行 · ${bytes} B · 草稿自动保存`;
+  $('#editor-meta').textContent = `${lines} 行 · ${bytes} B · ${isDirty()?'有未保存更改':'已保存'}`;
+  $('#editor-meta').dataset.dirty=String(isDirty());
 }
 
 function analyzeNow() {
@@ -187,19 +268,21 @@ function renderRecognition(rec) {
 /* ── 提交：两份产物 ───────────────────────────────────────── */
 
 async function submit() {
+  if($('#submit').disabled)return false;
+  const saving=fingerprint();
   const name = state.name.trim();
   if (!name) {
     toast('先给技能起个名字');
     $('#skill-name').focus();
-    return;
+    return false;
   }
   if (name.length > 60) {
     toast('名字太长，60 个字符以内');
-    return;
+    return false;
   }
   if (!currentText().trim()) {
     toast(state.mode === 'skillmd' ? 'SKILL.md 还是空的' : '代码还是空的');
-    return;
+    return false;
   }
 
   const button = $('#submit');
@@ -214,6 +297,7 @@ async function submit() {
       entries = {'SKILL.md': rec.manifest};
       if (rec.code) entries[`main.${rec.ext}`] = rec.code;
       entries['README.md'] = `# ${rec.name}\n\n${rec.summary}\n`;
+      entries['create-settings.json']=JSON.stringify({language:state.language,runtime:LANGUAGES.find(l=>l.id===state.language)?.runtime});
     } else {
       entries = packageEntries(rec, state.code);
     }
@@ -240,9 +324,12 @@ async function submit() {
     sandbox.write('skills', mine.slice(0, 60));
 
     renderResult(rec, id, entries);
-    if(saved.notes.length) toast(saved.notes.join('，')); else toast(`已提交：${rec.slug}，沙盒副本 + 识别副本各一份`);
+    markSaved(saving);
+    if(saved.notes?.length) toast(saved.notes.join('，')); else toast(`已保存技能：${rec.slug}`);
+    return !isDirty();
   } catch (error) {
     toast('提交失败：' + error.message);
+    return false;
   } finally {
     button.disabled = false;
     button.innerHTML = `提交到沙盒 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg>`;
@@ -274,7 +361,7 @@ function renderResult(rec, id, entries) {
     </div>`;
 
   box.querySelector('[data-act="download"]').onclick = async () => {try {downloadBlob(await fileBlob(id), `${rec.slug}.zip`);} catch(e){toast(e.message);}};
-  box.querySelector('[data-act="library"]').onclick = () => location.assign(`library.html?q=${encodeURIComponent(rec.slug)}`);
+  box.querySelector('[data-act="library"]').onclick = async () => {if(await confirmSave())location.assign(`library.html?q=${encodeURIComponent(rec.slug)}`);};
   box.querySelector('[data-act="manifest"]').onclick = () => showManifest(rec);
   box.querySelector('[data-act="report"]').onclick = () => {
     const {manifest, ...rest} = rec;
@@ -410,11 +497,12 @@ function renderCA() {
   const log = $('#ca-log');
   if (!log) return;
   log.innerHTML = caState.messages.map(m => `<div class="ca-msg ${m.role}">${escapeHTML(m.text)}</div>`).join('');
+  caState.messages.forEach((message,index)=>{if(!message.generated)return;const button=document.createElement('button');button.className='ca-apply';button.textContent='应用生成代码';button.onclick=async()=>{if(await confirmSave()){applyGenerated(message.generated);delete message.generated;sandbox.write(CA_KEY,caState.messages);renderCA();}};log.children[index].append(document.createElement('br'),button);});
   log.scrollTop = log.scrollHeight;
 }
 
-function pushCA(role, text) {
-  caState.messages.push({role, text, at: Date.now()});
+function pushCA(role, text, generated) {
+  caState.messages.push({role, text, at: Date.now(),...(generated?{generated}:{})});
   if (caState.messages.length > 40) caState.messages = caState.messages.slice(-40);
   sandbox.write(CA_KEY, caState.messages);
   renderCA();
@@ -429,6 +517,17 @@ function noteRecognition(rec) {
   pushCA('note', `识别：${summary}${risk}`);
 }
 
+function applyGenerated(generated){
+  if(typeof generated.code!=='string'||new Blob([generated.code]).size>1024*1024){toast('生成内容过大或格式有误');return;}
+  undoAI=draftDocument(state);$('#undo-ai').dataset.ready='true';
+  const alias={js:'javascript',jsx:'javascript',ts:'typescript',tsx:'typescript',py:'python','c++':'cpp',cs:'csharp',bash:'shell',sh:'shell',css:'html'};
+  const language=alias[generated.language]||generated.language;
+  if(LANGUAGES.some(l=>l.id===language))state.language=language;
+  state.mode=generated.mode==='skillmd'?'skillmd':'code';
+  state[state.mode==='skillmd'?'skillmd':'code']=generated.code;
+  replaceDocument(state);toast('AI 内容已写入编辑区');
+}
+
 async function onSubmitCA(event) {
   event.preventDefault();
   if (caState.busy) return;
@@ -439,15 +538,21 @@ async function onSubmitCA(event) {
   pushCA('user', text);
   caState.busy = true;
 
-  const context = `当前技能 ${state.name}，语言 ${state.language}，约 ${state.code.split(/\r?\n/).length} 行。`;
+  const snapshot=fingerprint(),requestMode=state.mode,requestLanguage=state.language;
+  const building=/(写|生成|构建|实现|修改|更改|改成|修复|优化|补全|重构|创建|制作|做个|帮我做|build|implement|generate|create|fix|refactor|rewrite|write)/i.test(text)&&!/(不要.*(写|修改)|只.*(解释|分析))/.test(text);
+  const context = `当前技能 ${state.name}，语言 ${state.language}，模式 ${state.mode}。当前编辑内容：\n${currentText().slice(0,60000)}`;
   try {
     if (caConn && caConn.endpoint && caConn.key && caConn.compatible) {
       try {
         const answer = await callRemote(caConn, [
-          {role: 'system', content: `你是 suifeng，技能工坊里的助手。${context}回答简洁、具体、用中文。`},
+          {role: 'system', content: `你是 suifeng，技能工坊里的助手。回答简洁、具体、用中文。${building?'用户要求构建或修改，请返回 JSON 对象 {"explanation":"简短说明","language":"英文语言 id","mode":"code 或 skillmd","code":"完整主文件内容"}。保留现有功能，提供完整文件，不省略片段。当前模式为 skillmd 时 code 应为完整 SKILL.md，除非用户明确要求切换。其他文件在 explanation 中说明。':'用户是在提问，请解释，不修改编辑内容。'}\n${context}`},
           {role: 'user', content: text}
         ]);
-        pushCA('agent', answer);
+        const generated=building?parseGenerated(answer,requestMode,requestLanguage):null;
+        if(generated){
+          if(snapshot===fingerprint()&&!guardOpen){applyGenerated(generated);pushCA('agent',generated.explanation+(generated.multiple?'\n'+answer:'')+'\n已写入左侧编辑框，可撤销');}
+          else pushCA('agent',generated.explanation+'\n你在等待期间修改了内容，点击下方按钮后再应用',generated);
+        }else pushCA('agent',answer);
         return;
       } catch (error) {
         pushCA('agent', `（${caConn.name} 暂时没接通：${error.message}。下面由本地引擎回答）\n${chat(text, {}).text}`);

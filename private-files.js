@@ -14,6 +14,7 @@ export function mountFileVault(host){
       for(const file of files){
         const row=document.createElement('li'),label=document.createElement('span'),b=document.createElement('button');
         label.textContent=file.filename+(file.notes?.length?' · '+file.notes.join('，'):'');b.className='outline-button';b.textContent='下载';
+        if(file.filename.endsWith('.amost-draft.json')){const resume=document.createElement('a');resume.className='outline-button';resume.textContent='继续编辑';resume.href='create.html?draft='+encodeURIComponent(file.id);row.append(resume);}
         b.onclick=async()=>{b.disabled=true;try{const url=URL.createObjectURL(await fileBlob(file.id));const link=document.createElement('a');link.href=url;link.download=file.filename;link.click();setTimeout(()=>URL.revokeObjectURL(url),30000);}catch(error){status.textContent=error.message;}finally{b.disabled=false;}};
         const share=document.createElement('button');share.className='outline-button';share.textContent='转发';share.onclick=async()=>{if(file.visibility!=='public'){status.textContent='这是私密文件，仅你的账号可下载';return;}status.textContent=await shareLink(file.filename,'https://files.withwind.cn/api/public-file/'+file.id);};label.textContent+=file.visibility==='public'?' · 公开':' · 私密';row.append(label,b,share);list.append(row);
       }

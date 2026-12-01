@@ -316,7 +316,7 @@ export default {
         }
 
         const id = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('');
-        const visibility=account===env.SKILL_OWNER||url.searchParams.get('visibility')==='public'?'public':'private';
+        const visibility=kind==='draft'||name.endsWith('.amost-draft.json')?'private':account===env.SKILL_OWNER||url.searchParams.get('visibility')==='public'?'public':'private';
         const meta = reviewed.meta ? {...reviewed.meta, id, bytes: bytes.length, owner: account} : null;
         await env.DB.prepare('INSERT INTO files(id,account,name,meta,notes,size,at,visibility) VALUES(?,?,?,?,?,?,?,?)')
           .bind(id, account, name, meta ? JSON.stringify(meta) : null, JSON.stringify(reviewed.notes), bytes.length, Date.now(),visibility).run();
