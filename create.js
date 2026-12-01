@@ -5,7 +5,7 @@ import JSZip from './vendor/zip.js';
 import {mountShell} from './shell.js';
 import {requireSession, escapeHTML, toast} from './nav.js';
 import {sandbox, getSession, displayName} from './sandbox.js';
-import {LANGUAGES, STARTERS, analyzeCode, analyzeSkillMd, skillMdTemplate, packageEntries, vscodeScaffold} from './suifeng.js';
+import {LANGUAGES, STARTERS, analyzeCode, analyzeSkillMd, skillMdTemplate, packageEntries, vscodeScaffold, chat, callRemote} from './suifeng.js';
 
 const $ = sel => document.querySelector(sel);
 const $$ = sel => [...document.querySelectorAll(sel)];
@@ -40,6 +40,7 @@ function init() {
   if (state.mode === 'skillmd' && !state.skillmd.trim()) state.skillmd = skillMdTemplate(state.name);
   codeArea.value = state.mode === 'skillmd' ? state.skillmd : state.code;
   syncModeUI();
+  initCreateAgent();
 
   $$('.mode-switch [data-mode]').forEach(button => {
     button.onclick = () => setMode(button.dataset.mode);
@@ -158,6 +159,7 @@ function analyzeNow() {
     record = analyzeCode({name, language: state.language, code: state.code, description: ''});
   }
   renderRecognition(record);
+  noteRecognition(record);
 }
 
 function renderRecognition(rec) {
@@ -359,4 +361,88 @@ async function downloadWorkspace() {
   const blob = await zip.generateAsync({type: 'blob', compression: 'DEFLATE'});
   downloadBlob(blob, `${rec.slug}-workspace.zip`);
   toast('工程包已下载：解压后用 VS Code 打开，任务已配好');
+}
+
+
+/* ── 右栏 agent：实时检测 + 对话（沿用 agent 页选的模型） ─────────── */
+
+const CA_KEY = 'create.agent.log';
+const caState = {messages: sandbox.read(CA_KEY, []), busy: false, lastNote: ''};
+let caConn = null;
+
+function initCreateAgent() {
+  const links = sandbox.read('agent.connections', []);
+  const activeId = sandbox.read('agent.active', '');
+  caConn = links.find(item => item.id === activeId) || null;
+  const name = caConn ? caConn.name : 'suifeng';
+  const nameEl = $('#ca-name');
+  const statusEl = $('#ca-status');
+  const dot = $('#ca-dot');
+  if (nameEl) nameEl.textContent = name;
+  if (statusEl) statusEl.textContent = caConn ? '实时检测 · 已接入' : '实时检测 · 本地引擎';
+  if (dot && caConn) dot.classList.add('remote');
+
+  renderCA();
+  if (!caState.messages.length) {
+    pushCA('note', caConn
+      ? `已接入 ${caConn.name}，识别与提问都会用它回答。`
+      : '本地引擎待命：识别与提问都在浏览器里完成。要换更强的模型，去 Agent 页选择。');
+  }
+
+  const form = $('#ca-form');
+  if (form) form.onsubmit = onSubmitCA;
+}
+
+function renderCA() {
+  const log = $('#ca-log');
+  if (!log) return;
+  log.innerHTML = caState.messages.map(m => `<div class="ca-msg ${m.role}">${escapeHTML(m.text)}</div>`).join('');
+  log.scrollTop = log.scrollHeight;
+}
+
+function pushCA(role, text) {
+  caState.messages.push({role, text, at: Date.now()});
+  if (caState.messages.length > 40) caState.messages = caState.messages.slice(-40);
+  sandbox.write(CA_KEY, caState.messages);
+  renderCA();
+}
+
+function noteRecognition(rec) {
+  if (!rec) return;
+  const summary = `${rec.languageLabel} · ${rec.lineCount} 行 · ${rec.categoryName}`;
+  if (summary === caState.lastNote) return;
+  caState.lastNote = summary;
+  const risk = rec.risks.length ? ` · 注意：${rec.risks[0]}` : '';
+  pushCA('note', `识别：${summary}${risk}`);
+}
+
+async function onSubmitCA(event) {
+  event.preventDefault();
+  if (caState.busy) return;
+  const input = $('#ca-input');
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = '';
+  pushCA('user', text);
+  caState.busy = true;
+
+  const context = `当前技能 ${state.name}，语言 ${state.language}，约 ${state.code.split(/\r?\n/).length} 行。`;
+  try {
+    if (caConn && caConn.endpoint && caConn.key && caConn.compatible) {
+      try {
+        const answer = await callRemote(caConn, [
+          {role: 'system', content: `你是 suifeng，技能工坊里的助手。${context}回答简洁、具体、用中文。`},
+          {role: 'user', content: text}
+        ]);
+        pushCA('agent', answer);
+        return;
+      } catch (error) {
+        pushCA('agent', `（${caConn.name} 暂时没接通：${error.message}。下面由本地引擎回答）\n${chat(text, {}).text}`);
+        return;
+      }
+    }
+    pushCA('agent', chat(text, {}).text);
+  } finally {
+    caState.busy = false;
+  }
 }

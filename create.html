@@ -9,19 +9,37 @@
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./magnetic-button.css">
-  <link rel="stylesheet" href="./app.css">
+  <link rel="stylesheet" href="./app.css?v=6">
 <link rel="stylesheet" href="./ios.css"></head>
 <body class="app-body">
   <div class="app-page">
     <header class="topbar" id="shell-header"></header>
     <main class="page-main">
-      <section class="page-head">
-        <div>
+      <section class="page-head create-head">
+        <div class="create-head-copy">
           <p class="eyebrow">CREATE / 做点自己的东西</p>
-          <h1>写一个技能<span>它会自己归位</span></h1>
-          <p>选运行时、写代码，提交时生成两份：一份进你的沙盒可以直接导入，一份由 suifeng 识别成标准技能条目。两份都只属于这个账号。</p>
+          <h1>写一个技能它会自己归位</h1>
+          <p>选运行环境、写代码、提交时生成两份：一份进你的沙盒可以直接导入，一份由 suifeng 识别成标准技能条目。两份都只属于这个账号。</p>
+          <p class="head-note">MODULE 04 / CREATE<br>SUBMIT · 2 COPIES</p>
         </div>
-        <p class="head-note">MODULE 04 / CREATE<br>SUBMIT · 2 COPIES</p>
+        <div class="recog-card" id="recog-card">
+                    <p class="eyebrow">SUIFENG / 实时识别</p>
+                    <div class="recog-title">
+                      <h3 id="recog-name">my-skill</h3>
+                      <span class="confidence" id="recog-confidence">—</span>
+                    </div>
+                    <div class="meter"><i id="recog-meter" style="width:0"></i></div>
+                    <dl class="recog-rows">
+                      <div class="recog-row"><dt>语言</dt><dd id="recog-language">—</dd></div>
+                      <div class="recog-row"><dt>运行时</dt><dd id="recog-runtime">—</dd></div>
+                      <div class="recog-row"><dt>分类</dt><dd id="recog-category">—</dd></div>
+                      <div class="recog-row"><dt>标签</dt><dd class="tag-row" id="recog-tags"></dd></div>
+                      <div class="recog-row"><dt>能力</dt><dd id="recog-capabilities">—</dd></div>
+                      <div class="recog-row"><dt>提示</dt><dd id="recog-risks">—</dd></div>
+                    </dl>
+                  </div>
+
+                  <div id="result"></div>
       </section>
 
       <div class="create-grid">
@@ -53,25 +71,26 @@
           </div>
         </section>
 
-        <aside class="create-side">
-          <div class="recog-card" id="recog-card">
-            <p class="eyebrow">SUIFENG / 实时识别</p>
-            <div class="recog-title">
-              <h3 id="recog-name">my-skill</h3>
-              <span class="confidence" id="recog-confidence">—</span>
-            </div>
-            <div class="meter"><i id="recog-meter" style="width:0"></i></div>
-            <dl class="recog-rows">
-              <div class="recog-row"><dt>语言</dt><dd id="recog-language">—</dd></div>
-              <div class="recog-row"><dt>运行时</dt><dd id="recog-runtime">—</dd></div>
-              <div class="recog-row"><dt>分类</dt><dd id="recog-category">—</dd></div>
-              <div class="recog-row"><dt>标签</dt><dd class="tag-row" id="recog-tags"></dd></div>
-              <div class="recog-row"><dt>能力</dt><dd id="recog-capabilities">—</dd></div>
-              <div class="recog-row"><dt>提示</dt><dd id="recog-risks">—</dd></div>
-            </dl>
-          </div>
 
-          <div id="result"></div>
+
+        <aside class="create-side">
+          <div class="create-agent">
+            <header class="ca-head">
+              <span class="ca-avatar"><svg class="planet-logo" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="10" fill="currentColor"/><ellipse cx="22" cy="22" rx="20" ry="7" transform="rotate(-35 22 22)" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span>
+              <div class="ca-id">
+                <strong id="ca-name">suifeng</strong>
+                <span id="ca-status">实时检测 · 本地引擎</span>
+              </div>
+              <i class="status-dot" id="ca-dot"></i>
+            </header>
+            <div class="ca-log" id="ca-log" aria-live="polite"></div>
+            <form class="ca-composer" id="ca-form">
+              <input id="ca-input" placeholder="问点关于这段代码的问题…" autocomplete="off">
+              <button class="ca-send" type="submit" aria-label="发送">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
+              </button>
+            </form>
+          </div>
         </aside>
       </div>
 
@@ -95,6 +114,6 @@
     </main>
   </div>
   <div id="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="./create.js"></script>
+  <script type="module" src="./create.js?v=2"></script>
 </body>
 </html>

@@ -1371,3 +1371,31 @@
   .agent-topbar { flex-wrap: wrap; }
   .agent-sandbox-meta { max-width: 60vw; }
 }
+
+/* ── 创建页：识别卡上移 + 右栏 agent ───────────── */
+.create-head { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 28px; align-items: start; }
+.create-head-copy .head-note { margin-top: 16px; text-align: left; }
+.create-head .recog-card { margin: 0; }
+
+.create-agent { display: flex; flex-direction: column; min-height: min(58vh, 520px);
+  border: 1px solid #dcded1; border-radius: 12px; background: #fffefa; overflow: hidden; }
+.ca-head { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid #edece4; }
+.ca-avatar { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: #f1f0e9; }
+.ca-avatar svg { width: 20px; height: 20px; }
+.ca-id { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ca-id strong { font-size: 13px; font-weight: 500; }
+.ca-id span { font-size: 11px; color: #8d9382; }
+.ca-head .status-dot { margin-left: auto; }
+.ca-log { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; scrollbar-width: thin; }
+.ca-msg { font-size: 12.5px; line-height: 1.65; padding: 8px 10px; border-radius: 10px; max-width: 94%; white-space: pre-wrap; }
+.ca-msg.agent { background: #f4f3ec; align-self: flex-start; }
+.ca-msg.user { background: #252725; color: #f7f7f2; align-self: flex-end; }
+.ca-msg.note { background: transparent; border: 1px dashed #dcded1; color: #8d9382; font-size: 11.5px; align-self: stretch; }
+.ca-composer { display: flex; gap: 8px; padding: 10px 12px; border-top: 1px solid #edece4; }
+.ca-composer input { flex: 1; height: 38px; border: 1px solid #dcded1; border-radius: 8px; padding: 0 12px; background: #fbfaf6; font-size: 12.5px; }
+.ca-composer input:focus { outline: none; border-color: #a8a3d4; background: #fff; }
+.ca-send { width: 38px; height: 38px; border: 0; border-radius: 8px; background: #252725; color: #fff; display: grid; place-items: center; cursor: pointer; }
+@media (max-width: 980px) {
+  .create-head { grid-template-columns: 1fr; }
+  .create-agent { min-height: 360px; }
+}
