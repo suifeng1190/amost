@@ -4,7 +4,8 @@ export const categories = [
   {id:'web',name:'通用网站',en:'OPEN THE WEB',color:'#c1d4c5',mark:'◎',description:'从设计灵感到代码发布的常用入口'},
   {id:'apps',name:'通用软件',en:'YOUR DAILY KIT',color:'#b8d0da',mark:'⌘',description:'把顺手的工具放在一起'},
   {id:'shop',name:'购买渠道',en:'FIND YOUR TOOLS',color:'#e4c7ab',mark:'◇',description:'订阅与工具的购买入口'},
-  {id:'mods',name:'游戏 MOD',en:'PLAY IT YOUR WAY',color:'#d3cb9e',mark:'✳',description:'给熟悉的游戏一点新可能'}
+  {id:'mods',name:'游戏 MOD',en:'PLAY IT YOUR WAY',color:'#d3cb9e',mark:'✳',description:'给熟悉的游戏一点新可能'},
+  {id:'drafts',name:'我的草稿箱',en:'MY DRAFTBOX',color:'#c4d1ae',mark:'▱',description:'文件、想法与下一次创作，放在同一个地方'}
 ];
 const all=['Windows','macOS','iOS','Android'];
 const link=(label,url,platform)=>({label,url,platform});

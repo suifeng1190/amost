@@ -1,6 +1,7 @@
 import {shareLink} from './share.js?v=20261201-nav5';
-import {categories,resources} from './resource-data.js?v=20261201-nav5';
+import {categories,resources} from './resource-data.js?v=20261201-box6';
 let selected='magic',query='',platform='全部';
+let draftbox=null,draftboxLoading=null;
 const el=id=>document.getElementById(id);
 function external(a,url){a.href=url;if(/^https:\/\//.test(url)){a.target='_blank';a.rel='noopener noreferrer';}}
 function button(text,handler){const b=document.createElement('button');b.type='button';b.textContent=text;b.onclick=handler;return b;}
@@ -29,23 +30,30 @@ function render(){
 }
 function show(id,push=false){
   const valid=categories.some(c=>c.id===id);
+  const drafts=id==='drafts';
   document.querySelector('.resource-orbit').hidden=valid;
-  document.querySelector('.resource-collection').hidden=!valid;
+  document.querySelector('.resource-collection').hidden=!valid||drafts;
+  const box=document.querySelector('#resource-draftbox');if(box)box.hidden=!drafts;
+  if(!drafts)draftbox?.suspend();
   document.body.classList.toggle('resource-inside',valid);
-  if(valid){selected=id;query='';platform='全部';el('resource-search').value='';el('resource-platforms').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.textContent==='全部')));render();}
+  document.body.classList.toggle('draftbox-inside',drafts);
+  if(drafts){if(!draftboxLoading)draftboxLoading=import('./draftbox.js?v=20261201-box6').then(async({mountDraftbox})=>{draftbox=await mountDraftbox(box);}).catch(error=>{box.textContent='草稿箱读取失败：'+error.message;draftboxLoading=null;});else draftbox?.refresh();}
+  else if(valid){selected=id;query='';platform='全部';el('resource-search').value='';el('resource-platforms').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.textContent==='全部')));render();}
   if(push)history.pushState({resource:true},'',id?'#'+id:location.pathname);
-  if(valid){document.querySelector('.resource-main').scrollTop=0;el('resource-back').focus({preventScroll:true});}
+  if(valid){document.querySelector('.resource-main').scrollTop=0;if(!drafts)el('resource-back').focus({preventScroll:true});}
   else document.querySelector('.flex-carousel, .carousel-fallback button')?.focus({preventScroll:true});
 }
 export async function mountDirectory(){
+  const draftHost=document.createElement('section');draftHost.id='resource-draftbox';draftHost.hidden=true;draftHost.setAttribute('aria-label','我的草稿箱');document.querySelector('.resource-main').append(draftHost);
   for(const p of ['全部','Windows','macOS','iOS','Android']){const b=button(p,()=>{platform=p;el('resource-platforms').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));render();});b.setAttribute('aria-pressed',String(p==='全部'));el('resource-platforms').append(b);}
   el('resource-search').oninput=e=>{query=e.target.value.trim().toLowerCase();render();};
   window.addEventListener('resources-open',e=>{if(categories.some(c=>c.id===e.detail))show(e.detail,true);});
   window.addEventListener('popstate',()=>show(location.hash.slice(1)));
+  window.addEventListener('draftbox-back',()=>{if(history.state?.resource)history.back();else{history.replaceState(null,'',location.pathname);show('');}});
   el('resource-back').onclick=()=>{if(history.state?.resource)history.back();else{history.replaceState(null,'',location.pathname);show('');}};
   const initial=location.hash.slice(1);
   show(initial);
-  await import('./resource-carousel.js?v=20261201-nav5').catch(()=>{
+  await import('./resource-carousel.js?v=20261201-box6').catch(()=>{
     const host=el('resource-carousel');host.classList.add('carousel-fallback');
     for(const c of categories){const b=button(c.name,()=>show(c.id,true));host.append(b);}
   });

@@ -1,5 +1,6 @@
 import {skillResponse} from './skill-store.js';
 import {modelProxy} from './model-proxy.js';
+import {draftboxResponse} from './draftbox-store.js';
 /* ── 隨風 Skill Orbit · 文件服务（Cloudflare Worker） ─────────────────
    files.withwind.cn 的云端实现，契约与 site/auth-client.js 一致：
      GET  /api/files            → {files:[{id,filename,skill,notes}]}
@@ -238,6 +239,10 @@ export default {
 
       const guard=await env.DB.prepare('SELECT warnings FROM users WHERE account = ?').bind(account).first();
       if(guard?.warnings>=3)return json(423,{message:'账号已封禁，数据已冻结'},cors);
+      if(path==='/api/draftbox'){
+        const response=await draftboxResponse(request,env,account);
+        return new Response(response.body,{status:response.status,headers:{...cors,'Content-Type':'application/json','Cache-Control':'no-store'}});
+      }
       if(path.startsWith('/api/skill/')&&request.method==='GET'){
         return skillResponse(env,path.slice('/api/skill/'.length),cors,account===env.SKILL_OWNER);
       }
