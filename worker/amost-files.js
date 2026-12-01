@@ -1,3 +1,4 @@
+import {selfhostProxy} from './selfhost-proxy.js';
 import {skillResponse} from './skill-store.js';
 import {modelProxy} from './model-proxy.js';
 import {draftboxResponse} from './draftbox-store.js';
@@ -246,6 +247,7 @@ export default {
       if(path.startsWith('/api/skill/')&&request.method==='GET'){
         return skillResponse(env,path.slice('/api/skill/'.length),cors,account===env.SKILL_OWNER);
       }
+      if(path.startsWith('/api/agent/')){const response=await selfhostProxy(request,env,account);return new Response(response.body,{status:response.status,headers:{...cors,...Object.fromEntries(response.headers)}});}
       if(path==='/api/model/chat'&&request.method==='POST'){
         const response=await modelProxy(request,env,account);
         return new Response(response.body,{status:response.status,headers:{...cors,'Content-Type':'application/json','Cache-Control':'no-store'}});

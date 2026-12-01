@@ -1,0 +1,6 @@
+[
+ {"id":"ecc","name":"ECC 工程流程","source":"https://github.com/affaan-m/ECC","workflow":["先查资料与现有实现","明确范围与依赖","检查密钥、输入与权限","验证后报告结果"],"training":"重复任务先记录统计与反馈，形成候选流程；未验证的回答不自动成为正确样本"},
+ {"id":"hermes","name":"Hermes 经验记忆","source":"https://github.com/NousResearch/hermes-agent","workflow":["按账号隔离关键词与工作习惯","重复至少三次才生成候选","记录成功与失败反馈","可查看、导出与清除"],"training":"经验库与模型权重不同；训练只使用明确批准的样本"},
+ {"id":"ponytail","name":"Ponytail 最小改动","source":"https://github.com/DietrichGebert/ponytail","workflow":["优先复用现有功能","只改解决需求必需的内容","删除无用抽象与依赖","解释实际影响与验证限制"]},
+ {"id":"gstack","name":"Gstack 交付检查","source":"https://github.com/garrytan/gstack","workflow":["确认目标与验收条件","实现后做结构与风险检查","给出可复现的测试步骤","保留交付证据与回退方式"],"execution":"网页适配流程，不声称在浏览器中运行完整 gstack 终端工具"}
+]

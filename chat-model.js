@@ -12,7 +12,7 @@ export function remoteProblem(conn){
   if(!conn.endpoint||!conn.model||!conn.key)return '模型配置不完整，请填写接口、模型和密钥';
   return '';
 }
-export function connectionLabel(conn){return conn?`${conn.name||'已接入模型'}${conn.model?' · '+conn.model:''}`:'suifeng · 本地引擎';}
+export function connectionLabel(conn){return conn?`${conn.name||'已接入模型'}${conn.model?' · '+conn.model:''}`:'suifeng · OpenClaw';}
 export function attachmentContent(text,attachments,connection){
   if(attachments.some(a=>a.image)&&!connection?.supportsImages)throw Error('当前模型未启用图片输入，请在模型接入设置中勾选「支持图片输入」，并确认模型具备视觉能力');
   const context=attachments.filter(a=>!a.image).map(a=>`\n\n<attachment name=${JSON.stringify(a.name)}>\n${a.text}\n</attachment>`).join('');

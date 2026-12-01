@@ -1,0 +1,9 @@
+use_default_settings: true
+server:
+  secret_key: "replace-with-your-own-random-secret-before-deployment"
+  limiter: false
+search:
+  formats: [html, json]
+  safe_search: 1
+ui:
+  static_use_hash: true

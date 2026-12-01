@@ -1,0 +1,11 @@
+.env
+.venv/
+__pycache__/
+private-data/
+models/
+adapters/
+datasets/
+*.sqlite3
+*.safetensors
+*.gguf
+*.jsonl

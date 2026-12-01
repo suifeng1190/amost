@@ -1,0 +1,30 @@
+services:
+  inference:
+    image: vllm/vllm-openai:latest
+    gpus: all
+    ipc: host
+    environment:
+      VLLM_NO_USAGE_STATS: "1"
+      DO_NOT_TRACK: "1"
+    volumes:
+      - ${MODEL_DIRECTORY:?Set MODEL_DIRECTORY}:/model:ro
+    command: ["--model", "/model", "--served-model-name", "suifeng", "--api-key", "${SUIFENG_INFERENCE_TOKEN:?Set token}", "--max-model-len", "4096", "--gpu-memory-utilization", "0.80"]
+    restart: unless-stopped
+  gateway:
+    build: .
+    environment:
+      SUIFENG_INFERENCE_URL: http://inference:8000/v1
+      SUIFENG_INFERENCE_TOKEN: ${SUIFENG_INFERENCE_TOKEN:?Set token}
+      SUIFENG_GATEWAY_TOKEN: ${SUIFENG_GATEWAY_TOKEN:?Set token}
+      SUIFENG_SEARCH_URL: http://search:8080
+      SUIFENG_OPENCLAW_ROOT: /data/openclaw
+      SUIFENG_OPENCLAW_ACCOUNTS: ${SUIFENG_OPENCLAW_ACCOUNTS:?Set explicitly provisioned website accounts}
+    ports: ["127.0.0.1:8080:8080"]
+    volumes: ["experience:/data"]
+    restart: unless-stopped
+  search:
+    image: searxng/searxng:latest
+    volumes: ["./searxng-settings.yml:/etc/searxng/settings.yml:ro"]
+    restart: unless-stopped
+volumes:
+  experience:

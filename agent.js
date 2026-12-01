@@ -1,3 +1,5 @@
+import {mountWorkbench,recordTask,approveSample} from './agent-workbench.js?v=20261202-openclaw19';
+import {runOpenClaw,openClawStatus,siteAnswer,resetOpenClawThread} from './openclaw-client.js?v=20261202-openclaw19';
 import {mountFuzzyText} from './experience-effects.js?v=20261201-res8';
 import {mountAgentTerminal} from './agent-effects.js?v=20261201-res8';
 /* ── Agent 页：与 suifeng 对话 + 接入其他智能体 ─────────────────── */
@@ -8,7 +10,7 @@ import {requireSession, escapeHTML, toast} from './nav.js?v=20261201-nav5';
 import {sandbox, getSession, displayName} from './sandbox.js?v=20261201-nav5';
 import {chat, CONNECTORS, callRemote} from './suifeng.js?v=20261201-nav5';
 import {mountComposer} from './chat-composer.js?v=20261201-nav5';
-import {activeConnection,remoteProblem,connectionLabel,attachmentContent} from './chat-model.js?v=20261201-nav5';
+import {activeConnection,remoteProblem,connectionLabel,attachmentContent} from './chat-model.js?v=20261202-openclaw19';
 import {renderChatText} from './chat-message.js?v=20261201-nav5';
 
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -37,6 +39,7 @@ if (requireSession()) {
 }
 
 async function init() {
+  mountWorkbench(document.querySelector('.agent-stack'));
   bindComposer();
   bindSandbox();
   renderConnections();
@@ -97,6 +100,7 @@ function messageNode(message) {
     <div class="msg-time">${message.role === 'user' ? 'YOU' : escapeHTML(message.source||'suifeng · 本地引擎')} · ${timeLabel(message.at)}</div>
   </div>`;
   wrap.querySelector('.msg-bubble').replaceChildren(renderChatText(message.text));
+  if(message.question&&message.source?.includes('OpenClaw')){const b=document.createElement('button');b.type='button';b.className='training-approve';b.textContent='批准为本账号训练样本';b.onclick=()=>{approveSample(message.question,message.text);b.disabled=true;b.textContent='已加入已批准样本';};wrap.querySelector('.msg-bubble').after(b);}
   return wrap;
 }
 
@@ -154,7 +158,7 @@ async function send(text) {
   if (state.busy) return;
   const active=currentConnection(),items=[...composer.attachments];
   let content;
-  try{const problem=remoteProblem(active);if(problem)throw Error(problem);if(items.length&&!active)throw Error('请先接入 API 模型，才能分析文件与技能附件');content=attachmentContent(text,items,active);}catch(error){toast(error.message);return;}
+  try{const problem=remoteProblem(active);if(problem)throw Error(problem);content=attachmentContent(text,items,active);}catch(error){toast(error.message);return;}
   state.busy = true;
   state.chips = [];
   renderChips();
@@ -171,7 +175,7 @@ async function send(text) {
 
   await composer.run(async signal=>{
     try {
-      if(!active){const answer=chat(text,{catalog:state.catalog});appendMessage({role:'agent',text:answer.text,source:'suifeng · 本地引擎',at:Date.now()});state.chips=answer.chips||[];return;}
+      if(!active){if(!items.length){const known=await siteAnswer(text,state.catalog);if(signal.aborted)return;if(known){appendMessage({role:'agent',text:known,source:'suifeng · 站内工具',at:Date.now()});return;}}const history=state.messages.slice(-8).map(m=>({role:m.role==='user'?'user':'assistant',content:m.context||m.text}));const response=await runOpenClaw(history,{signal});if(signal.aborted)return;appendMessage({role:'agent',text:response.content,question:text,source:response.source||'suifeng · OpenClaw',at:Date.now()});recordTask(text,'chat',true,response.steps||[]);return;}
       const history = state.messages.slice(-8).map(m => ({
         role: m.role === 'user' ? 'user' : 'assistant',
         content: m.context||m.text
@@ -212,10 +216,10 @@ function renderStatus() {
     text.textContent = connectionLabel(active)+(remoteProblem(active)?' · 需配置':'');
   } else {
     dot.classList.remove('remote');
-    text.textContent = 'suifeng · 上传前扫描';
+    text.textContent='suifeng · OpenClaw';openClawStatus().then(s=>{if(!currentConnection()&&text.isConnected)text.textContent=s.ready?'suifeng · OpenClaw':'OpenClaw · 待部署';});
   }
   const label=$('#agent-current');if(label)label.textContent=active?.name||'suifeng';
-  const note=$('#agent-current-note');if(note)note.textContent=active?(remoteProblem(active)?'需配置':'API · '+active.model):'本地引擎';
+  const note=$('#agent-current-note');if(note)note.textContent=active?(remoteProblem(active)?'需配置':'API · '+active.model):'OpenClaw 运行框架';
   const selectLabel=$('#agent-select-label');if(selectLabel)selectLabel.textContent=active?.name||'suifeng';
   composer?.refresh();
 }
@@ -247,7 +251,7 @@ function renderConnections() {
       saveConnections();
       renderConnections();
       renderStatus();
-      toast(state.activeId ? `对话将转交给 ${conn.name}` : '已切回本地引擎');
+      toast(state.activeId ? `对话将转交给 ${conn.name}` : '已切回 OpenClaw');
     });
     card.querySelector('[data-remove]').onclick = event => {
       event.stopPropagation();
@@ -276,7 +280,7 @@ function renderConnectorList() {
   list.querySelectorAll('.glide-select__option').forEach(node => node.remove());
 
   const custom=state.connections.filter(c=>!CONNECTORS.some(p=>p.id===c.id)).map(c=>activeConnection(state.connections,c.id));
-  const items = [{id: 'suifeng', name: 'suifeng', vendor: '站内', mode: 'local'}, ...CONNECTORS,...custom];
+  const items = [{id: 'suifeng', name: 'suifeng', vendor:'OpenClaw',mode:'local'}, ...CONNECTORS,...custom];
   const options = items.map((conn, index) => {
     const option = document.createElement('button');
     option.type = 'button';
@@ -327,7 +331,7 @@ function renderConnectorList() {
     const current = $('#agent-current');
     if (current) current.textContent = items[index].name;
     const note = $('#agent-current-note');
-    if (note) note.textContent = items[index].mode === 'local' ? '已接入 · 本地引擎' : (items[index].mode === 'api' ? '已接入 · API' : '已接入 · 插件');
+    if (note) note.textContent = items[index].mode === 'local' ? 'OpenClaw 运行框架' : (items[index].mode === 'api' ? '已接入 · API' : '已接入 · 插件');
     label.removeAttribute('data-empty');
   }
 
@@ -528,6 +532,7 @@ function bindSandbox() {
     state.chips = [];
     renderChips();
     renderMessages();
+    resetOpenClawThread('chat');
     toast('对话已清空');
   };
 }
