@@ -1,5 +1,5 @@
 import * as THREE from "./vendor/three.js";
-import { makeLiquidMaterial } from "./liquid-material.js?v=20261201-nav5";
+import { makeLiquidMaterial } from "./liquid-material.js?v=20261202-workspace23";
 
 function createStudio(renderer) {
   const canvas = document.createElement("canvas");
@@ -48,7 +48,7 @@ function createStudio(renderer) {
   return environment;
 }
 
-export function createOrb(host, { motion = true } = {}) {
+export function createOrb(host, { motion = true, loopSeconds = 0 } = {}) {
   let renderer;
   try {
     renderer = new THREE.WebGLRenderer({
@@ -76,7 +76,7 @@ export function createOrb(host, { motion = true } = {}) {
 
   const root = new THREE.Group();
   scene.add(root);
-  const wave = { time: { value: 0.75 }, splashStart: { value: -100 } };
+  const wave = { time: { value: 0.75 }, splashStart: { value: -100 }, loopPeriod: {value:loopSeconds} };
 
   // Three.js refracts the opaque pass through the front of the water film.
   // The softly lit core goes into that pass so it stays visible through the film.
@@ -150,8 +150,8 @@ export function createOrb(host, { motion = true } = {}) {
     if (motionEnabled) wave.time.value += dt;
 
     const time = wave.time.value;
-    root.rotation.set(0.09 + pitch + hoverY * 0.12, yaw + 0.18 * Math.sin(time * 0.32), hoverX * 0.12);
-    root.position.y = 0.043 * Math.sin(time * 0.73);
+    root.rotation.set(0.09 + pitch + hoverY * 0.12, yaw + (loopSeconds?0:0.18 * Math.sin(time * 0.32)), hoverX * 0.12);
+    root.position.y = loopSeconds?0:0.043 * Math.sin(time * 0.73);
     renderer.render(scene, camera);
     if (motionEnabled) schedule();
     else previous = 0;
@@ -218,6 +218,10 @@ export function createOrb(host, { motion = true } = {}) {
   observer.observe(host);
   resize();
   return {
+    renderLoopFrame(seconds) {
+      if(!loopSeconds)throw new Error("loopSeconds is required for deterministic export");
+      motionEnabled=false;cancelAnimationFrame(frame);frame=0;previous=0;wave.time.value=seconds;root.rotation.set(0.09,0,0);root.position.y=0;renderer.render(scene,camera);
+    },
     setMotion(enabled) {
       motionEnabled = enabled;
       schedule();

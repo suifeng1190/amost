@@ -1,5 +1,5 @@
-import {requireSession,mountShell} from './shell.js?v=20261201-c3ui11';
-import {mountDirectory} from './resource-directory.js?v=20261201-install17';
+import {requireSession,mountShell} from './shell.js?v=20261202-workspace23';
+import {mountDirectory} from './resource-directory.js?v=20261202-workspace23';
 
 if(requireSession()){
   mountShell('resources');

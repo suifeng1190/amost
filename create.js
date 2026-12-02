@@ -1,21 +1,24 @@
-import {enableCodeEditor} from './create-editor.js?v=20261202-editor22';
-import {runOpenClaw} from './openclaw-client.js?v=20261202-openclaw19c';
+import {mountFileWorkspace} from './create-files.js?v=20261202-workspace23';
+import {enableCodeEditor} from './create-editor.js?v=20261202-workspace23';
+import {runOpenClaw} from './openclaw-client.js?v=20261202-workspace23';
 /* ── 创建页：写代码 → suifeng 识别 → 两份产物 ───────────────────── */
 
-import {uploadFile,fileBlob,listFiles} from './auth-client.js?v=20261201-nav5';
-import {draftDocument,validateDraft,parseGenerated} from './create-drafts.js?v=20261201-nav5';
+import {uploadFile,fileBlob,listFiles} from './auth-client.js?v=20261202-workspace23';
+import {draftDocument,validateDraft,parseGenerated} from './create-drafts.js?v=20261202-workspace23';
 import JSZip from './vendor/zip.js';
-import {mountShell} from './shell.js?v=20261201-c3ui11';
-import {requireSession, escapeHTML, toast} from './nav.js?v=20261201-nav5';
-import {sandbox, getSession, displayName} from './sandbox.js?v=20261201-nav5';
-import {LANGUAGES, STARTERS, analyzeCode, analyzeSkillMd, skillMdTemplate, packageEntries, vscodeScaffold, chat, callRemote} from './suifeng.js?v=20261201-nav5';
-import {mountComposer} from './chat-composer.js?v=20261201-nav5';
-import {activeConnection,remoteProblem,connectionLabel,attachmentContent} from './chat-model.js?v=20261202-openclaw19c';
-import {renderChatText} from './chat-message.js?v=20261201-nav5';
+import {mountShell} from './shell.js?v=20261202-workspace23';
+import {requireSession, escapeHTML, toast} from './nav.js?v=20261202-workspace23';
+import {sandbox, getSession, displayName} from './sandbox.js?v=20261202-workspace23';
+import {LANGUAGES as BASE_LANGUAGES, STARTERS, analyzeCode, analyzeSkillMd, skillMdTemplate, packageEntries, vscodeScaffold, chat, callRemote} from './suifeng.js?v=20261202-workspace23';
+import {mountComposer} from './chat-composer.js?v=20261202-workspace23';
+import {activeConnection,remoteProblem,connectionLabel,attachmentContent} from './chat-model.js?v=20261202-workspace23';
+import {renderChatText} from './chat-message.js?v=20261202-workspace23';
 
 const $ = sel => document.querySelector(sel);
 const $$ = sel => [...document.querySelectorAll(sel)];
 const DRAFT_KEY = 'drafts.current';
+const LANGUAGES=[...BASE_LANGUAGES,{id:'markdown',label:'Markdown',runtime:'文档'},{id:'css',label:'CSS',runtime:'浏览器样式'},{id:'yaml',label:'YAML',runtime:'配置'},{id:'plaintext',label:'纯文本',runtime:'文本'}];
+let fileWorkspace=null;
 
 let codeEditor=null;
 let record = null;
@@ -24,11 +27,11 @@ let caReady = false;
 
 const draft = sandbox.read(DRAFT_KEY, null) || {};
 const state = {
-  name: draft.name || 'my-skill',
+  name: '',
   language: draft.language || 'python',
-  mode: draft.mode === 'skillmd' ? 'skillmd' : 'code',
-  code: draft.code ?? STARTERS.python,
-  skillmd: draft.skillmd ?? ''
+  mode: 'code',
+  code: '',
+  skillmd: ''
 };
 let savedSnapshot='', recoveredDirty=Boolean(draft._dirty), guardOpen=false, undoAI=null;
 const fingerprint=()=>JSON.stringify(draftDocument(state));
@@ -65,16 +68,12 @@ function init() {
     button.onclick = async () => {if(button.dataset.mode!==state.mode&&await confirmSave())setMode(button.dataset.mode);};
   });
 
-  select.onchange = async () => {
-    const next=select.value;select.value=state.language;
-    if(next===state.language||!await confirmSave())return;
-    const previous = STARTERS[state.language];
-    state.language = next;select.value=next;
-    if (state.mode==='code'&&(!codeArea.value.trim() || codeArea.value === previous)) {
-      codeArea.value = STARTERS[state.language] || '';
-      state.code = codeArea.value;
-    }
-    schedule({save: true});
+  select.onchange = () => {
+    if(!fileWorkspace?.hasFile())return;
+    state.language=select.value;
+    state.mode='code';
+    codeEditor?.syncLanguage();
+    fileWorkspace.sync();schedule({save:true});
   };
 
   nameInput.oninput = () => {
@@ -116,13 +115,15 @@ function init() {
   $('#submit').onclick = submit;
   $('#download-workspace').onclick = downloadWorkspace;
   bindWorkspace();
+  fileWorkspace=mountFileWorkspace({host:$('.editor-card'),read:()=>draftDocument(state),activate:doc=>replaceDocument({...doc,mode:'code'},{saved:true}),editorReady:()=>codeEditor,toast,storage:sandbox,confirmLeave:confirmSave});
 
   analyzeNow();
   updateMeta();
-  enableCodeEditor(codeArea,()=>state.language,()=>state.mode).then(value=>{codeEditor=value;});
+  enableCodeEditor(codeArea,()=>state.language,()=>state.mode).then(value=>{codeEditor=value;fileWorkspace?.ready();});
 }
 
 function schedule({save = false} = {}) {
+  if(save)fileWorkspace?.changed();
   codeEditor?.syncLanguage();
   updateMeta();
   if (save) {
@@ -144,6 +145,7 @@ function replaceDocument(doc,{saved=false}={}){
   if(saved){savedSnapshot=fingerprint();recoveredDirty=false;}schedule({save:true});analyzeNow();
 }
 async function saveDraft(){
+  if(!fileWorkspace?.hasFile()){toast('请先新建或打开文件');return false;}
   const button=$('#save-draft');if(button.disabled)return false;button.disabled=true;
   const snapshot=fingerprint();
   try{
@@ -184,7 +186,7 @@ function confirmSave(){
 async function importBlob(blob){
   if(blob.size>1024*1024)throw Error('草稿不能超过 1 MiB');
   const doc=validateDraft(JSON.parse(await blob.text()),LANGUAGES);
-  if(await confirmSave()){replaceDocument(doc,{saved:true});toast('草稿已导入');return true;}return false;
+  if(await confirmSave()){await fileWorkspace.importDocument(doc,doc.mode==='skillmd'?'SKILL.md':doc.name);toast('草稿已导入');return true;}return false;
 }
 async function importCloud(id){try{return await importBlob(await fileBlob(id));}catch(error){toast('导入失败：'+error.message);return false;}}
 async function showDrafts(){
@@ -288,6 +290,7 @@ function renderRecognition(rec) {
 /* ── 提交：两份产物 ───────────────────────────────────────── */
 
 async function submit() {
+  if(!fileWorkspace?.hasFile()){toast('请先新建或打开文件');return false;}
   if($('#submit').disabled)return false;
   const saving=fingerprint();
   const name = state.name.trim();
@@ -543,12 +546,13 @@ function noteRecognition(rec) {
 }
 
 function applyGenerated(generated){
+  if(!fileWorkspace?.hasFile()){toast('请先新建或打开文件，再应用 AI 代码');return;}
   if(typeof generated.code!=='string'||new Blob([generated.code]).size>1024*1024){toast('生成内容过大或格式有误');return;}
   undoAI=draftDocument(state);$('#undo-ai').dataset.ready='true';
   const alias={js:'javascript',jsx:'javascript',ts:'typescript',tsx:'typescript',py:'python','c++':'cpp',cs:'csharp',bash:'shell',sh:'shell',css:'html'};
   const language=alias[generated.language]||generated.language;
   if(LANGUAGES.some(l=>l.id===language))state.language=language;
-  state.mode=generated.mode==='skillmd'?'skillmd':'code';
+  state.mode='code';
   state[state.mode==='skillmd'?'skillmd':'code']=generated.code;
   replaceDocument(state);toast('AI 内容已写入编辑区');
 }

@@ -14,7 +14,7 @@
    KV 绑定：CODES（验证码与限流）、SESSIONS（会话）
    ------------------------------------------------------------------ */
 
-const SESSION_TTL = 60 * 60 * 24 * 365;
+const SESSION_TTL = 60 * 60 * 24 * 90;
 const CODE_TTL = 60 * 5;
 const MAX_TRIES = 5;
 const DEFAULT_ORIGINS = 'https://suifeng1190.github.io,http://localhost:8123,http://127.0.0.1:8123';

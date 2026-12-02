@@ -11,7 +11,7 @@ import {draftboxResponse} from './draftbox-store.js';
    元数据存 D1（强一致），文件字节存 KV（base64，单文件上限 8 MiB）。
    ------------------------------------------------------------------ */
 
-const COOKIE_NAME = 'amost_session_v2';
+const COOKIE_NAME = 'amost_session_v3';
 const MAX_FILE = 8 * 1024 * 1024;
 const MAX_EXPANDED = 24 * 1024 * 1024;
 const MAX_ENTRIES = 512;
@@ -54,6 +54,7 @@ function corsHeaders(request, env) {
   if (!list.includes(origin)) return null;
   return {
     'Access-Control-Allow-Origin': origin,
+    'Access-Control-Allow-Credentials': 'true',
     'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
     'Access-Control-Allow-Headers': 'Authorization, Content-Type, X-Amost-Request, X-Amost-Account, X-Upload-ID',
     'Access-Control-Expose-Headers': 'Content-Disposition',
@@ -65,12 +66,14 @@ function corsHeaders(request, env) {
 
 async function sessionAccount(request, env) {
   const header = request.headers.get('Authorization') || '';
-  const token = header.startsWith('Bearer ') ? header.slice(7).trim() : '';
+  const token = header.startsWith('Bearer ') ? header.slice(7).trim() : (request.headers.get('Cookie')||'').split(';').map(x=>x.trim()).find(x=>x.startsWith('amost_session_v3='))?.slice('amost_session_v3='.length)||'';
   if (!token || token.length > 200) return '';
   const raw = await env.SESSIONS.get(`sess:${token}`);
   if (!raw) return '';
   try {
     const session = JSON.parse(raw);
+    if(session.exp&&session.exp<=Date.now())return '';
+    if(!session.exp&&session.at&&session.at+90*24*60*60*1000<=Date.now())return '';
     return typeof session.account === 'string' ? session.account.toLowerCase() : '';
   } catch {
     return '';
@@ -353,4 +356,5 @@ export default {
     }
   }
 };
+
 

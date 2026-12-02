@@ -1,7 +1,7 @@
-import {listFiles,fileBlob,uploadFile} from './auth-client.js?v=20261201-nav5';
-import {toast} from './nav.js?v=20261201-nav5';
-import {DraftboxClient,inTrash,rootSelection} from './draftbox-model.js?v=20261201-box6';
-import {createPaperDrag,holdToConfirm} from './draftbox-motion.js?v=20261201-box6';
+import {listFiles,fileBlob,uploadFile} from './auth-client.js?v=20261202-workspace23';
+import {toast} from './nav.js?v=20261202-workspace23';
+import {DraftboxClient,inTrash,rootSelection} from './draftbox-model.js?v=20261202-workspace23';
+import {createPaperDrag,holdToConfirm} from './draftbox-motion.js?v=20261202-workspace23';
 const TEXT=/\.(txt|md|mdx|json|ya?ml|csv|html?|css|jsx?|tsx?|py|java|go|rs|sql|sh|log|xml|toml|ini)$/i;
 const icon='<svg viewBox="0 0 32 36" fill="none" aria-hidden="true"><path class="db-bin-lid" d="M5 8h22M12 8V4h8v4"/><path d="m7 11 2 20h14l2-20M13 15v11m6-11v11"/></svg>';
 const button=(text,fn,cls='db-button')=>{const b=document.createElement('button');b.type='button';b.textContent=text;b.className=cls;if(fn)b.onclick=fn;return b;};

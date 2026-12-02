@@ -1,5 +1,5 @@
-import {api,bindAccount,listFiles} from './auth-client.js?v=20261201-nav5';
-import {PreferenceSync} from './pref-sync.js?v=20261201-nav5';
+import {api,bindAccount,listFiles} from './auth-client.js?v=20261202-workspace23';
+import {PreferenceSync} from './pref-sync.js?v=20261202-workspace23';
 
 let user=null,sync=null,syncState={state:'saved',pending:0,error:''},badge=null;
 function notify(status){syncState=status;renderBadge();window.dispatchEvent(new CustomEvent('amost:sync',{detail:status}));}

@@ -3,9 +3,9 @@
    和所有独立页共用一份实现，避免各页面各写一套。
    ------------------------------------------------------------------ */
 
-import {isLoggedIn, getSession, clearSession, displayName, sandbox} from './sandbox.js?v=20261201-nav5';
-import {logout as revokeSession} from './auth-client.js?v=20261201-nav5';
-import {mountStickyNavigation} from './nav-effects.js?v=20261201-nav5';
+import {isLoggedIn, getSession, clearSession, displayName, sandbox} from './sandbox.js?v=20261202-workspace23';
+import {logout as revokeSession} from './auth-client.js?v=20261202-workspace23';
+import {mountStickyNavigation} from './nav-effects.js?v=20261202-workspace23';
 
 export const NAV_ITEMS = [
   {id: 'skills', label: '技能', href: 'library.html', auth: true},

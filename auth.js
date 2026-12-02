@@ -1,7 +1,7 @@
-import {mountPublicBrand} from './brand.js?v=20261201-c3ui11';
+import {mountPublicBrand} from './brand.js?v=20261202-workspace23';
 mountPublicBrand();
-import {api} from './auth-client.js?v=20261201-nav5';
-import {REGISTER_KEY,destination,post,readCooldown,setCooldown} from './auth-flow.js?v=20261201-nav5';
+import {api} from './auth-client.js?v=20261202-workspace23';
+import {REGISTER_KEY,destination,post,readCooldown,setCooldown} from './auth-flow.js?v=20261202-workspace23';
 const form=document.querySelector('#account-form'),email=form.elements.email,password=form.elements.password,message=document.querySelector('#auth-message'),submit=document.querySelector('#submit'),toggle=document.querySelector('#switch-mode'),passwordField=document.querySelector('#login-password-field'),intro=document.querySelector('#register-intro');
 const params=new URLSearchParams(location.search),next=destination(params.get('next'));let register=params.get('mode')==='register',busy=false,timer;
 message.textContent=sessionStorage.getItem('amost-login-notice')||'';sessionStorage.removeItem('amost-login-notice');

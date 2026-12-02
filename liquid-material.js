@@ -2,6 +2,7 @@
 const waveField = /* glsl */ `
 uniform float uWaveTime;
 uniform float uSplashStart;
+uniform float uLoopPeriod;
 const float TAU = 6.28318530718;
 
 float poleDistance(vec3 unitPosition) {
@@ -13,6 +14,23 @@ float waveHeight(vec3 unitPosition) {
   float distance = poleDistance(unitPosition);
   float envelope = smoothstep(0.0, 0.12, distance)
     * (1.0 - smoothstep(0.76, 1.0, distance));
+
+  // Optional export mode: one complete source-to-sink packet, with an exact seam.
+  // Zero remains the original interactive homepage motion.
+  if (uLoopPeriod > 0.0) {
+    float progress = fract(uWaveTime / uLoopPeriod);
+    float lifetime = smoothstep(0.0, 0.055, progress) * (1.0 - smoothstep(0.945, 1.0, progress));
+    float center = 1.30 * progress - 0.15;
+    #if ELASTIC_CORE
+      float lag = distance - center + 0.018;
+      return lifetime * envelope * (-0.030 * exp(-135.0 * lag * lag) + 0.008 * sin(24.0 * lag) * exp(-60.0 * lag * lag));
+    #else
+      float delta = distance - center;
+      float crest = exp(-160.0 * delta * delta);
+      float wake = sin(30.0 * delta) * exp(-70.0 * delta * delta);
+      return lifetime * envelope * (0.178 * crest + 0.026 * wake);
+    #endif
+  }
 
   // Small changes in crest shape follow the flow. The launch and sink stay fixed.
   float bend = sin(3.0 * unitPosition.x + 2.0 * unitPosition.z + 0.42 * uWaveTime)
@@ -80,10 +98,11 @@ outgoingLight += glint * (vec3(0.25) + 0.98 * spectrum);
 material.transmissionAlpha = mix(0.24 + 0.46 * grazing + 0.19 * crest, 1.0, overCore);
 `;
 
-export function makeLiquidMaterial(material, {time, splashStart}, {core = false} = {}) {
+export function makeLiquidMaterial(material, {time, splashStart, loopPeriod = {value:0}}, {core = false} = {}) {
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uWaveTime = time;
     shader.uniforms.uSplashStart = splashStart;
+    shader.uniforms.uLoopPeriod = loopPeriod;
     shader.vertexShader = `#define ELASTIC_CORE ${core ? 1 : 0}\n` + waveField + shader.vertexShader;
     shader.vertexShader = shader.vertexShader
       .replace("#include <beginnormal_vertex>", "#include <beginnormal_vertex>\nobjectNormal = surfaceNormal(position, objectNormal);")

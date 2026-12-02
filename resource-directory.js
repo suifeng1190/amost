@@ -1,7 +1,7 @@
-import {attachInstallControls} from './software-install.js?v=20261201-install17';
-import {shareLink} from './share.js?v=20261201-nav5';
-import {categories,resources} from './resource-data.js?v=20261201-res8';
-import {resourcePalette} from './resource-colors.js?v=20261201-gray10';
+import {attachInstallControls} from './software-install.js?v=20261202-workspace23';
+import {shareLink} from './share.js?v=20261202-workspace23';
+import {categories,resources} from './resource-data.js?v=20261202-workspace23';
+import {resourcePalette} from './resource-colors.js?v=20261202-workspace23';
 let selected='magic',query='',platform='全部';
 let draftbox=null,draftboxLoading=null;
 const el=id=>document.getElementById(id);
@@ -39,7 +39,7 @@ function show(id,push=false){
   if(!drafts)draftbox?.suspend();
   document.body.classList.toggle('resource-inside',valid);
   document.body.classList.toggle('draftbox-inside',drafts);
-  if(drafts){if(!draftboxLoading)draftboxLoading=import('./draftbox.js?v=20261201-box6').then(async({mountDraftbox})=>{draftbox=await mountDraftbox(box);}).catch(error=>{box.textContent='草稿箱读取失败：'+error.message;draftboxLoading=null;});else draftbox?.refresh();}
+  if(drafts){if(!draftboxLoading)draftboxLoading=import('./draftbox.js?v=20261202-workspace23').then(async({mountDraftbox})=>{draftbox=await mountDraftbox(box);}).catch(error=>{box.textContent='草稿箱读取失败：'+error.message;draftboxLoading=null;});else draftbox?.refresh();}
   else if(valid){selected=id;query='';platform='全部';el('resource-search').value='';el('resource-platforms').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.textContent==='全部')));render();}
   if(push)history.pushState({resource:true},'',id?'#'+id:location.pathname);
   if(valid){document.querySelector('.resource-main').scrollTop=0;if(!drafts)el('resource-back').focus({preventScroll:true});}

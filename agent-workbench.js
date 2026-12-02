@@ -1,5 +1,5 @@
-import {api} from './auth-client.js?v=20261201-nav5';
-import {sandbox} from './sandbox.js?v=20261201-nav5';
+import {api} from './auth-client.js?v=20261202-workspace23';
+import {sandbox} from './sandbox.js?v=20261202-workspace23';
 export const PROFILES=[['ecc','ECC 工程流程','先检索、检查风险、再验证','https://github.com/affaan-m/ECC'],['hermes','Hermes 经验记忆','账号隔离、重复任务、反馈与流程沉淀','https://github.com/NousResearch/hermes-agent'],['ponytail','Ponytail 最小改动','复用现有内容，控制改动范围','https://github.com/DietrichGebert/ponytail'],['gstack','Gstack 交付检查','规划、结构检查、验收与交付证据','https://github.com/garrytan/gstack']];
 const KEY='suifeng.experience.v1',ALIAS={rb:'react bits',reactbits:'react bits',gpt:'openai',随风:'suifeng',隨風:'suifeng',魔法:'vpn',js:'javascript',py:'python'};
 let stats=sandbox.read(KEY,{enabled:false,chat:0,work:0,topics:[],samples:[]});stats={enabled:false,chat:0,work:0,topics:[],samples:[],...stats};let status={ready:false};

@@ -8,7 +8,7 @@
 
 正式站使用邮箱作为账号。注册时填写两次相同的密码，获取并输入邮箱验证码。新密码至少 8 位，同时包含英文字母和数字，可加入英文键盘符号。验证码每 60 秒可发一次，有效期 5 分钟。登录使用邮箱与密码。
 
-`auth-client.js` 根据部署域名选择服务。正式域名使用 Worker 的 `/api/code/send`、`/api/code/verify`、`/api/password/login`、`/api/me` 和 `/api/logout`。本机 localhost 或 127.0.0.1 使用配套 Python 服务的 Cookie 会话。正式站的认证令牌保存在当前标签页的 sessionStorage，前端最长保留 12 小时。
+`auth-client.js` 在正式站通过 Cloudflare `worker/amost-api.js` 的 D1 账号服务执行 `/api/register-code`、`/api/register`、`/api/login` 和 `/api/logout`，使用 `credentials: include`。认证 Cookie 为 HttpOnly、Secure、SameSite=Lax，Domain=withwind.cn、Path=/、Max-Age=7776000（90 天），服务端 D1 会话和文件服务 KV 会话使用同一期限。退出登录同时撤销两端会话。Cookie 同意选择与登录会话分别管理；新 Cookie 需要成功重新登录一次，清理浏览器数据或手动退出会使登录失效。新登录不将令牌暴露到 JavaScript 存储。旧 `worker/orbit-auth.js` 仅作为历史兼容源码，不应覆盖当前 D1 入口。
 
 Worker 的发信服务由 `RESEND_API_KEY` 和 `MAIL_FROM` 配置，密钥保存在 Worker Secrets。使用其他前端域名时，需要同步更新 Worker 允许的来源。Google 与 Apple 登录还需要各平台的开发者配置和前端接入。
 
@@ -167,3 +167,10 @@ ClawHub 固定公开快照 87,871 项，Awesome OpenClaw 5,226 项，合并去�
 创建页懒加载同源 Monaco 0.58.0（VS Code 编辑器内核），配套六个 Worker、自动缩进、建议列表、Tab 接受、函数提示、局部名称行内预览、问题面板与主题同步。JavaScript/TypeScript、JSON 和 HTML/CSS 使用各自语言服务；Python 使用 @lezer/python 语法解析、内置与本文件定义建议，不等于完整 Pyright/CPython；其他语言完整语义服务未接入，状态栏如实提示。兼容 textarea 数据桥保留现有草稿、保存确认和 AI 写入。Ctrl+S 保存草稿；编辑器不执行用户代码。复用源码、构建脚本与说明见 skills/vscode-web-editor。
 
 原创新人物概念图与简约宣传图见 assets/brand/suifeng，含生成原画、1024×1536成品、HTML排版源文件、二维码与完整提示词。二维码从成品图验证为 https://withwind.cn/。生成画面不自动替换站点 Logo 或 Agent 头像。
+
+
+## 浏览器文件工作台
+
+创建页必须先新建或打开文件。左侧资源管理器支持新建文件/文件夹、打开文件/文件夹、个人草稿与大纲；中间多文件标签、Monaco 编辑器、命令面板、搜索、差异与拆分视图；右侧 AI 对话；下方运行/输出/问题面板。每个文件独立撤销和语言状态。打开文件夹先列目录，点击文件才读取；个人恢复缓存最多 450KB，需另存大文件。浏览器授权的本地文件可写回，回退模式导出下载。
+
+JavaScript 在不带本站权限、禁止联网的沙盒 iframe/Worker 中运行，5 秒自动停止；HTML 提供无同源权限的隔离预览，JSON 可解析检查。Python/Java/C++ 等编译执行、桌面 Git、完整 VS Code 扩展与原生调试器尚未接入运行服务器；不得将语法检查当成实际执行。

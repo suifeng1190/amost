@@ -28,3 +28,12 @@ description: "为静态网页、创建工具或在线代码工作台接入 VS Co
 “用 $vscode-web-editor 升级我的静态代码创建页，保留个人草稿与 AI 直接写入，JS/TS 做实时诊断，Python 做语法检查并显示能力范围，按 Tab 接受内置函数建议，完成后测试草稿恢复和撤销。”
 
 只做部分流程时仍保留它需要的数据同步、版本校验和资源加载检查。源码用于网页集成，不包含其他技能、用户文档或密钥。
+
+
+## 文件工作台流程（2026-12-02）
+
+完整文件布局与接口见 [workspace.md](references/workspace.md)。先新建或打开文件，再允许输入和保存；不设置代码/SKILL.md互相切换的模式。SKILL.md 也是普通 Markdown 文件。左侧资源管理器，中间编辑与标签，右侧 AI，下方输出/控制台/问题。每个文件使用独立 Monaco model 与视图状态，避免撤销跨文件；语言选择只改当前文件语言。Python 诊断同时校验文档 URI 与版本，避免其他文件的异步结果覆盖。
+
+使用附带 create-files.js、create-files.css 与 create-runtime.js 作为可审阅宿主适配层；修改 DOM ID 与 storage 回调时同时审阅 integration.md。Ctrl+N/O/S、Ctrl+P/Shift+P、全局搜索、大纲、格式化、拆分与保存前差异均应验证真实行为。恢复缓存上限450KB，不把缓存当作本地文件已落盘。文件夹先列目录，点击才读文件；不得未经说明将整个文件夹发送到 AI。
+
+JS 运行必须在 opaque-origin sandbox iframe 内另建 Worker，CSP connect-src none，超时5秒可停止；不能直接在网站同源运行用户代码。HTML预览不用allow-same-origin，JSON使用实际解析。Python/Java/C++完整运行、原生调试、Git与桌面扩展需单独 WASM 或隔离服务器；未接入时明确未执行，不做假终端。示例：新建 app.js，运行 console.log("hello")，再切换到 .py 验证编辑、诊断与独立撤销，不伪造Python运行。

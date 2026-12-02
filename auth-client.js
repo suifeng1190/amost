@@ -17,9 +17,10 @@ function cloudSession() {
 async function workerRequest(route, payload, token) {
   const response = await fetch(API_ORIGIN + '/api/' + route, {
     method: payload === undefined ? 'GET' : 'POST',
-    credentials:'omit',
+    credentials:'include',
     cache:'no-store',
     headers:{
+      'X-Amost-Request':'1',
       ...(payload !== undefined ? {'Content-Type':'application/json'} : {}),
       ...(token ? {Authorization:'Bearer ' + token} : {}),
     },
@@ -29,7 +30,7 @@ async function workerRequest(route, payload, token) {
   if(!response.ok || data.ok === false){
     const error = new Error(data.message || '认证服务暂不可用');
     error.status = response.status;
-    error.retryAfter = data.error === 'too_frequent' ? 60 : undefined;
+    error.retryAfter = data.retryAfter || (data.error === 'too_frequent' ? 60 : undefined);
     throw error;
   }
   return data;
@@ -39,10 +40,10 @@ async function vaultRequest(route, {method='GET',body,headers={},binary=false,si
   let response;
   try {
     response = await fetch(FILE_API_ORIGIN + '/api/' + route, {
-      method, body, signal, keepalive, credentials:'omit', cache:'no-store',
+      method, body, signal, keepalive, credentials:'include', cache:'no-store',
       headers:{
         'X-Amost-Request':'1',
-        Authorization:'Bearer '+token,
+        ...(token?{Authorization:'Bearer '+token}:{}),
         ...(accountId?{'X-Amost-Account':accountId}:{}),
         ...headers,
       },
@@ -81,44 +82,23 @@ async function cloudRequest(route, options) {
   const payload = typeof body === 'string' ? JSON.parse(body) : undefined;
   const session = cloudSession();
   if(['login','register','register-code'].includes(route)){
-    const email = String(payload.account || '').trim().toLowerCase();
-    if(route === 'register-code'){
-      await workerRequest('code/send', {purpose:'register',channel:'email',account:email});
-      return {ok:true,retryAfter:60};
-    }
-    if(route === 'register' && payload.password !== payload.confirmPassword){
-      throw new Error('两次输入的密码不一致');
-    }
-    const result = await workerRequest(route === 'login' ? 'password/login' : 'code/verify', {
-      purpose:'register',channel:'email',account:email,password:payload.password,code:payload.code,
-    });
-    try {
-      await vaultRequest('status',{},result.token);
-    } catch(error){
-      await workerRequest('logout',{},result.token).catch(()=>{});
-      throw error;
-    }
-    sessionStorage.setItem(SESSION_KEY, JSON.stringify({
-      token:result.token,expiresAt:Math.min(result.expiresAt,Date.now()+12*60*60*1000),
-    }));
-    return {ok:true};
-  }
-  if(route === 'logout'){
-    if(session)await workerRequest('logout', {}, session.token);
+    const result=await workerRequest(route,payload);
+    if(route==='register-code')return {ok:true,retryAfter:60};
     sessionStorage.removeItem(SESSION_KEY);
-    return {ok:true};
+    await vaultRequest('status',{});
+    return result;
   }
-  if(!session){
-    const error = new Error('请登录账号');
-    error.status=401;
-    throw error;
+  if(route==='logout'){
+    await workerRequest('logout',{});
+    if(session?.token)await workerRequest('logout',{},session?.token).catch(()=>{});
+    sessionStorage.removeItem(SESSION_KEY);return {ok:true};
   }
   if(route === 'me' || route === 'status'){
-    const identity=await vaultRequest(route,options,session.token);
-    if(route==='me')await migratePreferences(identity,session.token);
+    const identity=await vaultRequest(route,options,session?.token);
+    if(route==='me')await migratePreferences(identity,session?.token);
     return identity;
   }
-  return vaultRequest(route,options,session.token);
+  return vaultRequest(route,options,session?.token);
 }
 
 export async function api(route, {method='GET',body,headers={},binary=false,signal,keepalive=false}={}) {

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN">
-<head><script src="./theme.js?v=20261201-c3ui11"></script><script src="./page-loader.js?v=20261201-load12"></script><script src="./site-consent.js?v=20261201-load12"></script>
+<head><script src="./theme.js?v=20261202-workspace23"></script><script src="./page-loader.js?v=20261202-workspace23"></script><script src="./site-consent.js?v=20261202-workspace23"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#f4f3f0">
@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="./app.css?v=6">
 <link rel="stylesheet" href="./ios.css?v=20261201-bugs1">
 <link rel="stylesheet" href="./create-workspace.css?v=20261201-workspace1">
-<link rel="stylesheet" href="./chat-composer.css?v=20261201-focus4"><link rel="stylesheet" href="./brand-experience.css?v=brand7"><link rel="icon" type="image/png" sizes="48x48" href="./assets/brand/favicon-48.png?v=c3ui11"><link rel="apple-touch-icon" sizes="180x180" href="./assets/brand/apple-touch-icon.png?v=c3ui11"><link rel="manifest" href="./manifest.json?v=c3ui11"><link rel="canonical" href="https://withwind.cn/create.html"><meta property="og:site_name" content="隨風 Withwind"><meta property="og:type" content="website"><meta property="og:url" content="https://withwind.cn/create.html"><meta property="og:image" content="https://withwind.cn/assets/brand/icon-512.png"><meta property="og:image:alt" content="隨風 C3 流线字印"><meta name="robots" content="noindex,follow"><link rel="stylesheet" href="./theme-picker.css?v=20261201-c3ui11"><link rel="stylesheet" href="./theme.css?v=20261201-rea18"><link rel="stylesheet" href="./loader-effects.css?v=20261201-load12"><link rel="stylesheet" href="./page-loader.css?v=20261201-load12"><link rel="stylesheet" href="./site-consent.css?v=20261201-load12"><link rel="stylesheet" href="./create-background.css?v=20261201-load12"><link rel="stylesheet" href="./workbench-editor.css?v=20261202-editor22"><link rel="stylesheet" href="./create-editor.css?v=20261202-editor22"></head>
+<link rel="stylesheet" href="./chat-composer.css?v=20261201-focus4"><link rel="stylesheet" href="./brand-experience.css?v=brand7"><link rel="icon" type="image/png" sizes="48x48" href="./assets/brand/favicon-48.png?v=c3ui11"><link rel="apple-touch-icon" sizes="180x180" href="./assets/brand/apple-touch-icon.png?v=c3ui11"><link rel="manifest" href="./manifest.json?v=c3ui11"><link rel="canonical" href="https://withwind.cn/create.html"><meta property="og:site_name" content="隨風 Withwind"><meta property="og:type" content="website"><meta property="og:url" content="https://withwind.cn/create.html"><meta property="og:image" content="https://withwind.cn/assets/brand/icon-512.png"><meta property="og:image:alt" content="隨風 C3 流线字印"><meta name="robots" content="noindex,follow"><link rel="stylesheet" href="./theme-picker.css?v=20261201-c3ui11"><link rel="stylesheet" href="./theme.css?v=20261201-rea18"><link rel="stylesheet" href="./loader-effects.css?v=20261201-load12"><link rel="stylesheet" href="./page-loader.css?v=20261201-load12"><link rel="stylesheet" href="./site-consent.css?v=20261201-load12"><link rel="stylesheet" href="./create-background.css?v=20261201-load12"><link rel="stylesheet" href="./workbench-editor.css?v=20261202-editor22"><link rel="stylesheet" href="./create-editor.css?v=20261202-editor22"><link rel="stylesheet" href="./create-files.css?v=20261202-workspace23"></head>
 <body class="app-body create-body"><div id="page-loader" role="status" aria-label="页面加载中"><div class="loader-stage"><div id="page-loader-effects" aria-hidden="true"></div><div class="loader-fallback" aria-hidden="true"><svg class="fallback-ring" viewBox="0 0 260 260"><defs><path id="loader-ring-path" d="M130 24a106 106 0 1 1 0 212a106 106 0 1 1 0-212"/></defs><text fill="currentColor" font-family="monospace" font-size="13" textLength="650" lengthAdjust="spacing"><textPath href="#loader-ring-path">suifeng · create · skill · </textPath></text></svg><span class="loader-fallback-logo"><svg class="planet-logo wind-logo c3-logo" viewBox="85 90 610 610" aria-hidden="true" fill="currentColor"><path class="c3-flow" d="M138 506C138 482 155 451 177 421C227 351 306 285 378 287C422 285 452 294 488 288C556 278 613 246 620 184C620 178 624 182 628 190C645 218 647 244 637 271C625 307 596 340 551 353C512 365 474 358 436 354C397 350 369 357 337 374C299 395 266 429 245 470C228 504 222 530 199 543C178 555 151 550 142 531C138 523 137 515 138 506Z"/><path class="c3-plane" d="M379 512L449 440Q464 425 481 425H594L539 487Q521 512 500 512H379Z"/></svg></span></div></div></div>
   <div class="app-page">
     <header class="topbar" id="shell-header"></header>
@@ -20,8 +20,8 @@
       <section class="page-head create-head">
         <div class="create-head-copy">
           <p class="eyebrow">CREATE / 做点自己的东西</p>
-          <h1>创建技能</h1>
-          <p>编写代码或 SKILL.md，也可以让右侧 AI 直接构建，草稿保存在个人文件中</p>
+          <h1>代码工作区</h1>
+          <p>打开或新建文件开始编辑 · AI 协作 · 隔离运行</p>
           <p class="head-note">MODULE 04 / CREATE<br>SUBMIT · 2 COPIES</p>
         </div>
         <div class="recog-card" id="recog-card">
@@ -47,11 +47,7 @@
       <div class="create-grid">
         <section class="editor-card" aria-label="技能代码编辑器">
           <div class="editor-top">
-            <div class="mode-switch" role="group" aria-label="创建模式">
-              <button type="button" data-mode="code" class="active">写代码</button>
-              <button type="button" data-mode="skillmd">写 SKILL.md</button>
-            </div>
-            <input class="field-input name-field" id="skill-name" placeholder="skill-name（字母、数字、- 和 _）" aria-label="技能名称" spellcheck="false">
+            <input class="field-input name-field" id="skill-name" placeholder="skill-name（字母、数字、- 和 _）" aria-label="文件名称" readonly spellcheck="false">
             <label class="lang-select">
               <span class="sr-only">运行环境</span>
               <select id="language" aria-label="运行环境"></select>
@@ -120,6 +116,6 @@
     </main>
   </div>
   <div id="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="./create.js?v=20261202-editor22"></script>
-<script type="module" src="./create-background.js?v=20261201-load12"></script></body>
+  <script type="module" src="./create.js?v=20261202-workspace23"></script>
+<script type="module" src="./create-background.js?v=20261202-workspace23"></script></body>
 </html>

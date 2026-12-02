@@ -1,11 +1,11 @@
-import {bindAccountTheme} from './theme-account.js?v=20261201-res8';
-import {sandbox} from './sandbox.js?v=20261201-nav5';
+import {bindAccountTheme} from './theme-account.js?v=20261202-workspace23';
+import {sandbox} from './sandbox.js?v=20261202-workspace23';
 /* ── 独立页统一外壳：与首页/技能库同一套顶栏 ───────────────────── */
 
-import {navHTML, bindNav, bindAccountButton, requireSession} from './nav.js?v=20261201-nav5';
-import {displayName, getSession} from './sandbox.js?v=20261201-nav5';
+import {navHTML, bindNav, bindAccountButton, requireSession} from './nav.js?v=20261202-workspace23';
+import {displayName, getSession} from './sandbox.js?v=20261202-workspace23';
 
-import {windLogo} from './brand.js?v=20261201-c3ui11';
+import {windLogo} from './brand.js?v=20261202-workspace23';
 export const planetLogo=windLogo;
 
 export function mountShell(active) {

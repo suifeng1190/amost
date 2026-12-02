@@ -1,4 +1,4 @@
-import {api} from './auth-client.js?v=20261201-nav5';
+import {api} from './auth-client.js?v=20261202-workspace23';
 export function inTrash(items,node){const seen=new Set();while(node){if(node.deletedAt)return true;if(seen.has(node.id))return true;seen.add(node.id);node=items.find(x=>x.id===node.parent);}return false;}
 export function rootSelection(items,ids){const set=new Set(ids);return items.filter(n=>set.has(n.id)).filter(n=>{let p=items.find(x=>x.id===n.parent);const seen=new Set();while(p){if(set.has(p.id))return false;if(seen.has(p.id))return false;seen.add(p.id);p=items.find(x=>x.id===p.parent);}return true;}).map(n=>n.id);}
 export class DraftboxClient{
