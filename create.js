@@ -1,4 +1,4 @@
-import {mountFileWorkspace} from './create-files.js?v=20261202-workspace23';
+import {mountFileWorkspace} from './create-files.js?v=20261202-workspace24';
 import {enableCodeEditor} from './create-editor.js?v=20261202-workspace23';
 import {runOpenClaw} from './openclaw-client.js?v=20261202-workspace23';
 /* ── 创建页：写代码 → suifeng 识别 → 两份产物 ───────────────────── */
@@ -115,7 +115,7 @@ function init() {
   $('#submit').onclick = submit;
   $('#download-workspace').onclick = downloadWorkspace;
   bindWorkspace();
-  fileWorkspace=mountFileWorkspace({host:$('.editor-card'),read:()=>draftDocument(state),activate:doc=>replaceDocument({...doc,mode:'code'},{saved:true}),editorReady:()=>codeEditor,toast,storage:sandbox,confirmLeave:confirmSave});
+  fileWorkspace=mountFileWorkspace({host:$('.editor-card'),read:()=>draftDocument(state),activate:(doc,meta)=>{replaceDocument({...doc,mode:'code'},{saved:true});if(meta?.dirty){savedSnapshot=JSON.stringify({...draftDocument(doc),code:meta.savedText??''});recoveredDirty=true;updateMeta();}},editorReady:()=>codeEditor,toast,storage:sandbox,confirmLeave:confirmSave});
 
   analyzeNow();
   updateMeta();
@@ -244,7 +244,7 @@ function updateMeta() {
   const text = currentText();
   const lines = text ? text.split(/\r?\n/).length : 0;
   const bytes = new Blob([text]).size;
-  $('#editor-meta').textContent = `${lines} 行 · ${bytes} B · ${isDirty()?'有未保存更改':'已保存'}`;
+  $('#editor-meta').textContent = `${lines} 行 · ${bytes} B · ${isDirty()?'有未保存更改':'内容未更改'}`;
   $('#editor-meta').dataset.dirty=String(isDirty());
 }
 
