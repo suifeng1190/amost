@@ -9,7 +9,7 @@ import {api} from './auth-client.js?v=20261202-workspace23';
 import {requireSession, escapeHTML, toast} from './nav.js?v=20261202-workspace23';
 import {sandbox, getSession, displayName} from './sandbox.js?v=20261202-workspace23';
 import {chat, CONNECTORS, callRemote} from './suifeng.js?v=20261202-workspace23';
-import {mountComposer} from './chat-composer.js?v=20261202-workspace23';
+import {mountComposer} from './chat-composer.js?v=20261202-ai26';
 import {activeConnection,remoteProblem,connectionLabel,attachmentContent} from './chat-model.js?v=20261202-workspace23';
 import {renderChatText} from './chat-message.js?v=20261202-workspace23';
 
@@ -151,7 +151,7 @@ function handleChip(chip) {
 /* ── 发送与回答 ───────────────────────────────────────────── */
 
 function bindComposer() {
-  composer=mountComposer({form:$('#composer'),input:$('#composer-input'),onSubmit:send,getConnection:currentConnection});
+  composer=mountComposer({form:$('#composer'),input:$('#composer-input'),onSubmit:send,getConnection:currentConnection,getConnections:()=>state.connections,onSelectConnection:id=>{if(state.busy)return;state.activeId=id;saveConnections();renderStatus();toast('已切换到 '+connectionLabel(currentConnection()));}});
 }
 
 async function send(text) {
@@ -343,6 +343,7 @@ function renderConnectorList() {
   }
 
   function openMenu() {
+    syncFromState();
     menu.dataset.state = 'open';
     trigger.setAttribute('aria-expanded', 'true');
     if (chosen >= 0) movePill(chosen);

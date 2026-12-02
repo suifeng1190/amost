@@ -1,7 +1,7 @@
 import {mountShell} from './shell.js?v=20261202-workspace23';
-import {chapters} from './help-data.js?v=20261202-workspace23';
+import {chapters} from './help-data.js?v=20261202-guide26';
 import {footerHTML} from './brand.js?v=20261202-workspace23';
-import {mountHelpRing,mountLineSidebar} from './help-motion.js?v=20261202-workspace23';
+import {mountHelpRing,mountLineSidebar} from './help-motion.js?v=20261202-help26';
 mountShell('help');document.body.insertAdjacentHTML('beforeend',footerHTML());
 const $=id=>document.getElementById(id),content=$('help-content'),nav=$('help-nav'),template='问题标题：\n页面地址：\n发生时间：\n系统与浏览器版本：\n复现步骤：\n期待的结果：\n实际的结果与报错：\n截图或无隐私的最小示例：\n\n请移除密码、验证码、API Key、Cookie 与登录令牌';
 let topic=null,question=0,query='',disposeSidebar=()=>{};
@@ -10,8 +10,8 @@ async function copy(text,button){try{await navigator.clipboard.writeText(text);b
 function answer(c,index){
   topic=c.id;question=index;$('help-topic-select').value=topic;const r=c.items[index];content.replaceChildren();content.append(node('p',c.title,'eyebrow'),node('h1',r.q),node('p',r.a,'help-answer-copy'));
   if(r.code){const wrap=node('div',null,'help-code'),pre=node('pre'),code=node('code',r.code),b=node('button','复制','help-copy');b.type='button';b.setAttribute('aria-label','复制'+r.q);b.onclick=()=>copy(r.code,b);pre.append(code);wrap.append(b,pre);content.append(wrap);}
-  if(r.template){const b=node('button','复制反馈模板','help-copy');b.type='button';b.onclick=()=>copy(template,b);content.append(b);}
-  if(r.links){const links=node('div',null,'help-links');for(const [label,url]of r.links){const a=node('a',label+' ↗');a.href=url;if(url.startsWith('https://')){a.target='_blank';a.rel='noopener noreferrer';}links.append(a);}content.append(links);}
+  if(r.template){const b=node('button','复制反馈模板','help-copy');b.type='button';b.onclick=()=>copy(typeof r.template==='string'?r.template:template,b);content.append(b);}
+  if(r.links){const links=node('div',null,'help-links');for(const [label,url]of r.links){const a=node('a',label+' ↗');a.href=url;if(url==='#connect-mcp')a.onclick=async event=>{event.preventDefault();const{openMCP}=await import('./mcp-connect.js?v=20261202-guide26');openMCP();};if(url.startsWith('https://')){a.target='_blank';a.rel='noopener noreferrer';}links.append(a);}content.append(links);}
   const related=node('div',null,'help-related'),previous=node('button','← 上一个问题'),next=node('button','下一个问题 →');previous.disabled=index===0;next.disabled=index===c.items.length-1;previous.onclick=()=>navigate(c.id,index-1);next.onclick=()=>navigate(c.id,index+1);related.append(previous,next);content.append(related);content.setAttribute('aria-label',r.q);
   for(const b of nav.querySelectorAll('button'))b.setAttribute('aria-current',b.dataset.topic===c.id&&Number(b.dataset.question)===index?'page':'false');
 }

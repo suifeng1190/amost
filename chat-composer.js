@@ -1,4 +1,5 @@
 import JSZip from './vendor/zip.js';
+import {mountChatModelPicker} from './chat-model-picker.js?v=20261202-ai26';
 import {listFiles,fileBlob} from './auth-client.js?v=20261202-workspace23';
 import {toast} from './nav.js?v=20261202-workspace23';
 import {connectionLabel} from './chat-model.js?v=20261202-workspace23';
@@ -43,7 +44,7 @@ export async function readAttachment(file){
   return {id:crypto.randomUUID(),name,...data};
 }
 
-export function mountComposer({form,input,onSubmit,getConnection}){
+export function mountComposer({form,input,onSubmit,getConnection,getConnections=()=>sandbox.read('agent.connections',[]),onSelectConnection}){
   let attachments=[],reading=0,busy=false,controller=null;
   const draftKey=form.id==='composer'?'agent.input-draft':'create.input-draft';
   const savedInput=sandbox.read(draftKey,'');if(typeof savedInput==='string')input.value=savedInput;
@@ -53,7 +54,7 @@ export function mountComposer({form,input,onSubmit,getConnection}){
   const tray=document.createElement('div');tray.className='chat-attachments';tray.setAttribute('aria-live','polite');
   const tools=document.createElement('div');tools.className='chat-composer-tools';
   const plus=document.createElement('button');plus.type='button';plus.className='chat-add';plus.textContent='+';plus.setAttribute('aria-label','添加文件或技能');plus.setAttribute('aria-expanded','false');
-  const model=document.createElement('span');model.className='chat-model-label';
+  const model=document.createElement('span');model.className='chat-model-label chat-model-picker-host';let modelPicker=null;
   const status=document.createElement('span');status.className='chat-composer-status';status.setAttribute('role','status');
   const stop=document.createElement('button');stop.type='button';stop.className='chat-stop';stop.setAttribute('aria-label','停止生成');stop.title='停止生成';stop.innerHTML='<span></span>';stop.hidden=true;
   send.className='chat-send';send.setAttribute('aria-label','发送');send.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5m-6 6 6-6 6 6"/></svg>';
@@ -61,9 +62,11 @@ export function mountComposer({form,input,onSubmit,getConnection}){
   for(const [label,action]of [['上传文件','local'],['添加技能','skill'],['个人文件','vault']]){const b=document.createElement('button');b.type='button';b.textContent=label;b.dataset.attachAction=action;menu.append(b);}
   const picker=document.createElement('input');picker.type='file';picker.multiple=true;picker.hidden=true;picker.setAttribute('aria-label','聊天附件');
   tools.append(plus,status,model,send,stop);form.prepend(tray);form.append(tools,menu,picker);
+  const options=()=>[{value:'local:suifeng',label:'suifeng · OpenClaw',tag:'自托管'},...getConnections().filter(c=>c&&typeof c.id==='string').filter((c,i,all)=>all.findIndex(x=>x.id===c.id)===i).map(c=>({value:'connection:'+c.id,label:connectionLabel(c),tag:c.mode==='plugin'?'插件':'API'})),{value:'action:manage',label:'接入 / 管理 AI ↗',tag:'设置'}];
+  modelPicker=mountChatModelPicker(model,{getOptions:options,getValue:()=>getConnection()?'connection:'+getConnection().id:'local:suifeng',onChange:value=>{if(busy||!onSelectConnection)return;onSelectConnection(value.startsWith('connection:')?value.slice(11):'');render();},onManage:()=>{if(!busy)window.open('./agent.html','_blank','noopener');}});
   function render(){
     tray.replaceChildren();for(const item of attachments){const chip=document.createElement('span');chip.className='chat-attachment';chip.title=item.excerpt?'内容已节选':item.name;if(item.image){const img=document.createElement('img');img.src=item.image;img.alt='';chip.append(img);}const name=document.createElement('span');name.textContent=item.name+(item.excerpt?' · 已节选':'');const remove=document.createElement('button');remove.type='button';remove.textContent='×';remove.setAttribute('aria-label','移除 '+item.name);remove.onclick=()=>{attachments=attachments.filter(a=>a!==item);render();};chip.append(name,remove);tray.append(chip);}
-    status.textContent=reading?'正在读取附件…':busy?'正在生成…':'';model.textContent=connectionLabel(getConnection());model.title=model.textContent;
+    status.textContent=reading?'正在读取附件…':busy?'正在生成…':'';model.title=connectionLabel(getConnection());modelPicker?.refresh(busy);
     send.hidden=busy;stop.hidden=!busy;send.disabled=reading>0;plus.disabled=busy;input.disabled=false;
   }
   async function add(file){if(attachments.length>=5)throw Error('每条消息最多 5 个附件');const item=await readAttachment(file);if(attachments.length>=5)throw Error('每条消息最多 5 个附件');if(attachments.filter(a=>a.image).length+(item.image?1:0)>2)throw Error('每条消息最多 2 张图片');if(attachments.reduce((s,a)=>s+(a.text?.length||0),0)+(item.text?.length||0)>65000)throw Error('附件文本总计不能超过 65000 字符，请拆成多次发送');attachments.push(item);render();}

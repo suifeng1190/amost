@@ -10,7 +10,7 @@ import {mountShell} from './shell.js?v=20261202-workspace23';
 import {requireSession, escapeHTML, toast} from './nav.js?v=20261202-workspace23';
 import {sandbox, getSession, displayName} from './sandbox.js?v=20261202-workspace23';
 import {LANGUAGES as BASE_LANGUAGES, STARTERS, analyzeCode, analyzeSkillMd, skillMdTemplate, packageEntries, vscodeScaffold, chat, callRemote} from './suifeng.js?v=20261202-workspace23';
-import {mountComposer} from './chat-composer.js?v=20261202-workspace23';
+import {mountComposer} from './chat-composer.js?v=20261202-ai26';
 import {activeConnection,remoteProblem,connectionLabel,attachmentContent} from './chat-model.js?v=20261202-workspace23';
 import {renderChatText} from './chat-message.js?v=20261202-workspace23';
 
@@ -489,28 +489,25 @@ function initCreateAgent() {
   }
 }
 
+function refreshCreateConnection(){
+  caConn=activeConnection(sandbox.read('agent.connections',[]),sandbox.read('agent.active',''));
+  if($('#ca-name'))$('#ca-name').textContent=caConn?.name||'suifeng';
+  if($('#ca-status'))$('#ca-status').textContent=connectionLabel(caConn);
+  $('#ca-dot')?.classList.toggle('remote',!!caConn);caComposer?.refresh();
+}
 function initCreateAgentInner() {
-  const links = sandbox.read('agent.connections', []);
-  const activeId = sandbox.read('agent.active', '');
-  caConn = activeConnection(links,activeId);
-  const name = caConn ? caConn.name : 'suifeng';
-  const nameEl = $('#ca-name');
-  const statusEl = $('#ca-status');
-  const dot = $('#ca-dot');
-  if (nameEl) nameEl.textContent = name;
-  if (statusEl) statusEl.textContent = (caConn?connectionLabel(caConn):'suifeng · OpenClaw');
-  if (dot && caConn) dot.classList.add('remote');
-
+  refreshCreateConnection();
   renderCA();
   if (!caState.messages.length) {
     pushCA('note', caConn
       ? `提问使用 ${(caConn?connectionLabel(caConn):'suifeng · OpenClaw')}，代码识别由站内规则完成。`
-      : '本地引擎待命：识别与提问都在浏览器里完成。要换更强的模型，去 Agent 页选择。');
+      : '本地引擎待命：识别与提问都在浏览器里完成。要换更强的模型，可以从输入栏右下角切换，或接入自己的模型。');
   }
 
   const form = $('#ca-form');
-  if(form)caComposer=mountComposer({form,input:$('#ca-input'),onSubmit:onSubmitCA,getConnection:()=>caConn});
+  if(form)caComposer=mountComposer({form,input:$('#ca-input'),onSubmit:onSubmitCA,getConnection:()=>caConn,getConnections:()=>sandbox.read('agent.connections',[]),onSelectConnection:id=>{if(caState.busy)return;sandbox.write('agent.active',id);refreshCreateConnection();toast('已切换到 '+connectionLabel(caConn));}});
   const handoff=sandbox.read('suifeng.handoff',null);if(handoff?.text&&Date.now()-handoff.at<1800000){$('#ca-input').value=handoff.text;sandbox.write('suifeng.handoff',null);}
+  window.addEventListener('focus',async()=>{if(caState.busy||!await sandbox.flush())return;try{const{prefs}=await api('me');if(caState.busy||!prefs)return;if(Array.isArray(prefs['agent.connections']))sandbox.write('agent.connections',prefs['agent.connections']);if(typeof prefs['agent.active']==='string')sandbox.write('agent.active',prefs['agent.active']);refreshCreateConnection();}catch{}});
   caReady = true;
   if (record) noteRecognition(record);
 }

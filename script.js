@@ -1,4 +1,4 @@
-import {openMCP} from './mcp-connect.js?v=20261202-workspace23';
+import {openMCP} from './mcp-connect.js?v=20261202-guide26';
 import {downloadRegistrySkill} from './registry-download.js?v=20261202-workspace23';
 import {loadSkillCollections,appendCollectionSidebar,collectionFilter,collectionLabel} from './collection-sidebar.js?v=20261202-workspace23';
 import {bindAccountTheme} from './theme-account.js?v=20261202-workspace23';

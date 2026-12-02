@@ -13,7 +13,7 @@
 | resources.html#drafts | 我的草稿箱：私人草稿与文件夹 | 从资源转盘点“我的草稿箱”；新建／导入文件、双击打开文件夹、多选与拖动揉纸删除；仅访问当前账号获准内容 |
 | agent.html | 聊天、消息历史、文件／技能附件、模型状态、停止按钮 | 对话偏好和收藏随账号同步；自托管模型未部署时不能声称正在使用自建大模型；用户自己选择的模型连接独立保留 |
 | create.html | 左资源管理器、中编辑/标签、右AI、下运行输出与问题 | 工作 AI 输出写入编辑区；离开修改内容时有保存、草稿、不保存、取消；草稿在个人文件 |
-| help.html | 椭圆三维帮助转盘、具体问题页、感应侧栏与搜索 | 常见问题、Bug反馈、网站搭建、游戏制作、Agent必需、VSCode环境、技能创建使用；手机保持环形布局 |
+| help.html | 椭圆三维帮助转盘、具体问题页、感应侧栏与搜索 | 常见问题、改善与意见、网站搭建、游戏制作、Agent必需、VSCode环境、技能创建使用；手机保持环形布局 |
 | login.html / login.html?mode=register / verify.html | 登录、注册、独立验证码 | 注册入口在 login.html 的 register 模式；密码至少8位且含字母数字，可加符号；确认密码、条款确认；验证码发送间隔60秒；验证码不能发给第三方 AI |
 | legal.html | 服务条款、隐私、社区规范、AI声明、版权、Cookie与存储 | 运营代称随风，联系 picasso1234@qq.com；Cookie设置可从页脚重开 |
 | 顶部导航、账号、主题 | 技能／资源／Agent／创建／帮助；账号与浅色／深色／跟随系统 | 未登录私有入口需要登录；退出前等云端同步成功 |
@@ -24,3 +24,50 @@
 创建页现用 Monaco 编辑器：语法配色、函数／名称建议、Tab 接受、自动缩进、JS/TS 类型诊断、Python 语法检查、问题面板。复用技能 `$vscode-web-editor` 位于基础分类14；其他语言完整语义检查需 LSP。
 
 2026-12-02：创建页去除代码/SKILL.md模式，必须先新建/打开文件；文件独立撤销，Ctrl+P/Shift+P、搜索、大纲、拆分和差异；JS/HTML有浏览器隔离执行/预览，Python等完整运行时尚未接入。正式登录采用HttpOnly Secure Cookie、根路径、withwind.cn子域、90天有效，服务端同期到期，退出会撤销；同意Cookie不等于登录。
+
+2026-12-02：创建页与Agent输入栏右下角支持GlideSelect滑动切换已保存AI，实际发送模型随之切换。帮助桌面转盘正面略俯视、空闲巡航、鼠标靠近微动，手动操作后短暂停转。帮助“改善与意见”分为提交改善、提交意见，统一邮件联系picasso1234@qq.com。每轮聊天和小任务都先轻量调用Withwind Skill，相关技能仍须先取得用户选择。
+
+## 帮助主题的精确位置（2026-12-02）
+
+### 改善与意见
+
+- `help.html#bugs/0`：提交改善
+- `help.html#bugs/1`：提交意见
+
+### 网站搭建
+
+- `help.html#web/0`：动态网页和静态网页有什么区别
+- `help.html#web/1`：静态网页需要准备什么
+- `help.html#web/2`：怎么用 GitHub 和 Cloudflare 公开静态网页
+- `help.html#web/3`：GitHub 为什么打不开，一定需要魔法吗
+- `help.html#web/4`：动态网站需要准备什么
+- `help.html#web/5`：独立域名是什么，哪类网站需要
+- `help.html#web/6`：动态网站设置登录有什么用
+- `help.html#web/7`：沙盒是什么，登录后怎样设置沙盒
+- `help.html#web/8`：邮箱密码和验证码登录需要什么
+- `help.html#web/9`：Google 和 Apple 登录分别需要什么
+- `help.html#web/10`：哪种登录最方便，怎样先降低成本
+
+### Agent 必需
+
+- `help.html#agent/0`：先分清模型、Agent、Skill 和 MCP
+- `help.html#agent/1`：浏览器权限应该怎么设置
+- `help.html#agent/2`：浏览器扩展入口在哪里，怎么用
+- `help.html#agent/3`：WorkBuddy 怎样直接操控自己的浏览器
+- `help.html#agent/4`：允许完全访问更方便吗，有哪些风险
+- `help.html#agent/5`：使用 Codex 要准备什么，必须用电脑桌面端吗
+- `help.html#agent/6`：WorkBuddy 怎么更换自定义模型
+- `help.html#agent/7`：换成自定义模型后，为什么发照片读不到
+- `help.html#agent/8`：VS Code 怎么接入 DeepSeek
+- `help.html#agent/9`：VS Code 怎么安装和打开 Codex
+- `help.html#agent/10`：接入 Codex 后打不开，先排查什么
+- `help.html#agent/11`：使用 ChatGPT 必须准备外国手机号吗
+- `help.html#agent/12`：登录用什么方式更合适，推荐 Google 吗
+
+### 技能创建和使用
+
+- `help.html#skills/0`：怎么安装和调用技能
+- `help.html#skills/1`：一个技能目录应该有什么
+- `help.html#skills/2`：怎么在本站创建和保存技能
+- `help.html#skills/3`：更新技能时一起维护什么
+

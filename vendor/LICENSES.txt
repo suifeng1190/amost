@@ -1183,7 +1183,7 @@ SOFTWARE.
 
 ---
 React Bits GlideSelect — Copyright (c) 2026 David Haz
-Used within the Withwind website theme control, not redistributed as a component package
+Used within the Withwind website theme and chat model controls, not redistributed as a component package
 MIT + Commons Clause License Condition v1.0
 
 Copyright (c) 2026 David Haz
