@@ -200,3 +200,12 @@ password-visibility.js 为登录、注册新密码和确认密码提供独立的
 assets/game-tutorials保存3份许可保留的美术ZIP和本站原创Godot灰盒练习（本机Godot4.7.2 headless验证落地、移动、跳跃通过）；素材ZIP不是完整可运行Demo。REA实际分析官方网页导出的HTML/JS启动层，局限和Evidence ID保存在analysis.md/rea-summary.json，不将WASM玩法或未知语义声称已恢复。
 
 新增自有技能vscode-environment-setup：语言与版本选择、只读环境检测、按语言安装路径、扩展与项目配置、运行和断点验证；267项基础技能，去重总数88,819。网页下载生成包含全部4份自有技能文件的ZIP，桌面本体、单包、双说明书、整包与MCP目录同步。
+
+
+## Agent 千问与创建页自带模型（2026-12-02）
+
+Agent页固定通过已登录云端接口site-ai/chat调用站点千问，不再受个人agent.active控制；千问密钥只放amost-files Worker Secret QWEN_API_KEY（兼容北京默认域名）。可选服务端变量QWEN_MODEL（默认qwen-plus）、QWEN_BASE_URL（须与密钥地域一致）。status只报告配置存在，不假装已经验证上游调用。无密钥时明确503，绝不回退成本地回答并冒充千问。纯文本模型暂不接收图片。
+
+创建页只使用用户自己的API或正式授权接入，不调用站点千问或自托管兜底。新建model-connect.html管理个人接入，create.active与旧agent.active隔离；保留旧连接迁移。支持OpenRouter官方OAuth PKCE S256，state、当前账号、10分钟时效校验，回调后移除URL code；建议的授权额度5美元、90天有效，用户在提供商页面可改。账号登录与消费版订阅不自动变成模型API权限；第三方真实授权与付费实测需用户自己的账户完成。API密钥保存在当前账号私有设置，请求通过现有代理转发；不写公开仓库，不将站点Secret返回客户端。
+
+部署前对files D1执行CREATE TABLE IF NOT EXISTS site_ai_usage(account TEXT NOT NULL,day TEXT NOT NULL,calls INTEGER NOT NULL DEFAULT 0,PRIMARY KEY(account,day));。默认按北京时间每账号50请求/日、站点500请求/日，失败尝试也计入请求次数；QWEN_DAILY_LIMIT/QWEN_SITE_DAILY_LIMIT可调。计数使用D1条件更新，另复用每分钟12次限制，输出最多2048 tokens。用户模型走model/chat与自己的额度。原有账号、上传、偏好、90天Cookie不改动。

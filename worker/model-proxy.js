@@ -1,4 +1,4 @@
-const ALLOWED=new Set(['api.deepseek.com','api.openai.com','api.moonshot.cn','api.moonshot.ai','dashscope.aliyuncs.com','api.siliconflow.cn','open.bigmodel.cn','api.hunyuan.cloud.tencent.com','qianfan.baidubce.com','ark.cn-beijing.volces.com']);
+const ALLOWED=new Set(['api.deepseek.com','api.openai.com','api.moonshot.cn','api.moonshot.ai','dashscope.aliyuncs.com','dashscope-intl.aliyuncs.com','openrouter.ai','api.siliconflow.cn','open.bigmodel.cn','api.hunyuan.cloud.tencent.com','qianfan.baidubce.com','ark.cn-beijing.volces.com']);
 function validContent(message){
   if(typeof message.content==='string')return true;
   if(message.role!=='user'||!Array.isArray(message.content)||!message.content.length||message.content.length>4)return false;
@@ -9,7 +9,7 @@ export async function modelProxy(request,env,account){
   const raw=await request.text();if(new TextEncoder().encode(raw).length>1048576)return new Response(JSON.stringify({message:'对话内容过长，请减少附件或另开对话'}),{status:413});
   let b;try{b=JSON.parse(raw);}catch{return new Response(JSON.stringify({message:'请求格式有误'}),{status:400});}
   let url;try{url=new URL(b.endpoint);}catch{return new Response(JSON.stringify({message:'接口地址有误'}),{status:400});}
-  if(url.protocol!=='https:'||!ALLOWED.has(url.hostname)||url.port||url.username||url.password||url.search||url.hash)return new Response(JSON.stringify({message:'请选择支持的官方 HTTPS 接口，暂不支持自定义代理域名'}),{status:400});
+  if(url.protocol!=='https:'||!(ALLOWED.has(url.hostname)||/^[a-zA-Z0-9-]+\.(?:cn-beijing|ap-southeast-1|us-east-1|ap-northeast-1)\.maas\.aliyuncs\.com$/.test(url.hostname))||url.port||url.username||url.password||url.search||url.hash)return new Response(JSON.stringify({message:'请选择支持的官方 HTTPS 接口，暂不支持自定义代理域名'}),{status:400});
   if(typeof b.key!=='string'||b.key.length>512||!b.key||typeof b.model!=='string'||b.model.length>160||!b.model||!Array.isArray(b.messages)||!b.messages.length||b.messages.length>24||b.messages.some(m=>!m||!['system','user','assistant'].includes(m.role)||!validContent(m)))return new Response(JSON.stringify({message:'模型、密钥或消息格式有误'}),{status:400});
   const minute=Math.floor(Date.now()/60000),rateKey='model-rate:'+account+':'+minute;
   const n=Number(await env.DATA.get(rateKey)||0);if(n>=12)return new Response(JSON.stringify({message:'请求过于频繁，请稍后重试'}),{status:429});

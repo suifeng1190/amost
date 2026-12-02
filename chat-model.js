@@ -7,6 +7,7 @@ export function activeConnection(connections,id){
 }
 export function remoteProblem(conn){
   if(!conn)return '';
+  if(conn.mode==='site')return '';
   if(conn.mode==='plugin')return '这个接入是客户端插件，不能在网页中调用，请选择 API 模型';
   if(!conn.compatible)return '当前接口不是 OpenAI 兼容协议，请选择兼容 API';
   if(!conn.endpoint||!conn.model||!conn.key)return '模型配置不完整，请填写接口、模型和密钥';

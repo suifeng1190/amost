@@ -11,8 +11,8 @@
 | 基础技能分类 14—15 | 网页交互与组件、暴力拆解技能 | magnetic-button、install、withwind-skill；REA 用于分析与调试，实际引擎需要单独配置 |
 | resources.html | 资源转盘 | 我的草稿箱、魔法链接、通用网站、通用软件、购买渠道、游戏 MOD；滚轮／拖动选择，点卡片打开 |
 | resources.html#drafts | 我的草稿箱：私人草稿与文件夹 | 从资源转盘点“我的草稿箱”；新建／导入文件、双击打开文件夹、多选与拖动揉纸删除；仅访问当前账号获准内容 |
-| agent.html | 聊天、消息历史、文件／技能附件、模型状态、停止按钮 | 对话偏好和收藏随账号同步；自托管模型未部署时不能声称正在使用自建大模型；用户自己选择的模型连接独立保留 |
-| create.html | 左资源管理器、中编辑/标签、右AI、下运行输出与问题 | 工作 AI 输出写入编辑区；离开修改内容时有保存、草稿、不保存、取消；草稿在个人文件 |
+| agent.html | 聊天、消息历史、文件／技能附件、模型状态、停止按钮 | Agent固定由云端千问提供能力，密钥未配置时明确提示；用户个人模型用于创建页，连接独立保留 |
+| create.html | 左资源管理器、中编辑/标签、右AI、下运行输出与问题 | 工作AI须先通过model-connect.html接入自己的API或OpenRouter官方授权；不使用站点千问兜底；输出写入编辑区，保留保存/草稿/取消和个人文件 |
 | help.html | 椭圆三维帮助转盘、具体问题页、感应侧栏与搜索 | 常见问题、改善与意见、网站搭建、游戏制作、Agent必需、VSCode环境、技能创建使用；手机保持环形布局 |
 | login.html / login.html?mode=register / verify.html | 登录、注册、独立验证码 | 注册入口在 login.html 的 register 模式；密码至少8位且含字母数字，可加符号；确认密码、条款确认；验证码发送间隔60秒；验证码不能发给第三方 AI |
 | legal.html | 服务条款、隐私、社区规范、AI声明、版权、Cookie与存储 | 运营代称随风，联系 picasso1234@qq.com；Cookie设置可从页脚重开 |
@@ -134,3 +134,5 @@
 - `help.html#game3d/11`：Saltine.games：1.4MB 与高画质怎样核实
 - `help.html#game3d/12`：3D 发布与性能：把结果测出来
 
+
+2026-12-02模型接入：`model-connect.html`保存用户API或OpenRouter OAuth PKCE授权；`create.active`是创建页当前模型。Agent固定调用站点千问，个人模型不会影响Agent；千问服务Secret由站长在Cloudflare配置，不返回浏览器。模型登录不是ChatGPT/Claude消费版订阅通用授权。
