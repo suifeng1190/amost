@@ -50,10 +50,10 @@ async function hmac(keyText, text) {
   return hex(await crypto.subtle.sign('HMAC', key, encoder.encode(text)));
 }
 
-async function pbkdf2(password, saltHex) {
+async function pbkdf2(password, saltHex, iterations = 100000) {
   const salt = new Uint8Array(saltHex.match(/.{2}/g).map(b => parseInt(b, 16)));
   const base = await crypto.subtle.importKey('raw', encoder.encode(password), 'PBKDF2', false, ['deriveBits']);
-  const bits = await crypto.subtle.deriveBits({name: 'PBKDF2', salt, iterations: 100000, hash: 'SHA-256'}, base, 256);
+  const bits = await crypto.subtle.deriveBits({name: 'PBKDF2', salt, iterations, hash: 'SHA-256'}, base, 256);
   return hex(bits);
 }
 
@@ -91,6 +91,14 @@ const row2user = row => (row ? {...row, tag: row.account} : null);
 
 const getUserByTag = async (env, account) => {
   const exact=await env.DB.prepare('SELECT * FROM users WHERE account = ?').bind(account).first();if(exact)return row2user(exact);
+  if(env.LEGACY_ACCOUNTS){
+    const raw=await env.LEGACY_ACCOUNTS.get('acct:'+account);
+    if(raw){
+      const legacy=JSON.parse(raw);
+      if(legacy.account===account&&/^[a-f0-9]{32}$/i.test(legacy.salt||'')&&/^[a-f0-9]{64}$/i.test(legacy.hash||'')&&(legacy.iterations||100000)===100000)
+        return {...legacy,id:null,email:legacy.channel==='email'?account:'',warnings:Number(legacy.warnings)||0,created:legacy.createdAt||Date.now(),legacy:true};
+    }
+  }
   if(!account.includes('@'))return null;
   const rows=(await env.DB.prepare('SELECT * FROM users WHERE email = ? LIMIT 2').bind(account).all()).results||[];
   if(rows.length>1)throw Object.assign(new Error('该邮箱关联多个账号，请使用账号名登录'),{status:409});
@@ -432,6 +440,13 @@ async function loginOrRegister(request, env, action) {
     if (!record || actual !== expected) throw Object.assign(new Error('账号或密码有误。'), {status: 401});
     if (record.warnings >= 3) throw Object.assign(new Error('账号已封禁，数据已冻结。'), {status: 423});
     user = record;
+    // Promote only after a verified password; never replace an existing credential.
+    if(record.legacy){
+      await env.DB.prepare('INSERT OR IGNORE INTO users(id,account,email,salt,hash,warnings,created) VALUES(?,?,?,?,?,?,?)')
+        .bind(randomHex(16),record.account,record.email,record.salt,record.hash,record.warnings,record.created).run();
+      user=row2user(await env.DB.prepare('SELECT * FROM users WHERE account = ?').bind(record.account).first());
+      if(!user||await pbkdf2(password,user.salt)!==user.hash)throw Object.assign(new Error('账号记录已更新，请重新登录。'),{status:409});
+    }
   }
 
   const token = randomToken();
