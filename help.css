@@ -28,3 +28,5 @@ html[data-theme=light] .help-sidebar{background:#f9f7f2}
 html[data-theme=dark] .help-search{background:#2c2a30}
 @media(max-width:1000px) and (min-width:701px){.help-layout{grid-template-columns:minmax(280px,320px) minmax(0,1fr);gap:24px}.help-sidebar{padding:22px 20px}#help-content{padding:26px 24px}}
 @media(max-width:700px){.help-layout{grid-template-columns:1fr;gap:24px}.help-sidebar{padding:24px 22px;max-height:min(460px,54svh)}#help-content{padding:26px 22px}#help-nav{margin-top:16px}.help-search{padding:13px 14px}.help-detail-head{flex-wrap:wrap}.help-detail-head select{max-width:100%}}
+
+.help-parent{display:inline-block;font-size:13px;color:var(--theme-accent,#71568c);margin-bottom:18px}.help-code code{background:transparent!important;color:inherit!important;text-decoration:none}.help-links a{line-height:1.9}.help-answer-copy{max-width:85ch}

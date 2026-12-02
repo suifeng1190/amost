@@ -1,0 +1,33 @@
+[
+  {
+    "name": "godot-2d-art.zip",
+    "artFiles": 31,
+    "bytes": 117772,
+    "sha256": "9f1b3ae0c3188a4f822035ef28a511211f00fc43c220a7e58cff40d91958675a",
+    "source": "https://github.com/godotengine/godot-demo-projects",
+    "revision": "281a99f02178db944bcddef39aa694e3bfbe354a"
+  },
+  {
+    "name": "godot-3d-art.zip",
+    "artFiles": 34,
+    "bytes": 440835,
+    "sha256": "acd57bef9e6f390c2a22952e60ccceca1051d5ae8de6cb404b97a797721f5496",
+    "source": "https://github.com/godotengine/godot-demo-projects",
+    "revision": "281a99f02178db944bcddef39aa694e3bfbe354a"
+  },
+  {
+    "name": "brackeys-2d-art.zip",
+    "artFiles": 10,
+    "bytes": 44582,
+    "sha256": "43e82d2aac116d17d44057dd16a97bd9cf5238d7dfb2f334f1d0e77702151899",
+    "source": "https://github.com/Brackeys/first-game-in-godot",
+    "revision": "388257461dbd07b1e5020270c72fca48b30c493d"
+  },
+  {
+    "name": "world-tree-practice.zip",
+    "bytes": 6078,
+    "sha256": "bc7bb85e6c00bfeec716bf86f80ce9e07216a9af56e164ef0e1c4684707edc6f",
+    "source": "Withwind original teaching exercise",
+    "files": 8
+  }
+]

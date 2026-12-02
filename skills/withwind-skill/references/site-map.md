@@ -27,7 +27,23 @@
 
 2026-12-02：创建页与Agent输入栏右下角支持GlideSelect滑动切换已保存AI，实际发送模型随之切换。帮助桌面转盘正面略俯视、空闲巡航、鼠标靠近微动，手动操作后短暂停转。帮助“改善与意见”分为提交改善、提交意见，统一邮件联系picasso1234@qq.com。每轮聊天和小任务都先轻量调用Withwind Skill，相关技能仍须先取得用户选择。
 
+新增基础技能 `$vscode-environment-setup`：语言与版本选择→只读检查→所选工具链和扩展安装→运行与断点验证。入口帮助 VS Code 环境搭建首项，中文卡片“VS Code 环境引导安装”，所有4份自有技能文件可下载。基础267项，外部去重88,552项，共88,819项。
+游戏制作有独立2D/3D子话题；素材和分析在 assets/game-tutorials/，包含许可保留的3份美术ZIP与本站原创灰盒练习。商业案例是开发者方法说明，不含商业游戏原件；Saltine包体未核实。
+
 ## 帮助主题的精确位置（2026-12-02）
+
+### 常见问题
+
+- `help.html#faq/0`：这里是怎样的网站
+- `help.html#faq/1`：怎样使用我的草稿箱
+- `help.html#faq/2`：怎么注册和登录
+- `help.html#faq/3`：验证码没收到怎么办
+- `help.html#faq/4`：收藏或对话重新登录后看不到怎么办
+- `help.html#faq/5`：为什么注册提示 PBKDF2 迭代次数错误
+- `help.html#faq/6`：技能目录和我上传的文件有什么区别
+- `help.html#faq/7`：可以上传哪些文件，限制是多少
+- `help.html#faq/8`：文件报错或者账号被冻结怎么办
+- `help.html#faq/9`：文件服务离线，或者换设备后看不到文件
 
 ### 改善与意见
 
@@ -48,6 +64,12 @@
 - `help.html#web/9`：Google 和 Apple 登录分别需要什么
 - `help.html#web/10`：哪种登录最方便，怎样先降低成本
 
+### 游戏制作
+
+- `help.html#game/0`：选择 2D 或 3D 学习路线
+- `help.html#game/1`：教程、开源 Demo 与商业案例怎么区分
+- `help.html#game/2`：想找游戏交流群，不要错过 Discord
+
 ### Agent 必需
 
 - `help.html#agent/0`：先分清模型、Agent、Skill 和 MCP
@@ -64,10 +86,51 @@
 - `help.html#agent/11`：使用 ChatGPT 必须准备外国手机号吗
 - `help.html#agent/12`：登录用什么方式更合适，推荐 Google 吗
 
+### VS Code 环境搭建
+
+- `help.html#vscode/0`：让 Agent 引导配置语言环境
+- `help.html#vscode/1`：Windows 上先安装哪些软件
+- `help.html#vscode/2`：检查环境的命令
+- `help.html#vscode/3`：怎么启动已有网页工程
+- `help.html#vscode/4`：扩展和版本管理怎么选
+
 ### 技能创建和使用
 
 - `help.html#skills/0`：怎么安装和调用技能
 - `help.html#skills/1`：一个技能目录应该有什么
 - `help.html#skills/2`：怎么在本站创建和保存技能
 - `help.html#skills/3`：更新技能时一起维护什么
+
+### 2D 游戏制作
+
+- `help.html#game2d/0`：2D 先选 Godot、Unity，还是其他引擎
+- `help.html#game2d/1`：零基础视频：按什么顺序看
+- `help.html#game2d/2`：世界树是大环境，主角是可复用的小场景
+- `help.html#game2d/3`：第一次运行前：碰撞、输入和坐标
+- `help.html#game2d/4`：人物手感：土狼时间、跳跃缓冲和短跳
+- `help.html#game2d/5`：镜头跟随：看得清前路，也不要晃
+- `help.html#game2d/6`：动画、攻击与受击：把反馈分层
+- `help.html#game2d/7`：开源拆解一：Brackeys First Game
+- `help.html#game2d/8`：开源拆解二：Godot 官方 2D Platformer
+- `help.html#game2d/9`：《死亡细胞》：3D 动画怎样变成 2D 像素帧
+- `help.html#game2d/10`：Blender 跟做：从模型输出自己的动作帧
+- `help.html#game2d/11`：《Celeste》：关卡如何教玩家，手感如何验证
+- `help.html#game2d/12`：Unity 2D 路线：同一个原型怎么搭
+- `help.html#game2d/13`：发布、资源许可与排错清单
+
+### 3D 游戏制作
+
+- `help.html#game3d/0`：3D 引擎选择：Godot、Unity、Unreal
+- `help.html#game3d/1`：3D 零基础视频与学习顺序
+- `help.html#game3d/2`：世界树遗迹：先灰盒，再做美术
+- `help.html#game3d/3`：Godot 3D 角色：相机方向移动、重力与跳跃
+- `help.html#game3d/4`：第三人称镜头：弹簧臂、防穿墙与轻跟随
+- `help.html#game3d/5`：美术流程：建模、UV、材质、骨骼与动画
+- `help.html#game3d/6`：光照与高画质：小场景也能做出层次
+- `help.html#game3d/7`：开源拆解：Godot 官方 3D Platformer
+- `help.html#game3d/8`：Unity 3D：从场景到可玩的关卡
+- `help.html#game3d/9`：Unreal 3D：Blueprint、Character 与关卡系统
+- `help.html#game3d/10`：大型游戏案例：《Fortnite》的动画生产
+- `help.html#game3d/11`：Saltine.games：1.4MB 与高画质怎样核实
+- `help.html#game3d/12`：3D 发布与性能：把结果测出来
 
