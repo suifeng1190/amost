@@ -1,7 +1,7 @@
 import {mountShell} from './shell.js?v=20261202-workspace23';
 import {chapters} from './help-data.js?v=20261203-tidewake';
 import {footerHTML} from './brand.js?v=20261202-workspace23';
-import {mountHelpRing,mountLineSidebar} from './help-motion.js?v=20261202-help26';
+import {mountLineSidebar} from './help-motion.js?v=fast-1';
 mountShell('help');document.body.insertAdjacentHTML('beforeend',footerHTML());
 const $=id=>document.getElementById(id),content=$('help-content'),nav=$('help-nav'),template='问题标题：\n页面地址：\n发生时间：\n系统与浏览器版本：\n复现步骤：\n期待的结果：\n实际的结果与报错：\n截图或无隐私的最小示例：\n\n请移除密码、验证码、API Key、Cookie 与登录令牌';
 let topic=null,question=0,query='',disposeSidebar=()=>{};
@@ -15,7 +15,7 @@ function answer(c,index){
   for(const demo of r.demos ?? (r.demo ? [r.demo] : [])){
     const card=node('a',null,'help-playable'),shot=node('img'),body=node('div',null,'help-playable-body');
     card.href=demo.href;card.target='_blank';card.rel='noopener noreferrer';card.setAttribute('aria-label','进入'+demo.title+'，在新标签页中游玩');
-    shot.src=demo.image;shot.alt=demo.alt;shot.width=1080;shot.height=648;
+    shot.loading='lazy';shot.decoding='async';shot.src=demo.image;shot.alt=demo.alt;shot.width=1080;shot.height=648;
     body.append(node('strong',demo.title),node('span','进入游戏 ↗'));card.append(shot,body);content.append(card);
   }
   if(r.code){const wrap=node('div',null,'help-code'),pre=node('pre'),code=node('code',r.code),b=node('button','复制','help-copy');b.type='button';b.setAttribute('aria-label','复制'+r.q);b.onclick=()=>copy(r.code,b);pre.append(code);wrap.append(b,pre);content.append(wrap);}
@@ -31,7 +31,15 @@ function sidebar(){
   $('help-count').textContent=matches.length+' 个问题';disposeSidebar=mountLineSidebar(nav);if(!matches.length){content.replaceChildren(node('p','没找到匹配的问题，换个关键词试试','help-empty'));return;}const chosen=matches.find(x=>x.c.id===topic&&x.index===question)||matches[0];answer(chosen.c,chosen.index);
 }
 function navigate(id,index=0,push=true){const c=chapters.find(c=>c.id===id);if(!c)return;topic=c.id;question=Math.max(0,Math.min(c.items.length-1,Number(index)||0));$('help-overview').hidden=true;$('help-panel').hidden=false;$('help-topic-select').value=topic;sidebar();if(push)history.pushState(null,'','#'+topic+'/'+routeKey(c,question));}
-function overview(push=true){topic=null;query='';$('help-search').value='';$('help-panel').hidden=true;$('help-overview').hidden=false;disposeSidebar();if(push)history.pushState(null,'',location.pathname);}
+function overview(push=true){prepareRing();topic=null;query='';$('help-search').value='';$('help-panel').hidden=true;$('help-overview').hidden=false;disposeSidebar();if(push)history.pushState(null,'',location.pathname);}
 function route(){query='';$('help-search').value='';const [id,q]=location.hash.slice(1).split('/');if(chapters.some(c=>c.id===id))navigate(id,routeIndex(id,q),false);else overview(false);}
 $('help-back').onclick=()=>overview();for(const c of chapters){const o=node('option',c.title);o.value=c.id;$('help-topic-select').append(o);}$('help-topic-select').onchange=e=>{query='';$('help-search').value='';navigate(e.target.value);};$('help-search').oninput=e=>{query=e.target.value.trim().toLowerCase();sidebar();};
-mountHelpRing($('help-ring'),chapters.filter(c=>!c.parent),c=>navigate(c.id));window.addEventListener('popstate',route);route();
+let ringTask=null;
+function prepareRing(){
+  const host=$('help-ring'), topics=chapters.filter(c=>!c.parent);
+  if(!host.children.length){for(const c of topics){const b=node('button',c.title,'help-topic-shortcut');b.onclick=()=>navigate(c.id);host.append(b);}}
+  if(ringTask||navigator.connection?.saveData)return;
+  const mount=()=>{if(topic||$('help-overview').hidden){ringTask=null;return;}ringTask=import('./help-carousel.js?v=20261202-help26').then(({mountHelpRing})=>{if(!topic)mountHelpRing(host,topics,c=>navigate(c.id));else ringTask=null;}).catch(()=>{ringTask=null;});};
+  ringTask=true;requestAnimationFrame(()=>requestAnimationFrame(mount));
+}
+window.addEventListener('popstate',route);route();

@@ -119,7 +119,16 @@ function init() {
 
   analyzeNow();
   updateMeta();
-  enableCodeEditor(codeArea,()=>state.language,()=>state.mode).then(value=>{codeEditor=value;fileWorkspace?.ready();});
+  // Keep the editable textarea available while the advanced editor downloads.
+  let editorStarted=false;
+  const startEditor=()=>{if(editorStarted)return;editorStarted=true;enableCodeEditor(codeArea,()=>state.language,()=>state.mode).then(value=>{codeEditor=value;fileWorkspace?.ready();});};
+  const card=codeArea.closest('.editor-card')||codeArea;
+  card.addEventListener('focusin',startEditor,{once:true});
+  card.addEventListener('pointerdown',startEditor,{once:true});
+  if(!navigator.connection?.saveData&&!/^(slow-2g|2g|3g)$/.test(navigator.connection?.effectiveType||'')){
+    const warm=()=>setTimeout(startEditor,1400);
+    if(document.readyState==='complete')warm();else window.addEventListener('load',warm,{once:true});
+  }
 }
 
 function schedule({save = false} = {}) {
