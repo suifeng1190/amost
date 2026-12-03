@@ -1,3 +1,4 @@
+import os
 import io
 import json
 import secrets
@@ -15,10 +16,22 @@ MARK=b'unit-test simulated scanner verdict'
 
 
 class FixtureScanner(Scanner):
+    # Hosted Windows runners may lack a registered AMSI provider. Only the
+    # injected test double uses synthetic verdicts. Local tests exercise AMSI.
+    synthetic = os.environ.get("WITHWIND_TEST_SCANNER") == "fixture"
+
+    def __enter__(self):
+        return self if self.synthetic else super().__enter__()
+
+    def __exit__(self, *args):
+        if not self.synthetic:
+            super().__exit__(*args)
+
     def check(self,name,data):
         if data==MARK: raise Detection()
         if data==b'unavailable-fixture': raise Offline()
-        super().check(name,data)
+        if not self.synthetic:
+            super().check(name,data)
 
 
 class VaultTests(unittest.TestCase):

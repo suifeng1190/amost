@@ -17,4 +17,6 @@ jobs:
       - run: python -m pip install -r service/requirements.txt
       - run: python service/test_desk_restore.py
       - run: python service/test_service.py
+        env:
+          WITHWIND_TEST_SCANNER: fixture
       - run: node --check script.js && node --check site-actions.js

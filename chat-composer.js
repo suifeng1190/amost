@@ -87,7 +87,7 @@ export function mountComposer({form,input,onSubmit,getConnection,getConnections=
           let blob,name;
           if(kind==='skill'){
             name=(row.callName||row.id)+'.zip';
-            if(row.id.startsWith('react-bits-')){const {reactBitsBlob}=await import('./react-bits-download.js?v=20261202-workspace23');blob=await reactBitsBlob(row);}
+            if(row.id.startsWith('react-bits-')){const {reactBitsBlob}=await import('./react-bits-download.js?v=access29');blob=await reactBitsBlob(row);}
             else{blob=await api('skill/'+encodeURIComponent(row.id),{binary:true});}
           }else{name=row.filename;blob=await fileBlob(row.id);}
           await add(new File([blob],name,{type:blob.type}));dialog.close();

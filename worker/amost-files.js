@@ -258,20 +258,13 @@ export default {
       if(path.startsWith('/api/member-catalog/') && request.method==='GET'){
         const file=path.slice('/api/member-catalog/'.length);
         if(!/^(catalog\.json|skill-collections\.json|react-bits-sources\.json|assets\/catalog\/oc-[0-9a-f]{12}\.json)$/.test(file))return json(404,{message:'未知资料'},cors);
-        const upstream=await fetch('https://raw.githubusercontent.com/suifeng1190/amost/main/'+file,{redirect:'error',cf:{cacheTtl:180,cacheEverything:true}});
+        const upstream=await fetch('https://raw.githubusercontent.com/suifeng1190/amost/main/'+file,{redirect:'manual',cf:{cacheTtl:180,cacheEverything:true}});
         if(!upstream.ok)return json(502,{message:'目录来源暂不可用'},cors);
         return new Response(upstream.body,{headers:{...cors,'Content-Type':'application/json','Cache-Control':'private,no-store'}});
       }
       if(path==='/api/mcp-key'||path==='/api/feedback'||path.startsWith('/api/desk/')){
         const result=await deskRoute(path,request,env,account,json,cors);
-        if(path.startsWith('/api/member-catalog/') && request.method==='GET'){
-        const file=path.slice('/api/member-catalog/'.length);
-        if(!/^(catalog\.json|skill-collections\.json|react-bits-sources\.json|assets\/catalog\/oc-[0-9a-f]{12}\.json)$/.test(file))return json(404,{message:'未知资料'},cors);
-        const upstream=await fetch('https://raw.githubusercontent.com/suifeng1190/amost/main/'+file,{redirect:'error',cf:{cacheTtl:180,cacheEverything:true}});
-        if(!upstream.ok)return json(502,{message:'目录来源暂不可用'},cors);
-        return new Response(upstream.body,{headers:{...cors,'Content-Type':'application/json','Cache-Control':'private,no-store'}});
-      }
-      if(path==='/api/mcp-key'&&result.status===201)track('mcp_issue');return result;
+        if(path==='/api/mcp-key'&&result.status===201)track('mcp_issue');return result;
       }
       if(path==='/api/library-visit'&&request.method==='POST'){track('library');return json(200,{ok:true},cors);}
       if(path==='/api/draftbox'){

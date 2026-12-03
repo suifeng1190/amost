@@ -2,12 +2,12 @@ import {memberCatalog} from './member-catalog.js';
 import {featured} from './featured.js';
 import {openMCP} from './mcp-connect.js?v=access29';
 import {downloadRegistrySkill} from './registry-download.js?v=20261202-workspace23';
-import {loadSkillCollections,appendCollectionSidebar,collectionFilter,collectionLabel} from './collection-sidebar.js?v=20261202-workspace23';
+import {loadSkillCollections,appendCollectionSidebar,collectionFilter,collectionLabel} from './collection-sidebar.js?v=access29';
 import {bindAccountTheme} from './theme-account.js?v=20261202-workspace23';
 import {windLogo,footerHTML} from './brand.js?v=20261202-workspace23';
 import {mountLandingDither} from './landing-effects.js?v=20261202-workspace23';
 import {previewMarkup,bindCardPreviews} from './card-previews.js?v=20261202-workspace23';
-import {reactBitsBlob} from './react-bits-download.js?v=20261202-workspace23';
+import {reactBitsBlob} from './react-bits-download.js?v=access29';
 import {shareLink} from './share.js?v=20261202-workspace23';
 import {publicSkillBlob} from './skill-download.js?v=20261202-games27';
 import {attachMagneticButton} from './magnetic-button.js?v=20261202-workspace23';
@@ -37,6 +37,7 @@ function header(library=false){return `<header class="topbar"><a class="brand" h
 function bindHeader(){bindNav();document.querySelector('.mcp-open')?.addEventListener('click',openMCP);bindAccountButton();
  const profile=document.querySelector('#profile-button');
  if(profile&&!isLoggedIn()){profile.textContent='登录';profile.setAttribute('aria-label','登录');profile.onclick=()=>location.assign('login.html?next=library.html');}
+ const note=document.querySelector('.start-note');if(note&&!isLoggedIn()){const a=document.createElement('a');a.href='discover.html';a.textContent='先体验 6 个公开技能 ↗';note.after(a);}
  const anchor=document.querySelector('.landing-footer')||document.querySelector('.library-intro');
  if(anchor){const row=document.createElement('nav');row.className='onboard-links';row.setAttribute('aria-label','开始使用');row.innerHTML='<a href="discover.html">公开精选</a><a href="library.html">找技能</a><button type="button">接入 MCP</button><a href="create.html">开始创建</a><a href="feedback.html">提交意见</a>';row.querySelector('button').onclick=openMCP;if(getSession()?.privateCatalogEnabled){const a=document.createElement('a');a.href='desk.html';a.textContent='站务';row.append(a);}anchor.after(row);}
 }
