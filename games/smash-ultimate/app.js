@@ -87,3 +87,5 @@ $('#start').onclick=start;$('#resume').onclick=resume;$('#rematch').onclick=newB
 $('#fullscreen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await $('#match').requestFullscreen()}catch{$('#notice').textContent='当前浏览器未提供全屏模式。'}};
 addEventListener('resize',()=>{if(view&&phase!=='menu'){view.resize();view.draw(game,0)}});
 addEventListener('blur',pause);document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+
+for(const button of all('.fighter, #start'))button.disabled=false;
