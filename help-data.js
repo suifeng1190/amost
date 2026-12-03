@@ -239,13 +239,21 @@ export const chapters = [
       {
         "q": "体验游戏",
         "route": "play",
-        "a": "《荒境 WILDLAND》是一款第一人称荒野生存游戏。沿雨中的栈桥寻找备用电池，回值守屋修复电台，再进入森林采集和扎营。",
-        "demo": {
-          "title": "荒境 WILDLAND",
-          "href": "./games/wildland/",
-          "image": "./games/wildland/preview.webp",
-          "alt": "灰松湖岸值守站实机画面，湿木栈桥映着屋檐和天光，右手提着风灯。"
-        }
+        "a": "在《浮潮》中，从一枚打捞钩开始扩建木筏，驶向白礁灯塔。《荒境》则从雨中的灰松湖岸出发，沿栈桥寻找电池，回值守屋修复电台。",
+        "demos": [
+          {
+            "title": "浮潮 TIDEWAKE · 木筏求生",
+            "href": "./games/tidewake/",
+            "image": "./games/tidewake/preview.webp",
+            "alt": "浮潮实机画面，玩家站在木筏上手握打捞钩，前方海面散落漂流木和补给桶，远处是白礁灯塔。"
+          },
+          {
+            "title": "荒境 WILDLAND",
+            "href": "./games/wildland/",
+            "image": "./games/wildland/preview.webp",
+            "alt": "灰松湖岸值守站实机画面，湿木栈桥映着屋檐和天光，右手提着风灯。"
+          }
+        ]
       },
       {
         "q": "选择 2D 或 3D 学习路线",

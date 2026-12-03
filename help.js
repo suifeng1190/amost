@@ -1,5 +1,5 @@
 import {mountShell} from './shell.js?v=20261202-workspace23';
-import {chapters} from './help-data.js?v=20261203-wildland';
+import {chapters} from './help-data.js?v=20261203-tidewake';
 import {footerHTML} from './brand.js?v=20261202-workspace23';
 import {mountHelpRing,mountLineSidebar} from './help-motion.js?v=20261202-help26';
 mountShell('help');document.body.insertAdjacentHTML('beforeend',footerHTML());
@@ -12,8 +12,8 @@ function routeKey(c,i){return c.items[i]?.route??(c.id==='game'?i-1:i);}
 function routeIndex(id,key){const c=chapters.find(it=>it.id===id);if(!c||key==null||key==='')return 0;const at=c.items.findIndex((_,i)=>String(routeKey(c,i))===String(key));return at<0?0:at;}
 function answer(c,index){
   topic=c.id;question=index;$('help-topic-select').value=topic;const r=c.items[index];content.replaceChildren();content.append(node('p',c.title,'eyebrow'),node('h1',r.q),node('p',r.a,'help-answer-copy'));if(c.parent){const back=node('a','← 游戏制作路线');back.href='#'+c.parent+'/0';back.className='help-parent';back.onclick=e=>{e.preventDefault();query='';$('help-search').value='';navigate(c.parent,routeIndex(c.parent,0));};content.prepend(back);}
-  if(r.demo){
-    const demo=r.demo,card=node('a',null,'help-playable'),shot=node('img'),body=node('div',null,'help-playable-body');
+  for(const demo of r.demos ?? (r.demo ? [r.demo] : [])){
+    const card=node('a',null,'help-playable'),shot=node('img'),body=node('div',null,'help-playable-body');
     card.href=demo.href;card.target='_blank';card.rel='noopener noreferrer';card.setAttribute('aria-label','进入'+demo.title+'，在新标签页中游玩');
     shot.src=demo.image;shot.alt=demo.alt;shot.width=1080;shot.height=648;
     body.append(node('strong',demo.title),node('span','进入游戏 ↗'));card.append(shot,body);content.append(card);
