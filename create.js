@@ -9,7 +9,7 @@ import {mountShell} from './shell.js?v=20261202-workspace23';
 import {requireSession, escapeHTML, toast} from './nav.js?v=20261202-workspace23';
 import {sandbox, getSession, displayName} from './sandbox.js?v=20261202-workspace23';
 import {LANGUAGES as BASE_LANGUAGES, STARTERS, analyzeCode, analyzeSkillMd, skillMdTemplate, packageEntries, vscodeScaffold, chat, callRemote} from './suifeng.js?v=20261202-workspace23';
-import {mountComposer} from './chat-composer.js?v=20261202-qwen28';
+import {mountComposer} from './chat-composer.js?v=access29';
 import {activeConnection,remoteProblem,connectionLabel,attachmentContent} from './chat-model.js?v=20261202-qwen28';
 import {renderChatText} from './chat-message.js?v=20261202-workspace23';
 
@@ -39,6 +39,7 @@ const isDirty=()=>recoveredDirty||fingerprint()!==savedSnapshot;
 if (requireSession()) {
   mountShell('create');
   init();
+
 }
 
 function init() {

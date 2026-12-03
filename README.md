@@ -209,3 +209,12 @@ Agent页固定通过已登录云端接口site-ai/chat调用站点千问，不再
 创建页只使用用户自己的API或正式授权接入，不调用站点千问或自托管兜底。新建model-connect.html管理个人接入，create.active与旧agent.active隔离；保留旧连接迁移。支持OpenRouter官方OAuth PKCE S256，state、当前账号、10分钟时效校验，回调后移除URL code；建议的授权额度5美元、90天有效，用户在提供商页面可改。账号登录与消费版订阅不自动变成模型API权限；第三方真实授权与付费实测需用户自己的账户完成。API密钥保存在当前账号私有设置，请求通过现有代理转发；不写公开仓库，不将站点Secret返回客户端。
 
 部署前对files D1执行CREATE TABLE IF NOT EXISTS site_ai_usage(account TEXT NOT NULL,day TEXT NOT NULL,calls INTEGER NOT NULL DEFAULT 0,PRIMARY KEY(account,day));。默认按北京时间每账号50请求/日、站点500请求/日，失败尝试也计入请求次数；QWEN_DAILY_LIMIT/QWEN_SITE_DAILY_LIMIT可调。计数使用D1条件更新，另复用每分钟12次限制，输出最多2048 tokens。用户模型走model/chat与自己的额度。原有账号、上传、偏好、90天Cookie不改动。
+
+
+## 公开试用与会员目录
+
+discover.html 提供六个可独立分享的示例。正式站的完整目录与分片由认证后的 member-catalog 接口读取公开仓库；Pages 的 _config.yml 将这些原始数据排除在静态站之外。维护公开源码时不要重新加入 .nojekyll。不依赖 Jekyll 的托管请使用已筛选的静态发布 ZIP。20 项精选示例验证 JS/CSS 文件安装和文档入口，原作者演示链接用于视觉检查。
+
+mcp.html 在登录后签发只读 Bearer 凭据，同一账号有一把有效密钥。客户端保管原文；服务端保存摘要，有效期 90 天。所有 MCP 协议请求检查凭据、过期和冻结状态。公开健康检查提供服务状态。worker/desk-schema.sql 在文件 D1 上幂等执行，withwind-mcp 通过 ACCESS_DB 绑定读取凭据状态。
+
+desk.html 由站长查看使用汇总、意见和公开上传审核队列；feedback.html 保留原工作室邮件入口。站务计数不记录访客身份、搜索词或问题内容。

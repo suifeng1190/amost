@@ -1,14 +1,13 @@
+import {memberCatalog} from './member-catalog.js';
 const GROUPS=[['clawhub','ClawHub Skill'],['awesome','Awesome OpenClaw Skill']];
 const escape=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export async function loadSkillCollections(){
- const response=await fetch('./skill-collections.json?v=20261202-withwind21',{cache:'no-store'});
- if(!response.ok)throw Error('扩展技能目录暂不可用');
- const data=await response.json();if(data.format!=='withwind-skill-collections/2')throw Error('技能目录格式不匹配');
+ const data=await memberCatalog('skill-collections.json');if(data.format!=='withwind-skill-collections/2')throw Error('技能目录格式不匹配');
  const decode=([id,author,slug,title,description,version,members,status,keywords=[],purpose,confidence])=>{const primary=members[0][1],category=data.categories[primary]||'其他工具',params=new URLSearchParams({slug,ownerHandle:author,...(version?{version}:{})});return{id,name:purpose||category,zhName:purpose||category,englishName:title,purposeBasis:confidence,callName:slug,categoryId:'collection',category,description:category+'技能；'+(keywords.length?'关键词：'+keywords.join('、')+'。':'')+'上游说明：'+description,tags:[category,author,slug,...keywords,...members.map(m=>data.categories[m[1]]||m[1])],memberships:members.map(([collection,categoryId])=>({collection,categoryId})),source:data.sourceOverrides?.[id]||'https://clawhub.ai/'+encodeURIComponent(author)+'/skills/'+encodeURIComponent(slug),files:0,bytes:0,downloadAvailable:true,registryDownloadUrl:'https://clawhub.ai/api/v1/download?'+params,downloadStatus:status,registryVersion:version,body:'# '+title+'\n\n'+description+'\n\n英文调用名：$'+slug+'\n\n作者：'+author+'\n\n原件、配套文件、依赖与许可见官方来源。封面和 GIF 是分类示意预览，不代表技能已经执行。',preview:{poster:'./assets/previews/oc-'+primary+'.webp',motion:'./assets/previews/oc-'+primary+'.gif',kind:'illustration',type:'gif'}}};
  const files=new Map(),known=new Set();
  async function readShards(queue){
   const added=[];
-  await Promise.all(Array.from({length:Math.min(4,queue.length)},async()=>{while(queue.length){const shard=queue.shift();let pending=files.get(shard.url);if(!pending){pending=fetch(shard.url).then(r=>{if(!r.ok)throw Error('技能分组读取失败');return r.json()}).catch(e=>{files.delete(shard.url);throw e});files.set(shard.url,pending);}const rows=await pending;for(const row of rows){if(known.has(row[0]))continue;known.add(row[0]);added.push(decode(row));}}}));
+  await Promise.all(Array.from({length:Math.min(4,queue.length)},async()=>{while(queue.length){const shard=queue.shift();let pending=files.get(shard.url);if(!pending){pending=memberCatalog(shard.url).catch(e=>{files.delete(shard.url);throw e});files.set(shard.url,pending);}const rows=await pending;for(const row of rows){if(known.has(row[0]))continue;known.add(row[0]);added.push(decode(row));}}}));
   return added;
  }
  async function ensure(selection='all'){const [group,category]=selection.split(':');return readShards(data.shards.filter(s=>selection==='all'||s.selections.some(key=>key.startsWith(group+':')&&(category==='all'||key===selection))));}

@@ -1,3 +1,5 @@
+import {memberCatalog} from './member-catalog.js';
+import {resolveSiteTool,appendSiteActions} from './site-actions.js';
 import {mountWorkbench,recordTask,approveSample} from './agent-workbench.js?v=20261202-qwen28';
 import {siteAnswer} from './openclaw-client.js?v=20261202-workspace23';
 import {mountFuzzyText} from './experience-effects.js?v=20261202-workspace23';
@@ -8,7 +10,7 @@ import {mountShell, planetLogo} from './shell.js?v=20261202-workspace23';
 import {api} from './auth-client.js?v=20261202-workspace23';
 import {requireSession, escapeHTML, toast} from './nav.js?v=20261202-workspace23';
 import {sandbox, getSession, displayName} from './sandbox.js?v=20261202-workspace23';
-import {mountComposer} from './chat-composer.js?v=20261202-qwen28';
+import {mountComposer} from './chat-composer.js?v=access29';
 import {SITE_QWEN,chatWithQwen,siteQwenStatus} from './site-ai.js?v=20261202-qwen28';
 import {remoteProblem,connectionLabel,attachmentContent} from './chat-model.js?v=20261202-qwen28';
 import {renderChatText} from './chat-message.js?v=20261202-workspace23';
@@ -46,8 +48,7 @@ async function init() {
   $('#agent-select').hidden=true;const own=document.createElement('a');own.className='button-line';own.href='./model-connect.html';own.textContent='创建页 · 接入自己的 AI';$('#agent-select').after(own);
 
   try {
-    const response = await fetch('catalog.json');
-    if (response.ok) state.catalog = await response.json();
+    state.catalog = await memberCatalog('catalog.json');
   } catch {}
 
   if (!state.messages.length) {
@@ -98,6 +99,7 @@ function messageNode(message) {
     <div class="msg-time">${message.role === 'user' ? 'YOU' : escapeHTML(message.source||'suifeng · 本地引擎')} · ${timeLabel(message.at)}</div>
   </div>`;
   wrap.querySelector('.msg-bubble').replaceChildren(renderChatText(message.text));
+  appendSiteActions(wrap.querySelector('.msg-bubble'),message.actions,getSession()?.accountId);
   if(message.question&&message.source?.includes('OpenClaw')){const b=document.createElement('button');b.type='button';b.className='training-approve';b.textContent='批准为本账号训练样本';b.onclick=()=>{approveSample(message.question,message.text);b.disabled=true;b.textContent='已加入已批准样本';};wrap.querySelector('.msg-bubble').after(b);}
   return wrap;
 }
@@ -175,7 +177,8 @@ async function send(text) {
       let siteContext='';if(!items.length)siteContext=await siteAnswer(text,state.catalog)||'';
       const response=await chatWithQwen(history,{signal,siteContext});const remote=response.content;
       if(signal.aborted)return;
-      appendMessage({role:'agent',text:remote,source:connectionLabel(active),at:Date.now()});recordTask(text,'chat',true,[]);
+      const actions=resolveSiteTool(response.tool,state.catalog,text);
+      appendMessage({role:'agent',text:remote+(response.tool&&!actions.length?'\n未找到匹配条目，可缩短关键词后重试。':''),actions,source:connectionLabel(active),at:Date.now()});recordTask(text,'chat',true,[]);
     } catch (error) {
       const stopped=signal.aborted||error.name==='AbortError';
       appendMessage({role:'agent',text:stopped?'已停止生成，可重新发送':`模型调用失败：${error.message}\n请检查当前接入设置后重试`,source:connectionLabel(active),at:Date.now()});

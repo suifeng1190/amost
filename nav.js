@@ -8,7 +8,7 @@ import {logout as revokeSession} from './auth-client.js?v=20261202-workspace23';
 import {mountStickyNavigation} from './nav-effects.js?v=20261202-workspace23';
 
 export const NAV_ITEMS = [
-  {id: 'skills', label: '技能', href: 'library.html', auth: true},
+  {id: 'skills', label: '技能', href: 'library.html', auth: false},
   {id: 'resources', label: '资源', href: 'resources.html', auth: true},
   {id: 'agent', label: 'Agent', href: 'agent.html', auth: true, badge: true},
   {id: 'create', label: '创建', href: 'create.html', auth: true},

@@ -1,6 +1,7 @@
+import {memberCatalog} from './member-catalog.js';
 import JSZip from './vendor/zip.js';
 import {mountChatModelPicker} from './chat-model-picker.js?v=20261202-ai26';
-import {listFiles,fileBlob} from './auth-client.js?v=20261202-workspace23';
+import {api,listFiles,fileBlob} from './auth-client.js?v=20261202-workspace23';
 import {toast} from './nav.js?v=20261202-workspace23';
 import {connectionLabel} from './chat-model.js?v=20261202-workspace23';
 import {sandbox} from './sandbox.js?v=20261202-workspace23';
@@ -79,7 +80,7 @@ export function mountComposer({form,input,onSubmit,getConnection,getConnections=
     const dialog=document.createElement('dialog');dialog.className='chat-attach-dialog';dialog.innerHTML='<div class="chat-attach-heading"><h2></h2><button type="button" aria-label="关闭">×</button></div><input type="search" placeholder="搜索中文名称、英文调用名或文件名" aria-label="搜索附件"><p class="attach-help"></p><div class="chat-attach-list">正在读取…</div>';
     dialog.querySelector('h2').textContent=kind==='skill'?'添加技能':'个人文件';dialog.querySelector('.attach-help').textContent='所选内容会随消息发送给当前模型，仅作为上下文，不自动执行';document.body.append(dialog);dialog.showModal();dialog.onclose=()=>dialog.remove();dialog.querySelector('button').onclick=()=>dialog.close();
     try{
-      const catalog=kind==='skill'?await fetch('./catalog.json').then(r=>{if(!r.ok)throw Error('技能目录读取失败');return r.json();}):null;
+      const catalog=kind==='skill'?await memberCatalog('catalog.json'):null;
       const rows=kind==='skill'?catalog.skills:await listFiles();const list=dialog.querySelector('.chat-attach-list'),search=dialog.querySelector('input');
       const renderRows=()=>{list.replaceChildren();const query=search.value.toLowerCase();const matches=rows.filter(r=>JSON.stringify([r.zhName,r.name,r.callName,r.filename,r.description]).toLowerCase().includes(query));for(const row of matches.slice(0,80)){const b=document.createElement('button');b.type='button';b.textContent=kind==='skill'?`${row.zhName||row.name} · $${row.callName||row.id}`:row.filename;b.onclick=async()=>{
         list.querySelectorAll('button').forEach(n=>n.disabled=true);reading++;render();try{
@@ -87,7 +88,7 @@ export function mountComposer({form,input,onSubmit,getConnection,getConnections=
           if(kind==='skill'){
             name=(row.callName||row.id)+'.zip';
             if(row.id.startsWith('react-bits-')){const {reactBitsBlob}=await import('./react-bits-download.js?v=20261202-workspace23');blob=await reactBitsBlob(row);}
-            else{const response=await fetch('https://files.withwind.cn/api/public-skill/'+encodeURIComponent(row.id));if(!response.ok)throw Error('技能原件加载失败');blob=await response.blob();}
+            else{blob=await api('skill/'+encodeURIComponent(row.id),{binary:true});}
           }else{name=row.filename;blob=await fileBlob(row.id);}
           await add(new File([blob],name,{type:blob.type}));dialog.close();
         }catch(e){dialog.querySelector('.attach-help').textContent=e.message;list.querySelectorAll('button').forEach(n=>n.disabled=false);}finally{reading--;render();}

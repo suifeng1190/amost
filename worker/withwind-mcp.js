@@ -1,4 +1,4 @@
-// Public read-only MCP. No account bindings, private upload access, execution or provider keys.
+import {allowedMcp} from './desk.js';
 const cache=new Map(),encoder=new TextEncoder();
 const hash=s=>{let h=2166136261;for(const b of encoder.encode(s))h=Math.imul(h^b,16777619)>>>0;return h;};
 const schemas={
@@ -20,7 +20,7 @@ function validId(id){if(typeof id!=='string'||!/^[-a-zA-Z0-9_.]{1,120}$/.test(id
 async function meta(env,c,id){validId(id);const b=await bucket(env,c,'meta',hash(id)%c.metaBuckets);if(!b[id])fail('目录没有该技能 ID');return b[id];}
 async function upstream(url){const r=await fetch(url,{signal:AbortSignal.timeout(12000),redirect:'manual',headers:{Accept:'text/plain, application/json','User-Agent':'Withwind-readonly-skill-guide/1.0'}});if(!r.ok)fail('上游入口返回 HTTP '+r.status+(r.status===429?'，请遵循 Retry-After 后再试':''));return boundedText(r.body,2*1024*1024);}
 async function document(env,c,id){
- const m={...await meta(env,c,id)};if(!m.liveEntryRead){const b=await bucket(env,c,'base-docs','');const text=b[id];if(!text)return {meta:m,text:null};m.documentSha256=await sha256(text);return{meta:m,text};}
+ const m={...await meta(env,c,id)};if(id==='withwind-skill'){m.documentSha256=await sha256(c.guide);return {meta:m,text:c.guide};}if(!m.liveEntryRead){const b=await bucket(env,c,'base-docs','');const text=b[id];if(!text)return {meta:m,text:null};m.documentSha256=await sha256(text);return{meta:m,text};}
  const key='entry:'+c.version+':'+id,saved=cache.get(key);if(saved&&Date.now()-saved.at<300000)return saved.value;
  let text,source;
  try{
@@ -68,10 +68,11 @@ export async function callTool(name,a,env){
 const json=(data,status=200,headers={})=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff',...headers}});
 export default {async fetch(request,env){
  const url=new URL(request.url),origin=request.headers.get('Origin'),allowed=new Set(['https://withwind.cn','https://www.withwind.cn','https://chatgpt.com','https://claude.ai','https://gemini.google.com']);
- if(origin&&!allowed.has(origin))return json({error:'origin_not_allowed'},403);const headers=origin?{'Access-Control-Allow-Origin':origin,'Vary':'Origin','Access-Control-Allow-Methods':'POST, GET, OPTIONS','Access-Control-Allow-Headers':'Content-Type, Accept, MCP-Protocol-Version','Access-Control-Expose-Headers':'MCP-Protocol-Version'}:{};
+ if(origin&&!allowed.has(origin))return json({error:'origin_not_allowed'},403);const headers=origin?{'Access-Control-Allow-Origin':origin,'Vary':'Origin','Access-Control-Allow-Methods':'POST, GET, OPTIONS','Access-Control-Allow-Headers':'Authorization, Content-Type, Accept, MCP-Protocol-Version','Access-Control-Expose-Headers':'MCP-Protocol-Version'}:{};
  if(request.method==='OPTIONS')return new Response(null,{status:204,headers});
  if(url.pathname==='/health'){try{const c=await config(env);return json({ok:true,service:'withwind-mcp',version:c.version,total:c.total,documents:c.documents,readOnly:true},200,headers);}catch{return json({ok:false,indexReady:false},503,headers);}}
  if(url.pathname!=='/mcp')return json({service:'Withwind MCP',endpoint:'https://mcp.withwind.cn/mcp'},404,headers);
+ try { if(!await allowedMcp(request,env.ACCESS_DB))return json({error:'login_required',setup:'https://withwind.cn/mcp.html'},401,{...headers,'WWW-Authenticate':'Bearer realm="Withwind MCP"','Cache-Control':'no-store'}); } catch { return json({error:'access_service_unavailable'},503,headers); }
  if(request.method!=='POST')return json({error:'Use MCP Streamable HTTP POST; this server does not offer an SSE GET stream.'},405,{...headers,Allow:'POST, OPTIONS'});
  if(!request.headers.get('content-type')?.includes('application/json'))return json({error:'application/json required'},415,headers);
  if(Number(request.headers.get('content-length')||0)>32768)return json({error:'request_too_large'},413,headers);

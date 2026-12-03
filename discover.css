@@ -1,0 +1,12 @@
+body.discovery {margin:0;background:var(--paper,#f5f2ed);color:var(--ink,#302c30);font-family:"Segoe UI","Microsoft YaHei",sans-serif}
+html[data-theme=dark] body.discovery{background:#1b191e;color:#e9e1ef}
+.discovery main{max-width:1060px;margin:0 auto;padding:clamp(32px,6vw,86px) clamp(20px,5vw,60px);box-sizing:border-box}
+.discovery h1{font-size:clamp(38px,6vw,72px);line-height:1.1;letter-spacing:-.045em;margin:35px 0 20px}.discovery h2{font-size:1.35rem;margin:22px 0 12px}
+.discovery p{line-height:1.8}.discovery a,.onboard-links a,.site-actions a,.mcp-access a{color:inherit;text-underline-offset:4px}
+.discover-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:16px;margin:24px 0}
+.discover-card,.mcp-access,.onboard-links,.desk-section{padding:18px 22px;border:1px solid #91829966;border-radius:18px}
+.discover-card{display:block;text-decoration:none;background:#91829910}.discover-card:hover,.discover-card:focus-visible{background:#91829928}
+.discovery .mast{display:flex;align-items:center;gap:24px;flex-wrap:wrap}.mast img{width:40px;height:40px}.onboard-links{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin:16px 0}.landing .onboard-links{margin:0 clamp(20px,6vw,90px) 24px}
+.discovery button,.mcp-access button,.onboard-links button,.site-actions a{font:inherit;padding:.6em 1em;border-radius:12px;border:1px solid #94869788;background:transparent;color:inherit;cursor:pointer}.site-actions{display:flex;gap:8px;flex-wrap:wrap;margin:.7em 0}.site-actions a{text-decoration:none}
+.mcp-access{margin:12px 0}.mcp-access input{display:block;width:100%;margin:6px 0}.discovery textarea{width:100%;min-height:6em;box-sizing:border-box}.discovery li{line-height:1.7;margin:.6em 0}.discovery video,.discovery .sample-media{max-width:100%;width:650px;border-radius:16px}
+.desk-row{display:flex;gap:12px;align-items:center;justify-content:space-between;margin:12px 0;overflow-wrap:anywhere}.desk-section{margin:20px 0}

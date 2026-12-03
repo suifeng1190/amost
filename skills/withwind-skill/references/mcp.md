@@ -1,9 +1,9 @@
 # MCP 接入
 
-在支持远程 MCP / Streamable HTTP 的 AI 客户端中添加服务器 `https://mcp.withwind.cn/mcp`，名称 Withwind。只读公共库无需提交站点密码或验证码。不同客户端配置界面各异；出现连接器并不代表其有权限自动执行安装命令。
+在支持远程 MCP / Streamable HTTP 的 AI 客户端中添加服务器 `https://mcp.withwind.cn/mcp`，名称 Withwind。先登录网站，在 MCP 接入设置签发个人只读密钥。在客户端的私密凭据设置中配置 Authorization Bearer。不同客户端配置界面各异；出现连接器并不代表其有权限自动执行安装命令。
 
 ```json
-{"mcpServers":{"withwind":{"url":"https://mcp.withwind.cn/mcp"}}}
+{"mcpServers":{"withwind":{"url":"https://mcp.withwind.cn/mcp","headers":{"Authorization":"Bearer <通过客户端密钥管理注入>" }}}}
 ```
 
 接入提示词：

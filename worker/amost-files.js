@@ -1,3 +1,4 @@
+import {deskRoute,countEvent} from './desk.js';
 import {selfhostProxy} from './selfhost-proxy.js';
 import {skillResponse} from './skill-store.js';
 import {modelProxy} from './model-proxy.js';
@@ -205,21 +206,31 @@ async function review(name, bytes, skill) {
 /* ── 主入口 ───────────────────────────────────────────────────── */
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const path = url.pathname;
+    const track=kind=>{if(ctx?.waitUntil)ctx.waitUntil(countEvent(env.DB,kind).catch(()=>{}));};
+    const cors = corsHeaders(request, env);
+    const sharedHeaders=cors||{'Access-Control-Allow-Origin':'*'};
     if(path==='/api/public-files'&&request.method==='GET'){
-      const rows=await env.DB.prepare("SELECT f.id,f.name,f.meta,f.notes FROM files f LEFT JOIN users u ON u.account=f.account WHERE f.visibility='public' AND coalesce(u.warnings,0)<3 ORDER BY f.at DESC LIMIT 500").all();
-      return json(200,{files:rows.results.map(r=>({id:r.id,filename:r.name,skill:r.meta?{...JSON.parse(r.meta),publicFile:true}:null,visibility:'public',notes:JSON.parse(r.notes||'[]')}))},{'Access-Control-Allow-Origin':'*'});
+      const signed=await sessionAccount(request,env);
+      const rows=await env.DB.prepare("SELECT f.id,f.name,f.meta,f.notes FROM files f LEFT JOIN users u ON u.account=f.account WHERE f.visibility='public' AND (?=1 OR f.meta IS NULL) AND coalesce(u.warnings,0)<3 ORDER BY f.at DESC LIMIT 500").bind(signed?1:0).all();
+      return json(200,{files:rows.results.map(r=>({id:r.id,filename:r.name,skill:r.meta?{...JSON.parse(r.meta),publicFile:true}:null,visibility:'public',notes:JSON.parse(r.notes||'[]')}))},sharedHeaders);
     }
     if(path.startsWith('/api/public-file/')&&request.method==='GET'){
-      const id=path.slice('/api/public-file/'.length);const row=await env.DB.prepare("SELECT f.account,f.name FROM files f LEFT JOIN users u ON u.account=f.account WHERE f.id=? AND f.visibility='public' AND coalesce(u.warnings,0)<3").bind(id).first();
+      const id=path.slice('/api/public-file/'.length);const row=await env.DB.prepare("SELECT f.account,f.name,f.meta FROM files f LEFT JOIN users u ON u.account=f.account WHERE f.id=? AND f.visibility='public' AND coalesce(u.warnings,0)<3").bind(id).first();
       if(!row)return json(404,{message:'文件未公开或不存在'});
+      if(row.meta&&!await sessionAccount(request,env))return json(401,{message:'请登录后下载技能'},sharedHeaders);
       const b=await env.DATA.get('d:'+row.account+':'+id);if(!b)return json(404,{message:'文件暂不可用'});
-      return new Response(b64decode(b),{headers:{'Content-Type':'application/octet-stream','Content-Disposition':"attachment; filename*=UTF-8''"+encodeURIComponent(row.name),'X-Content-Type-Options':'nosniff','Cache-Control':'no-store','Access-Control-Allow-Origin':'*'}});
+      return new Response(b64decode(b),{headers:{'Content-Type':'application/octet-stream','Content-Disposition':"attachment; filename*=UTF-8''"+encodeURIComponent(row.name),'X-Content-Type-Options':'nosniff','Cache-Control':'no-store',...sharedHeaders}});
     }
-    if(path.startsWith('/api/public-skill/')&&request.method==='GET')return skillResponse(env,path.slice('/api/public-skill/'.length),{'Access-Control-Allow-Origin':'*'});
-    const cors = corsHeaders(request, env);
+    if(path.startsWith('/api/public-skill/')&&request.method==='GET'){
+      const member=await sessionAccount(request,env);
+      if(!member)return json(401,{message:'请登录后下载完整技能'},sharedHeaders);
+      const flags=await env.DB.prepare('SELECT warnings FROM users WHERE account=?').bind(member).first();
+      if(flags?.warnings>=3)return json(423,{message:'账号已冻结'},sharedHeaders);
+      return skillResponse(env,path.slice('/api/public-skill/'.length),sharedHeaders);
+    }
 
     if (request.method === 'OPTIONS') {
       return new Response('', {status: cors ? 204 : 403, headers: cors || {}});
@@ -244,14 +255,33 @@ export default {
 
       const guard=await env.DB.prepare('SELECT warnings FROM users WHERE account = ?').bind(account).first();
       if(guard?.warnings>=3)return json(423,{message:'账号已封禁，数据已冻结'},cors);
+      if(path.startsWith('/api/member-catalog/') && request.method==='GET'){
+        const file=path.slice('/api/member-catalog/'.length);
+        if(!/^(catalog\.json|skill-collections\.json|react-bits-sources\.json|assets\/catalog\/oc-[0-9a-f]{12}\.json)$/.test(file))return json(404,{message:'未知资料'},cors);
+        const upstream=await fetch('https://raw.githubusercontent.com/suifeng1190/amost/main/'+file,{redirect:'error',cf:{cacheTtl:180,cacheEverything:true}});
+        if(!upstream.ok)return json(502,{message:'目录来源暂不可用'},cors);
+        return new Response(upstream.body,{headers:{...cors,'Content-Type':'application/json','Cache-Control':'private,no-store'}});
+      }
+      if(path==='/api/mcp-key'||path==='/api/feedback'||path.startsWith('/api/desk/')){
+        const result=await deskRoute(path,request,env,account,json,cors);
+        if(path.startsWith('/api/member-catalog/') && request.method==='GET'){
+        const file=path.slice('/api/member-catalog/'.length);
+        if(!/^(catalog\.json|skill-collections\.json|react-bits-sources\.json|assets\/catalog\/oc-[0-9a-f]{12}\.json)$/.test(file))return json(404,{message:'未知资料'},cors);
+        const upstream=await fetch('https://raw.githubusercontent.com/suifeng1190/amost/main/'+file,{redirect:'error',cf:{cacheTtl:180,cacheEverything:true}});
+        if(!upstream.ok)return json(502,{message:'目录来源暂不可用'},cors);
+        return new Response(upstream.body,{headers:{...cors,'Content-Type':'application/json','Cache-Control':'private,no-store'}});
+      }
+      if(path==='/api/mcp-key'&&result.status===201)track('mcp_issue');return result;
+      }
+      if(path==='/api/library-visit'&&request.method==='POST'){track('library');return json(200,{ok:true},cors);}
       if(path==='/api/draftbox'){
         const response=await draftboxResponse(request,env,account);
         return new Response(response.body,{status:response.status,headers:{...cors,'Content-Type':'application/json','Cache-Control':'no-store'}});
       }
       if(path.startsWith('/api/skill/')&&request.method==='GET'){
-        return skillResponse(env,path.slice('/api/skill/'.length),cors,account===env.SKILL_OWNER);
+        track('download');return skillResponse(env,path.slice('/api/skill/'.length),cors,account===env.SKILL_OWNER);
       }
-      if(path==='/api/site-ai/status'&&request.method==='GET'||path==='/api/site-ai/chat'&&request.method==='POST'){const response=path.endsWith('/status')?siteAIStatus(env):await siteAIChat(request,env,account);return new Response(response.body,{status:response.status,headers:{...cors,'Content-Type':'application/json','Cache-Control':'no-store'}});}
+      if(path==='/api/site-ai/status'&&request.method==='GET'||path==='/api/site-ai/chat'&&request.method==='POST'){const response=path.endsWith('/status')?siteAIStatus(env):await siteAIChat(request,env,account);if(!response.ok && path.endsWith('/chat'))track('model_error');return new Response(response.body,{status:response.status,headers:{...cors,'Content-Type':'application/json','Cache-Control':'no-store'}});}
       if(path.startsWith('/api/agent/')){const response=await selfhostProxy(request,env,account);return new Response(response.body,{status:response.status,headers:{...cors,...Object.fromEntries(response.headers)}});}
       if(path==='/api/model/chat'&&request.method==='POST'){
         const response=await modelProxy(request,env,account);
@@ -319,7 +349,7 @@ export default {
         try {
           reviewed = await review(name, bytes, kind === 'skill');
         } catch (error) {
-          return json(error.status || 422, {message: error.message}, cors);
+          track('upload_rejected');return json(error.status || 422, {message: error.message}, cors);
         }
 
         const stats = await env.DB.prepare('SELECT COUNT(*) AS n, COALESCE(SUM(size),0) AS bytes FROM files WHERE account = ?').bind(account).first();

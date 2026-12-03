@@ -135,4 +135,4 @@ export function uploadFile(file,name,kind='file',visibility='private'){
 }
 
 
-export async function publicFiles(){const r=await fetch(FILE_API_ORIGIN+'/api/public-files');if(!r.ok)throw new Error('公开目录暂不可用');return (await r.json()).files;}
+export async function publicFiles(){const r=await fetch(FILE_API_ORIGIN+'/api/public-files',{credentials:'include'});if(!r.ok)throw new Error('公开目录暂不可用');return (await r.json()).files;}

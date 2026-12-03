@@ -1,7 +1,8 @@
+import {memberCatalog} from './member-catalog.js';
 import JSZip from './vendor/zip.js';
 let index;
 export async function reactBitsBlob(skill){
-  index??=fetch('./react-bits-sources.json?v=20261201-bugs1').then(r=>{if(!r.ok)throw Error('源码目录加载失败');return r.json();});
+  index??=await fetch('./guest-sources.json').then(r=>r.json());if(!index[skill.id])index=await memberCatalog('react-bits-sources.json');
   const m=(await index)[skill.id];if(!m)throw Error('未找到组件源码目录');
   const zip=new JSZip();
   await Promise.all(Object.entries(m.files).map(async([path,sha])=>{
