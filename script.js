@@ -1,6 +1,6 @@
 
 
-const openMCP=()=>import('./mcp-connect.js?v=access30').then(m=>m.openMCP()).catch(()=>toast('连接面板加载中断，请重试'));
+const openMCP=()=>import('./mcp-connect.js?v=global-1').then(m=>m.openMCP()).catch(()=>toast('连接面板加载中断，请重试'));
 
 
 import {bindAccountTheme} from './theme-account.js?v=20261202-workspace23';
