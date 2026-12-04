@@ -1,5 +1,5 @@
 import {mountShell} from './shell.js?v=20261202-workspace23';
-import {chapters} from './help-data.js?v=20261203-smash1';
+import {chapters} from './help-data.js?v=20261204-smash-port1';
 import {footerHTML} from './brand.js?v=20261202-workspace23';
 import {mountLineSidebar} from './help-motion.js?v=fast-1';
 mountShell('help');document.body.insertAdjacentHTML('beforeend',footerHTML());

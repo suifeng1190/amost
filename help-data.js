@@ -81,7 +81,11 @@ export const chapters = [
         "template": "改善主题：\n页面地址：\n期待的效果：\n实际情况与复现步骤：\n设备与浏览器：\n截图或不含隐私的示例：\n",
         "links": [
           [
-            "站内提交意见", "feedback.html"], [ "发送改善反馈",
+            "站内提交意见",
+            "feedback.html"
+          ],
+          [
+            "发送改善反馈",
             "mailto:picasso1234@qq.com?subject=Withwind%20%C2%B7%20%E6%8F%90%E4%BA%A4%E6%94%B9%E5%96%84&body=%E6%94%B9%E5%96%84%E4%B8%BB%E9%A2%98%EF%BC%9A%0A%E9%A1%B5%E9%9D%A2%E5%9C%B0%E5%9D%80%EF%BC%9A%0A%E6%9C%9F%E5%BE%85%E7%9A%84%E6%95%88%E6%9E%9C%EF%BC%9A%0A%E5%AE%9E%E9%99%85%E6%83%85%E5%86%B5%E4%B8%8E%E5%A4%8D%E7%8E%B0%E6%AD%A5%E9%AA%A4%EF%BC%9A%0A%E8%AE%BE%E5%A4%87%E4%B8%8E%E6%B5%8F%E8%A7%88%E5%99%A8%EF%BC%9A%0A%E6%88%AA%E5%9B%BE%E6%88%96%E4%B8%8D%E5%90%AB%E9%9A%90%E7%A7%81%E7%9A%84%E7%A4%BA%E4%BE%8B%EF%BC%9A%0A"
           ]
         ]
@@ -239,14 +243,8 @@ export const chapters = [
       {
         "q": "体验游戏",
         "route": "play",
-        "a": "在《任天堂明星大乱斗》浏览器试玩中，选择马力欧或卡比，在战场进行命数对战。在《浮潮》中，从一枚打捞钩开始扩建木筏，驶向白礁灯塔。《荒境》则从雨中的灰松湖岸出发，沿栈桥寻找电池，回值守屋修复电台。",
+        "a": "在《浮潮》中，从一枚打捞钩开始扩建木筏，驶向白礁灯塔。《荒境》则从雨中的灰松湖岸出发，沿栈桥寻找电池，回值守屋修复电台。",
         "demos": [
-          {
-            "title": "任天堂明星大乱斗 · 浏览器对战试玩",
-            "href": "./games/smash-ultimate/",
-            "image": "./games/smash-ultimate/preview.webp",
-            "alt": "战场上的马力欧与卡比，画面下方显示双方的命数和伤害。"
-          },
           {
             "title": "浮潮 TIDEWAKE · 木筏求生",
             "href": "./games/tidewake/",
