@@ -2,7 +2,7 @@ import {mountPublicBrand} from './brand.js?v=20261202-workspace23';
 mountPublicBrand();
 import {api} from './auth-client.js?v=20261202-workspace23';
 import {mountCodeSlots} from './code-slots.js?v=20261202-workspace23';
-import {REGISTER_KEY,destination,passwordInvalid,passwordPolicy,post,readCooldown,setCooldown} from './auth-flow.js?v=20261202-workspace23';
+import {REGISTER_KEY,destination,passwordInvalid,passwordPolicy,post,readCooldown,setCooldown} from './auth-flow.js?v=mcp-oauth-1';
 const $=selector=>document.querySelector(selector),form=$('#verification-form'),message=$('#verify-message'),resend=$('#resend-code'),submit=$('#verify-submit');
 let pending;try{pending=JSON.parse(sessionStorage.getItem(REGISTER_KEY)||'null');}catch{}
 if(!pending||typeof pending.email!=='string'||!/^\S+@\S+\.\S+$/.test(pending.email)||typeof pending.at!=='number'||Date.now()-pending.at>30*60*1000){sessionStorage.removeItem(REGISTER_KEY);location.replace('login.html?mode=register');}

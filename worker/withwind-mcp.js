@@ -66,13 +66,13 @@ export async function callTool(name,a,env){
  fail('未知工具');
 }
 const json=(data,status=200,headers={})=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff',...headers}});
-export default {async fetch(request,env){
+export async function handleMcp(request,env,verifiedOAuth=false){
  const url=new URL(request.url),origin=request.headers.get('Origin'),allowed=new Set(['https://withwind.cn','https://www.withwind.cn','https://chatgpt.com','https://claude.ai','https://gemini.google.com']);
  if(origin&&!allowed.has(origin))return json({error:'origin_not_allowed'},403);const headers=origin?{'Access-Control-Allow-Origin':origin,'Vary':'Origin','Access-Control-Allow-Methods':'POST, GET, OPTIONS','Access-Control-Allow-Headers':'Authorization, Content-Type, Accept, MCP-Protocol-Version','Access-Control-Expose-Headers':'MCP-Protocol-Version'}:{};
  if(request.method==='OPTIONS')return new Response(null,{status:204,headers});
  if(url.pathname==='/health'){try{const c=await config(env);return json({ok:true,service:'withwind-mcp',version:c.version,total:c.total,documents:c.documents,readOnly:true},200,headers);}catch{return json({ok:false,indexReady:false},503,headers);}}
  if(url.pathname!=='/mcp')return json({service:'Withwind MCP',endpoint:'https://mcp.withwind.cn/mcp'},404,headers);
- try { if(!await allowedMcp(request,env.ACCESS_DB))return json({error:'login_required',message:'请在聊天框提示用户：打开 https://withwind.cn/mcp.html 登录并生成个人 MCP 密钥，将其填入客户端 Bearer Token 或 Authorization 设置，完成后重试连接。',setup:'https://withwind.cn/mcp.html'},401,{...headers,'WWW-Authenticate':'Bearer realm="Withwind MCP"','Cache-Control':'no-store'}); } catch { return json({error:'access_service_unavailable'},503,headers); }
+ try { if(!verifiedOAuth&&!await allowedMcp(request,env.ACCESS_DB))return json({error:'login_required',message:'请在聊天框提示用户：打开 https://withwind.cn/mcp.html 登录并生成个人 MCP 密钥，将其填入客户端 Bearer Token 或 Authorization 设置，完成后重试连接。',setup:'https://withwind.cn/mcp.html'},401,{...headers,'WWW-Authenticate':'Bearer realm="Withwind MCP"','Cache-Control':'no-store'}); } catch { return json({error:'access_service_unavailable'},503,headers); }
  if(request.method!=='POST')return json({error:'Use MCP Streamable HTTP POST; this server does not offer an SSE GET stream.'},405,{...headers,Allow:'POST, OPTIONS'});
  if(!request.headers.get('content-type')?.includes('application/json'))return json({error:'application/json required'},415,headers);
  if(Number(request.headers.get('content-length')||0)>32768)return json({error:'request_too_large'},413,headers);
@@ -91,4 +91,5 @@ export default {async fetch(request,env){
   if(method==='tools/call'){if(!schemas[params.name])return error(-32602,'Unknown tool');try{const result=await callTool(params.name,params.arguments||{},env);return reply({content:[{type:'text',text:JSON.stringify(result)}],isError:false});}catch(e){return reply({content:[{type:'text',text:String(e.message).slice(0,300)}],isError:true});}}
   return error(-32601,'Method not found');
  }catch{return error(-32603,'Public guide service unavailable; retry later without sending private data.');}
-}};
+}
+export default {fetch(request,env) { return handleMcp(request,env); }};

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>返回随风 MCP 授权</title>
+</head>
+<body>
+<main>
+  <h1>返回随风 MCP 授权</h1>
+  <p id="status">正在继续浏览器授权。</p>
+  <p><a href="mcp.html">返回 MCP 接入页</a></p>
+</main>
+<script>
+  const flow = new URLSearchParams(location.search).get('flow') || '';
+  if (/^[a-f0-9]{32}$/.test(flow)) {
+    location.replace('https://mcp.withwind.cn/oauth/resume?flow=' + flow);
+  } else {
+    document.querySelector('#status').textContent = '授权链接已失效，请在 AI 客户端重新发起连接。';
+  }
+</script>
+</body></html>
