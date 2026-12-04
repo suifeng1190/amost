@@ -5,6 +5,6 @@ export {loadSkillCollections,appendCollectionSidebar,collectionFilter,collection
 export {previewMarkup,bindCardPreviews} from './card-previews.js?v=20261202-workspace23';
 export {reactBitsBlob} from './react-bits-download.js?v=access29';
 export {shareLink} from './share.js?v=20261202-workspace23';
-export {publicSkillBlob} from './skill-download.js?v=20261202-games27';
+export {publicSkillBlob} from './skill-download.js?v=codex-1';
 export {mountFileVault} from './private-files.js?v=20261202-workspace23';
 export {default as JSZip} from './vendor/zip.js';

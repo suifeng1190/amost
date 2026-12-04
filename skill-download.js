@@ -1,6 +1,7 @@
 import JSZip from './vendor/zip.js';
 export function addPublicSkill(zip,skill,prefix=''){
   const name=skill.callName||skill.id;
+  if(skill.installGuide){zip.file(prefix+'SKILL.md',skill.body);zip.file(prefix+'README.md',skill.name+'\n\n'+skill.description+'\n\n官方来源 '+skill.source+'\n');return;}
   if(name==='withwind-skill'){zip.file(prefix+'SKILL.md',skill.body);zip.file(prefix+'README.md','# Withwind Skill\n\n完整参考资料：https://github.com/suifeng1190/amost/tree/main/skills/withwind-skill\nMCP：https://mcp.withwind.cn/mcp\n');return;}
   const source=skill.source||(name.startsWith('remotion-')?'https://github.com/remotion-dev/skills':name==='find-skills'?'https://github.com/vercel-labs/skills/tree/main/skills/find-skills':'');
   const description=skill.description.replace(/包含.*(?:源码|版本|安装脚本).*$/,'从官方资料安装并集成到项目');

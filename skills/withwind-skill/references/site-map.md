@@ -140,3 +140,6 @@
 ## 游客、精选和站务
 
 游客在 library.html 可搜索六项试用技能。discover.html 是可分享的入口，六个 example-*.html 各有使用示例。完整库、个人文件和收藏须登录。登录后在精选实例页签查看二十项经 JS/CSS 安装检查的组件。mcp.html 配置个人密钥。Agent 可按千问实际返回的工具调用推荐技能和教程、准备下载，或将需求带入创建对话框，最终动作由用户点击。feedback.html 接收站内意见；desk.html 仅站长访问，查看运行计数、处理意见或取消公开展示。GitHub 继续公开目录源码与第三方官方出处。
+
+
+2026-12-04 新增基础分类 18「Codex 必装 Skill」，包含 Bright Data、Playwright CLI、grilling、Impeccable、Superpowers、caveman 六项。基础技能共 273 项，外部去重 88,552 项，共 88,825 项。卡片提供官方来源、安装方法、调用示例和可下载指引。

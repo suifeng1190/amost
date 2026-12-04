@@ -3,13 +3,14 @@
   "endpoint": "https://mcp.withwind.cn/mcp",
   "transport": "Streamable HTTP",
   "version": "df8c05355f78d680c925",
-  "totalSkills": 88819,
-  "baseSkills": 267,
+  "totalSkills": 88825,
+  "baseSkills": 273,
   "publicReferenceOnly": true,
   "privateFilesExposed": false,
   "userApproval": "Client must ask; server verifies boolean and document hash, cannot attest human action",
   "externalEntryDelivery": "Exact owner/version public upstream on demand; unavailable entries explicitly reported",
   "index": "bounded bilingual keywords and entry headings/steps; verify match against actual SKILL.md",
   "trainedModel": false,
-  "authentication": "personal read-only Bearer, issue after site login at https://withwind.cn/mcp.html"
+  "authentication": "personal read-only Bearer, issue after site login at https://withwind.cn/mcp.html",
+  "guideRevision": "20261204-codex"
 }

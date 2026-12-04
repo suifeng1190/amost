@@ -218,3 +218,6 @@ discover.html 提供六个可独立分享的示例。正式站的完整目录与
 mcp.html 在登录后签发只读 Bearer 凭据，同一账号有一把有效密钥。客户端保管原文；服务端保存摘要，有效期 90 天。所有 MCP 协议请求检查凭据、过期和冻结状态。公开健康检查提供服务状态。worker/desk-schema.sql 在文件 D1 上幂等执行，withwind-mcp 通过 ACCESS_DB 绑定读取凭据状态。
 
 desk.html 由站长查看使用汇总、意见和公开上传审核队列；feedback.html 保留原工作室邮件入口。站务计数不记录访客身份、搜索词或问题内容。
+
+
+2026-12-04 新增基础分类 18「Codex 必装 Skill」，包含 Bright Data、Playwright CLI、grilling、Impeccable、Superpowers、caveman 六项。基础技能共 273 项，外部去重 88,552 项，共 88,825 项。卡片提供官方来源、安装方法、调用示例和可下载指引。
