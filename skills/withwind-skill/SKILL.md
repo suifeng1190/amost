@@ -10,7 +10,7 @@ description: "查阅 Withwind（withwind.cn）网站位置与技能库，每轮�
 
 ## 首次连接
 
-先登录 withwind.cn，打开 MCP 接入设置生成个人只读密钥。在支持 Bearer Token 的客户端填写服务器地址和密钥，再调用下列工具。每个账号一把密钥，90 天到期，换发或撤销立即停用旧密钥。请勿将密钥加入提示词、截图或共享配置。
+先登录 withwind.cn。支持远程 MCP 的客户端可添加 `https://mcp.withwind.cn/mcp` 后在浏览器完成 OAuth 授权。只支持本地 STDIO 的客户端可从接入页复制 npx 配置。支持自定义 Bearer 的客户端也可使用随风个人只读密钥。仅能聊天或上传文件的客户端可导入本说明，实时工具需要客户端提供 MCP。密钥只填客户端的私密凭据设置。
 
 
 1. 调用 `withwind_guide`，读取返回的最新版入口指南、网站地图、目录版本及 guideToken；首次完整读取；后续每轮调用可传 knownGuideToken，仅在版本改变时重新载入完整指南。资源 `withwind://guide` 也可阅读指南，但工具返回的 token 才能用于后续检索。
