@@ -593,3 +593,6 @@
   flex: 0 0 auto;
   margin-right: 4px;
 }
+
+.auth-links a{color:inherit;font-size:13px;text-underline-offset:4px}.auth-links{gap:20px;flex-wrap:wrap}.reset-code-row{display:flex;gap:10px;align-items:stretch}.reset-code-row input{min-width:0;flex:1}.auth-reset-code{border:1px solid var(--line,#c9c9be);border-radius:12px;padding:0 14px;background:transparent;color:inherit;font:inherit;font-size:13px;white-space:nowrap;cursor:pointer}.auth-reset-code:disabled{opacity:.55;cursor:default}.reset-account-details{margin:0 0 18px;font-size:13px;line-height:1.6}.reset-account-details summary{cursor:pointer}.reset-account-details .field{margin-top:12px}
+#reset-message[data-tone=info]{color:var(--muted,#65705f)}

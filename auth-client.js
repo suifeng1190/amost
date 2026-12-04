@@ -81,6 +81,7 @@ async function cloudRequest(route, options) {
   const {body}=options;
   const payload = typeof body === 'string' ? JSON.parse(body) : undefined;
   const session = cloudSession();
+  if(['password-reset-code','password-reset'].includes(route))return workerRequest(route,payload);
   if(['login','register','register-code'].includes(route)){
     const result=await workerRequest(route,payload);
     if(route==='register-code')return {ok:true,retryAfter:60};

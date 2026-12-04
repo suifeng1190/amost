@@ -227,3 +227,7 @@ desk.html 由站长查看使用汇总、意见和公开上传审核队列；feed
 
 
 2026-12-04 删除 Smash Ultimate 简化浏览器试玩及帮助页体验入口。原生源码移植重新开始，当前没有可公开游玩的替代版本。
+
+
+2026-12-04 登录页新增“忘记密码”入口，reset-password.html 使用绑定邮箱验证码重置密码，可补充旧账号或区分同邮箱多个账号。验证码5分钟有效、发送间隔60秒，成功后需重新登录。
+后端新增 /api/password-reset-code 和 /api/password-reset。账号 D1 需按 PRAGMA table_info(users) 检查并补充 credential_version 列，执行 worker/password-reset-schema.sql。文件 Worker 绑定 AUTH_DB 到账号数据库以核对会话凭据版本。密码更新、验证码消费及账号会话撤销采用同一 D1 事务。

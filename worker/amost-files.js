@@ -76,7 +76,10 @@ async function sessionAccount(request, env) {
     const session = JSON.parse(raw);
     if(session.exp&&session.exp<=Date.now())return '';
     if(!session.exp&&session.at&&session.at+90*24*60*60*1000<=Date.now())return '';
-    return typeof session.account === 'string' ? session.account.toLowerCase() : '';
+    const account = typeof session.account === 'string' ? session.account.toLowerCase() : '';
+    if (!account) return '';
+    const credential = await env.AUTH_DB.prepare('SELECT credential_version FROM users WHERE account=?').bind(account).first();
+    return (session.credentialVersion || 0) === (credential?.credential_version || 0) ? account : '';
   } catch {
     return '';
   }

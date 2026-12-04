@@ -142,7 +142,7 @@ async function throttle(env, bucket, limit, seconds) {
 
 /* ── 邮件 ──────────────────────────────────────────────────────── */
 
-async function sendMail(env, email, code) {
+async function sendMail(env, email, code, purpose = "register") {
   if (!env.RESEND_API_KEY || !env.MAIL_FROM) return false;
   const response = await fetch('https://api.resend.com/emails', {
     method: 'POST',
@@ -150,8 +150,8 @@ async function sendMail(env, email, code) {
     body: JSON.stringify({
       from: env.MAIL_FROM,
       to: [email],
-      subject: 'TMY Skill Orbit 注册验证码',
-      text: `你的注册验证码为 ${code}，5 分钟内有效。若非本人操作，请忽略这封邮件。`
+      subject: purpose === 'reset' ? '随风 密码重置验证码' : 'TMY Skill Orbit 注册验证码',
+      text: `你的${purpose === 'reset' ? '密码重置' : '注册'}验证码为 ${code}，5 分钟内有效。若非本人操作，请忽略这封邮件。`
     })
   });
   return response.ok;
@@ -373,6 +373,96 @@ async function registerCode(request, env, url) {
   return json(200, {ok: true, retryAfter: CODE_COOLDOWN});
 }
 
+function resetIdentity(payload) {
+  const email = String(payload?.email || '').trim().toLowerCase();
+  const account = String(payload?.account || '').trim().toLowerCase();
+  if (!/^[^@\s]{1,64}@[a-z0-9.-]+\.[a-z]{2,}$/i.test(email) || email.length > 254)
+    throw Object.assign(new Error('请输入有效的绑定邮箱。'), {status: 400});
+  if (account && !ACCOUNT_RE.test(account))
+    throw Object.assign(new Error('请输入有效的账号，或留空后使用邮箱找回。'), {status: 400});
+  return {email, account};
+}
+
+async function passwordResetCode(request, env) {
+  const identity = resetIdentity(await request.json().catch(() => null));
+  const ip = request.headers.get('cf-connecting-ip') || 'unknown';
+  if (!await throttle(env, 'password-reset-code:' + ip, 20, 600))
+    throw Object.assign(new Error('操作过于频繁，请稍后重试。'), {status: 429});
+  const requestTag = await hmac(env.CODE_SECRET, 'password-reset:' + identity.account + ':' + identity.email);
+  let user;
+  try { user = await getUserByTag(env, identity.account || identity.email); }
+  catch (error) { if (error.status !== 409) throw error; }
+  const matches = user && user.email?.toLowerCase() === identity.email && user.warnings < 3;
+  const code = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1000000).padStart(6, '0');
+  const digest = await hmac(env.CODE_SECRET, `password-reset-code:${requestTag}:${code}`);
+  const now = Date.now();
+  await env.DB.prepare('DELETE FROM password_resets WHERE expires < ?').bind(now - 86400000).run();
+  const claimed = await env.DB.prepare(`INSERT INTO password_resets
+    (request_tag,account,digest,credential_hash,sent_at,expires,remaining) VALUES(?,?,?,?,?,?,?)
+    ON CONFLICT(request_tag) DO UPDATE SET account=excluded.account,digest=excluded.digest,
+    credential_hash=excluded.credential_hash,sent_at=excluded.sent_at,expires=excluded.expires,remaining=excluded.remaining
+    WHERE password_resets.sent_at <= ?`)
+    .bind(requestTag, matches ? user.account : '', digest, matches ? user.hash : '',
+      now, now + CODE_TTL * 1000, CODE_ATTEMPTS, now - CODE_COOLDOWN * 1000).run();
+  if (!claimed.meta.changes)
+    throw Object.assign(new Error('发送过于频繁，请稍后重试。'), {status: 429, retryAfter: CODE_COOLDOWN});
+  if (matches) {
+    let delivered = false;
+    try { delivered = await sendMail(env, identity.email, code, 'reset'); } catch {}
+    if (!delivered)
+      await env.DB.prepare('UPDATE password_resets SET remaining=0 WHERE request_tag=? AND digest=?').bind(requestTag, digest).run();
+  }
+  return json(200, {ok: true, retryAfter: CODE_COOLDOWN,
+    message: '如果邮箱与账号匹配，重置验证码将发送到该邮箱。请检查收件箱和垃圾邮件。'});
+}
+
+async function passwordReset(request, env) {
+  const payload = await request.json().catch(() => null);
+  const identity = resetIdentity(payload);
+  const code = String(payload?.code || '');
+  const password = typeof payload?.password === 'string' ? payload.password : '';
+  if (!/^\d{6}$/.test(code)) throw Object.assign(new Error('请输入 6 位邮箱验证码。'), {status: 400});
+  if (!/^[!-~]{8,256}$/.test(password) || !/[A-Za-z]/.test(password) || !/[0-9]/.test(password))
+    throw Object.assign(new Error(PASSWORD_POLICY), {status: 400});
+  if (password !== payload.confirmPassword)
+    throw Object.assign(new Error('两次输入的新密码不一致。'), {status: 400});
+  const ip = request.headers.get('cf-connecting-ip') || 'unknown';
+  if (!await throttle(env, 'password-reset:' + ip, 30, 600))
+    throw Object.assign(new Error('操作过于频繁，请稍后重试。'), {status: 429});
+  const requestTag = await hmac(env.CODE_SECRET, 'password-reset:' + identity.account + ':' + identity.email);
+  const record = await env.DB.prepare('SELECT * FROM password_resets WHERE request_tag=?').bind(requestTag).first();
+  const invalid = () => Object.assign(new Error('验证码无效或已过期，请重新发送。'), {status: 400});
+  if (!record || !record.account || record.expires <= Date.now() || record.remaining <= 0) throw invalid();
+  const digest = await hmac(env.CODE_SECRET, `password-reset-code:${requestTag}:${code}`);
+  if (digest !== record.digest) {
+    await env.DB.prepare('UPDATE password_resets SET remaining=remaining-1 WHERE request_tag=? AND digest=? AND remaining>0')
+      .bind(requestTag, record.digest).run();
+    throw invalid();
+  }
+  const user = await getUserByTag(env, record.account);
+  if (!user || user.hash !== record.credential_hash || user.email?.toLowerCase() !== identity.email || user.warnings >= 3)
+    throw invalid();
+  if (user.legacy) {
+    await env.DB.prepare('INSERT OR IGNORE INTO users(id,account,email,salt,hash,warnings,created) VALUES(?,?,?,?,?,?,?)')
+      .bind(randomHex(16), user.account, user.email, user.salt, user.hash, user.warnings, user.created).run();
+  }
+  const salt = randomHex(16);
+  const hash = await pbkdf2(password, salt);
+  const result = await env.DB.batch([
+    env.DB.prepare(`UPDATE users SET salt=?,hash=?,credential_version=credential_version+1 WHERE account=? AND hash=? AND EXISTS
+      (SELECT 1 FROM password_resets WHERE request_tag=? AND digest=? AND remaining>0 AND expires>?)`)
+      .bind(salt, hash, user.account, record.credential_hash, requestTag, digest, Date.now()),
+    env.DB.prepare(`UPDATE password_resets SET remaining=0 WHERE request_tag=? AND digest=? AND EXISTS
+      (SELECT 1 FROM users WHERE account=? AND hash=?)`).bind(requestTag, digest, user.account, hash),
+    env.DB.prepare(`DELETE FROM sessions WHERE uid IN (SELECT id FROM users WHERE account=? AND hash=?)`)
+      .bind(user.account, hash)
+  ]);
+  if (!result[0].meta.changes) throw invalid();
+  return json(200, {ok: true, message: '密码已重置，请使用新密码登录。'}, {
+    'Set-Cookie': `${COOKIE}=; Domain=withwind.cn; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`
+  });
+}
+
 /* 注册 / 登录 */
 async function loginOrRegister(request, env, action) {
   const payload = await request.json().catch(() => null);
@@ -452,8 +542,10 @@ async function loginOrRegister(request, env, action) {
   const token = randomToken();
   const tokenHash = await sha256(token);
   await env.DB.prepare('DELETE FROM sessions WHERE exp < ?').bind(Date.now()).run();
-  await env.DB.prepare('INSERT OR REPLACE INTO sessions VALUES(?,?,?)').bind(tokenHash, user.id, Date.now() + SESSION_TTL * 1000).run();
-  await env.SESSIONS.put('sess:'+token,JSON.stringify({account:user.account,at:Date.now(),exp:Date.now()+SESSION_TTL*1000}),{expirationTtl:SESSION_TTL});
+  const issued = await env.DB.prepare('INSERT INTO sessions(token,uid,exp) SELECT ?,id,? FROM users WHERE id=? AND hash=? AND COALESCE(warnings,0)<3')
+    .bind(tokenHash, Date.now() + SESSION_TTL * 1000, user.id, user.hash).run();
+  if (!issued.meta.changes) throw Object.assign(new Error('账号凭据已更新，请重新登录。'), {status: 409});
+  await env.SESSIONS.put('sess:'+token,JSON.stringify({account:user.account,at:Date.now(),exp:Date.now()+SESSION_TTL*1000,credentialVersion:Number(user.credential_version)||0}),{expirationTtl:SESSION_TTL});
   return json(200, {ok: true}, {
     'Set-Cookie': `${COOKIE}=${token}; Domain=withwind.cn; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${SESSION_TTL}`
   });
@@ -568,7 +660,11 @@ export default {
       if (session) context.user = session.user;
 
       let response;
-      if (path === '/api/register-code' && request.method === 'POST') {
+      if (path === '/api/password-reset-code' && request.method === 'POST') {
+        response = await passwordResetCode(request, env);
+      } else if (path === '/api/password-reset' && request.method === 'POST') {
+        response = await passwordReset(request, env);
+      } else if (path === '/api/register-code' && request.method === 'POST') {
         response = await registerCode(request, env, url);
       } else if ((path === '/api/login' || path === '/api/register') && request.method === 'POST') {
         response = await loginOrRegister(request, env, path.slice(5));

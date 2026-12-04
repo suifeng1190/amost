@@ -1,0 +1,2 @@
+-- Apply once, after PRAGMA table_info(users) confirms the column is absent.
+ALTER TABLE users ADD COLUMN credential_version INTEGER NOT NULL DEFAULT 0;

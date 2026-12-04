@@ -10,7 +10,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - run: node --test service/test_access.mjs
+      - run: node --test service/test_access.mjs service/test_password_reset.mjs
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'

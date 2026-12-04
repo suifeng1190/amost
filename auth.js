@@ -6,7 +6,9 @@ const form=document.querySelector('#account-form'),email=form.elements.email,pas
 const params=new URLSearchParams(location.search),next=destination(params.get('next'));let register=params.get('mode')==='register',busy=false,timer;
 message.textContent=sessionStorage.getItem('amost-login-notice')||'';sessionStorage.removeItem('amost-login-notice');
 let previous;try{previous=JSON.parse(sessionStorage.getItem(REGISTER_KEY)||'null');}catch{}if(register&&typeof previous?.email==='string')email.value=previous.email;
+document.querySelector('#forgot-password').href='reset-password.html?next='+encodeURIComponent(next);
 function render(){
+  document.querySelector('#forgot-password').hidden=register;
   passwordField.hidden=register;password.disabled=register;password.required=!register;intro.hidden=!register;
   document.querySelector('#auth-title').textContent=register?'创建你的账号':'登录你的账号';toggle.textContent=register?'已有账号，返回登录':'注册新账号';toggle.disabled=busy;
   const seconds=Math.max(0,Math.ceil((readCooldown(email.value.trim().toLowerCase())-Date.now())/1000));
