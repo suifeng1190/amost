@@ -23,7 +23,7 @@
 
 创建页现用 Monaco 编辑器：语法配色、函数／名称建议、Tab 接受、自动缩进、JS/TS 类型诊断、Python 语法检查、问题面板。复用技能 `$vscode-web-editor` 位于基础分类14；其他语言完整语义检查需 LSP。
 
-2026-12-02：创建页去除代码/SKILL.md模式，必须先新建/打开文件；文件独立撤销，Ctrl+P/Shift+P、搜索、大纲、拆分和差异；JS/HTML有浏览器隔离执行/预览，Python等完整运行时尚未接入。正式登录采用HttpOnly Secure Cookie、根路径、withwind.cn子域、90天有效，服务端同期到期，退出会撤销；同意Cookie不等于登录。
+2026-12-02：创建页去除代码/SKILL.md模式，必须先新建/打开文件；文件独立撤销，Ctrl+P/Shift+P、搜索、大纲、拆分和差异；JS/HTML有浏览器隔离执行/预览，Python等完整运行时尚未接入。正式登录采用HttpOnly Secure Cookie、根路径、withwind.cn子域、365天有效，服务端同期到期，退出会撤销；同意Cookie不等于登录。
 
 2026-12-02：创建页与Agent输入栏右下角支持GlideSelect滑动切换已保存AI，实际发送模型随之切换。帮助桌面转盘正面略俯视、空闲巡航、鼠标靠近微动，手动操作后短暂停转。帮助“改善与意见”分为提交改善、提交意见，统一邮件联系picasso1234@qq.com。每轮聊天和小任务都先轻量调用Withwind Skill，相关技能仍须先取得用户选择。
 
@@ -143,3 +143,6 @@
 
 
 2026-12-04 新增基础分类 18「Codex 必装 Skill」，包含 Bright Data、Playwright CLI、grilling、Impeccable、Superpowers、caveman 六项。基础技能共 273 项，外部去重 88,552 项，共 88,825 项。卡片提供官方来源、安装方法、调用示例和可下载指引。
+
+
+MCP 接入提示词包含缺失或失效密钥时的聊天引导。复制成功后按钮与提示条同时显示状态。

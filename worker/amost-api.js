@@ -5,7 +5,7 @@
    ------------------------------------------------------------------ */
 
 const COOKIE = 'amost_session_v3';
-const SESSION_TTL = 90 * 24 * 60 * 60;
+const SESSION_TTL = 365 * 24 * 60 * 60;
 const CODE_TTL = 300;
 const CODE_COOLDOWN = 60;
 const CODE_ATTEMPTS = 5;

@@ -12,5 +12,6 @@
   "index": "bounded bilingual keywords and entry headings/steps; verify match against actual SKILL.md",
   "trainedModel": false,
   "authentication": "personal read-only Bearer, issue after site login at https://withwind.cn/mcp.html",
-  "guideRevision": "20261204-codex"
+  "guideRevision": "20261204-access30"
 }
+

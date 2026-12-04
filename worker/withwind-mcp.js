@@ -72,7 +72,7 @@ export default {async fetch(request,env){
  if(request.method==='OPTIONS')return new Response(null,{status:204,headers});
  if(url.pathname==='/health'){try{const c=await config(env);return json({ok:true,service:'withwind-mcp',version:c.version,total:c.total,documents:c.documents,readOnly:true},200,headers);}catch{return json({ok:false,indexReady:false},503,headers);}}
  if(url.pathname!=='/mcp')return json({service:'Withwind MCP',endpoint:'https://mcp.withwind.cn/mcp'},404,headers);
- try { if(!await allowedMcp(request,env.ACCESS_DB))return json({error:'login_required',setup:'https://withwind.cn/mcp.html'},401,{...headers,'WWW-Authenticate':'Bearer realm="Withwind MCP"','Cache-Control':'no-store'}); } catch { return json({error:'access_service_unavailable'},503,headers); }
+ try { if(!await allowedMcp(request,env.ACCESS_DB))return json({error:'login_required',message:'请在聊天框提示用户：打开 https://withwind.cn/mcp.html 登录并生成个人 MCP 密钥，将其填入客户端 Bearer Token 或 Authorization 设置，完成后重试连接。',setup:'https://withwind.cn/mcp.html'},401,{...headers,'WWW-Authenticate':'Bearer realm="Withwind MCP"','Cache-Control':'no-store'}); } catch { return json({error:'access_service_unavailable'},503,headers); }
  if(request.method!=='POST')return json({error:'Use MCP Streamable HTTP POST; this server does not offer an SSE GET stream.'},405,{...headers,Allow:'POST, OPTIONS'});
  if(!request.headers.get('content-type')?.includes('application/json'))return json({error:'application/json required'},415,headers);
  if(Number(request.headers.get('content-length')||0)>32768)return json({error:'request_too_large'},413,headers);

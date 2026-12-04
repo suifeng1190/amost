@@ -8,7 +8,7 @@
 
 正式站使用邮箱作为账号。注册时填写两次相同的密码，获取并输入邮箱验证码。新密码至少 8 位，同时包含英文字母和数字，可加入英文键盘符号。验证码每 60 秒可发一次，有效期 5 分钟。登录使用邮箱与密码。
 
-`auth-client.js` 在正式站通过 Cloudflare `worker/amost-api.js` 的 D1 账号服务执行 `/api/register-code`、`/api/register`、`/api/login` 和 `/api/logout`，使用 `credentials: include`。认证 Cookie 为 HttpOnly、Secure、SameSite=Lax，Domain=withwind.cn、Path=/、Max-Age=7776000（90 天），服务端 D1 会话和文件服务 KV 会话使用同一期限。退出登录同时撤销两端会话。Cookie 同意选择与登录会话分别管理；新 Cookie 需要成功重新登录一次，清理浏览器数据或手动退出会使登录失效。新登录不将令牌暴露到 JavaScript 存储。旧 `worker/orbit-auth.js` 仅作为历史兼容源码，不应覆盖当前 D1 入口。
+`auth-client.js` 在正式站通过 Cloudflare `worker/amost-api.js` 的 D1 账号服务执行 `/api/register-code`、`/api/register`、`/api/login` 和 `/api/logout`，使用 `credentials: include`。认证 Cookie 为 HttpOnly、Secure、SameSite=Lax，Domain=withwind.cn、Path=/、Max-Age=31536000（365 天），服务端 D1 会话和文件服务 KV 会话使用同一期限。退出登录同时撤销两端会话。Cookie 同意选择与登录会话分别管理；新 Cookie 需要成功重新登录一次，清理浏览器数据或手动退出会使登录失效。新登录不将令牌暴露到 JavaScript 存储。旧 `worker/orbit-auth.js` 仅作为历史兼容源码，不应覆盖当前 D1 入口。
 
 Worker 的发信服务由 `RESEND_API_KEY` 和 `MAIL_FROM` 配置，密钥保存在 Worker Secrets。使用其他前端域名时，需要同步更新 Worker 允许的来源。Google 与 Apple 登录还需要各平台的开发者配置和前端接入。
 
@@ -208,7 +208,7 @@ Agent页固定通过已登录云端接口site-ai/chat调用站点千问，不再
 
 创建页只使用用户自己的API或正式授权接入，不调用站点千问或自托管兜底。新建model-connect.html管理个人接入，create.active与旧agent.active隔离；保留旧连接迁移。支持OpenRouter官方OAuth PKCE S256，state、当前账号、10分钟时效校验，回调后移除URL code；建议的授权额度5美元、90天有效，用户在提供商页面可改。账号登录与消费版订阅不自动变成模型API权限；第三方真实授权与付费实测需用户自己的账户完成。API密钥保存在当前账号私有设置，请求通过现有代理转发；不写公开仓库，不将站点Secret返回客户端。
 
-部署前对files D1执行CREATE TABLE IF NOT EXISTS site_ai_usage(account TEXT NOT NULL,day TEXT NOT NULL,calls INTEGER NOT NULL DEFAULT 0,PRIMARY KEY(account,day));。默认按北京时间每账号50请求/日、站点500请求/日，失败尝试也计入请求次数；QWEN_DAILY_LIMIT/QWEN_SITE_DAILY_LIMIT可调。计数使用D1条件更新，另复用每分钟12次限制，输出最多2048 tokens。用户模型走model/chat与自己的额度。原有账号、上传、偏好、90天Cookie不改动。
+部署前对files D1执行CREATE TABLE IF NOT EXISTS site_ai_usage(account TEXT NOT NULL,day TEXT NOT NULL,calls INTEGER NOT NULL DEFAULT 0,PRIMARY KEY(account,day));。默认按北京时间每账号50请求/日、站点500请求/日，失败尝试也计入请求次数；QWEN_DAILY_LIMIT/QWEN_SITE_DAILY_LIMIT可调。计数使用D1条件更新，另复用每分钟12次限制，输出最多2048 tokens。用户模型走model/chat与自己的额度。原有账号、上传、偏好、365天Cookie不改动。
 
 
 ## 公开试用与会员目录
@@ -221,3 +221,6 @@ desk.html 由站长查看使用汇总、意见和公开上传审核队列；feed
 
 
 2026-12-04 新增基础分类 18「Codex 必装 Skill」，包含 Bright Data、Playwright CLI、grilling、Impeccable、Superpowers、caveman 六项。基础技能共 273 项，外部去重 88,552 项，共 88,825 项。卡片提供官方来源、安装方法、调用示例和可下载指引。
+
+
+2026-12-04 登录 Cookie 与服务端会话有效期统一为365天，重新登录后签发新期限。MCP 接入提示词及401响应引导模型在聊天框提示用户获取个人密钥并配置客户端。复制成功显示按钮勾选与高对比提示条。
