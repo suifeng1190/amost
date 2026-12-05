@@ -66,6 +66,7 @@
 
 ### 游戏制作
 
+- `help.html#game/play`：体验游戏，包括 `games/smash-ultimate/` 的单游戏入口。
 - `help.html#game/0`：选择 2D 或 3D 学习路线
 - `help.html#game/1`：教程、开源 Demo 与商业案例怎么区分
 - `help.html#game/2`：想找游戏交流群，不要错过 Discord

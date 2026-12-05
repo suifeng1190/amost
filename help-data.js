@@ -267,6 +267,12 @@ export const chapters = [
             "image": "./games/wildland/preview.webp",
             "alt": "灰松湖岸值守站实机画面，湿木栈桥映着屋檐和天光，右手提着风灯。"
           }
+        ],
+        "links": [
+          [
+            "Super Smash Bros. Ultimate 网页版",
+            "./games/smash-ultimate/"
+          ]
         ]
       },
       {
