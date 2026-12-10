@@ -13,7 +13,13 @@ html[data-theme=dark] #withwind-loader{background:#101012;color:#c2afd4}
 @keyframes ww-overlay{0%{visibility:hidden}1.5%{visibility:visible}100%{visibility:hidden}}
 @keyframes ww-navigation{0%{visibility:visible}100%{visibility:hidden}}
 @keyframes ww-orbit{to{transform:rotate(360deg)}}
-@media(prefers-reduced-motion:reduce){#withwind-loader .loader-ring{animation:none}}
+#withwind-loader .loader-logo{animation:ww-logo-jolt 1.7s steps(1,end) infinite}
+#withwind-loader .loader-logo-slice{opacity:0;animation:ww-logo-slices 1.7s steps(1,end) infinite}
+#withwind-loader .loader-logo-slice-a{fill:#ac91b9;--shift:5px}
+#withwind-loader .loader-logo-slice-b{fill:#847b96;--shift:-5px}
+@keyframes ww-logo-jolt{0%,15%,57%{transform:none}11%,55%{transform:translateX(-2px)}13%{transform:translateX(2px)}}
+@keyframes ww-logo-slices{0%,15%,57%{opacity:0;transform:none}11%,55%{opacity:.9;transform:translateX(var(--shift))}13%{opacity:.72;transform:translateX(calc(var(--shift) * -0.65))}}
+@media(prefers-reduced-motion:reduce){#withwind-loader :is(.loader-ring,.loader-logo,.loader-logo-slice){animation:none}}
 </style>
 <script>document.documentElement.classList.add('withwind-loading');setTimeout(function(){if(!window.WithwindLoader)document.documentElement.classList.remove('withwind-loading')},7500);</script>
 <script async src="./page-loader.js?v=20261210-load31"></script>
@@ -32,7 +38,10 @@ html[data-theme=dark] #withwind-loader{background:#101012;color:#c2afd4}
   <svg viewBox="0 0 220 220" aria-hidden="true" fill="currentColor">
     <defs><path id="ww-loading-ring" d="M110 26a84 84 0 1 1 0 168a84 84 0 1 1 0-168"/></defs>
     <text class="loader-ring" font-size="12" font-family="system-ui,sans-serif" textLength="528" lengthAdjust="spacing"><textPath href="#ww-loading-ring">suifeng · create · skill · suifeng · create · skill ·</textPath></text>
-    <path transform="translate(78 83) scale(.135) translate(-138 -230)" d="M138 506C138 482 155 451 177 421C227 351 306 285 378 287C422 285 452 294 488 288C556 278 613 246 620 184C620 178 624 182 628 190C645 218 647 244 637 271C625 307 596 340 551 353C512 365 474 358 436 354C397 350 369 357 337 374C299 395 266 429 245 470C228 504 222 530 199 543C178 555 151 550 142 531C138 523 137 515 138 506ZM379 512L449 440Q464 425 481 425H594L539 487Q521 512 500 512Z"/>
+    <defs><path id="ww-loading-logo" transform="translate(76 89) scale(.135) translate(-138 -230)" d="M138 506C138 482 155 451 177 421C227 351 306 285 378 287C422 285 452 294 488 288C556 278 613 246 620 184C620 178 624 182 628 190C645 218 647 244 637 271C625 307 596 340 551 353C512 365 474 358 436 354C397 350 369 357 337 374C299 395 266 429 245 470C228 504 222 530 199 543C178 555 151 550 142 531C138 523 137 515 138 506ZM379 512L449 440Q464 425 481 425H594L539 487Q521 512 500 512Z"/><clipPath id="ww-loading-logo-a"><path d="M69 93H151V99H69ZM69 118H151V122H69Z"/></clipPath><clipPath id="ww-loading-logo-b"><path d="M69 102H151V108H69ZM69 124H151V128H69Z"/></clipPath></defs>
+    <use class="loader-logo" href="#ww-loading-logo"/>
+    <g clip-path="url(#ww-loading-logo-a)"><use class="loader-logo-slice loader-logo-slice-a" href="#ww-loading-logo"/></g>
+    <g clip-path="url(#ww-loading-logo-b)"><use class="loader-logo-slice loader-logo-slice-b" href="#ww-loading-logo"/></g>
   </svg>
 </div>
 <div class="auth-shell">
