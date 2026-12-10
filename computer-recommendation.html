@@ -1,0 +1,735 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="隨風电脑推荐。按型号选择装机配件，查看参考报价、已选清单和预算。">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://withwind.cn/computer-recommendation.html">
+<title>电脑推荐 · 隨風 Withwind</title>
+<script>
+  try {
+    const theme = localStorage.getItem("withwind.theme");
+    document.documentElement.dataset.theme =
+      theme === "light" || theme === "dark" ? theme :
+      matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  } catch {}
+</script>
+<style>
+  :root {
+    --ink: #162a25;
+    --muted: #546861;
+    --paper: #f4f6f1;
+    --line: #dce4dc;
+    --green: #17624b;
+    --tint: #eaf4ed;
+    --surface: #fff;
+    --soft: #f4f7f3;
+    --hover: #f6f9f5;
+    --open: #f3f8f3;
+    --hero: #eff4ec;
+    --hero-accent: #d8ece0;
+    --branch: #c4d6ca;
+    --control-border: #aabcaf;
+    --selected-border: #c7dfd0;
+    --selected-ink: #124a37;
+    --primary: #17624b;
+    --primary-hover: #114936;
+    color-scheme: light;
+    font-family: "Microsoft YaHei UI", "PingFang SC", system-ui, sans-serif;
+    color: var(--ink);
+    background: var(--paper);
+  }
+  :root[data-theme="dark"] {
+    --ink: #e6eee9;
+    --muted: #b0c1b7;
+    --paper: #121b17;
+    --line: #34463d;
+    --green: #a6d8ba;
+    --tint: #253e32;
+    --surface: #1b2721;
+    --soft: #202f27;
+    --hover: #23342b;
+    --open: #20352a;
+    --hero: #1c2a23;
+    --hero-accent: #244235;
+    --branch: #496558;
+    --control-border: #637d6e;
+    --selected-border: #527763;
+    --selected-ink: #dcf4e5;
+    --primary: #21694d;
+    --primary-hover: #287856;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  button, input { font: inherit; }
+  button, summary, label:has(input) { cursor: pointer; }
+  button:focus-visible, summary:focus-visible, a:focus-visible, input:focus-visible {
+    outline: 2px solid var(--green);
+    outline-offset: 3px;
+  }
+  input { accent-color: var(--green); }
+  .wrap { width: min(1220px, calc(100% - 80px)); margin: 0 auto; }
+  .hero {
+    border-bottom: 1px solid var(--line);
+    background: radial-gradient(ellipse at 88% 0%, var(--hero-accent), transparent 60%), var(--hero);
+  }
+  .hero .wrap { padding: 26px 0 34px; }
+  .resource-back { display: inline-block; margin: 0 0 17px; color: var(--green); font-size: 13px; font-weight: 650; text-decoration: none; }
+  .resource-back:hover { text-decoration: underline; text-underline-offset: 3px; }
+  h1 { margin: 0 0 10px; font-size: clamp(34px, 5vw, 53px); line-height: 1.15; letter-spacing: -.055em; }
+  h2 { margin: 0; font-size: 19px; letter-spacing: -.02em; }
+  p { margin: 0; }
+  .hero p, .fine { color: var(--muted); font-size: 14px; line-height: 1.65; }
+  main.wrap { display: grid; grid-template-columns: minmax(0, 1fr) 308px; gap: 26px; padding: 28px 0 46px; align-items: start; }
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 17px; }
+  .panel-head { display: flex; justify-content: space-between; align-items: center; padding: 15px 21px; gap: 10px; }
+  .quiet {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 7px 11px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--green);
+    background: var(--surface);
+  }
+  .quiet:hover { background: var(--tint); }
+  .cols { display: grid; grid-template-columns: 146px minmax(0, 1fr) 84px; gap: 12px; align-items: center; }
+  .column-head { padding: 9px 21px; background: var(--soft); font-size: 12px; color: var(--muted); border-block: 1px solid var(--line); }
+  .amount { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  details + details { border-top: 1px solid var(--line); }
+  summary { padding: 14px 21px; list-style: none; font-size: 14px; min-height: 55px; }
+  summary::-webkit-details-marker { display: none; }
+  summary:hover { background: var(--hover); }
+  details:last-child:not([open]) summary { border-radius: 0 0 16px 16px; }
+  details[open] summary { background: var(--open); }
+  .category { display: flex; align-items: center; gap: 11px; font-weight: 700; }
+  .chevron {
+    width: 7px; height: 7px; flex: 0 0 7px; margin-left: 3px;
+    border-right: 1.7px solid var(--green); border-bottom: 1.7px solid var(--green);
+    transform: rotate(-45deg);
+  }
+  details[open] .chevron { transform: rotate(45deg) translate(-2px, -2px); }
+  .chosen { line-height: 1.45; overflow-wrap: anywhere; }
+  summary .amount { font-weight: 700; }
+  .unselected { color: var(--muted); }
+  .branches { margin: 9px 21px 13px 31px; padding-left: 18px; border-left: 1px solid var(--branch); }
+  .option {
+    display: grid;
+    grid-template-columns: 17px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 9px;
+    padding: 8px 10px;
+    min-height: 39px;
+    margin: 3px 0;
+    position: relative;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .option::before { content: ""; position: absolute; left: -19px; top: 50%; width: 12px; border-top: 1px solid var(--branch); }
+  .option input { margin: 0; width: 16px; height: 16px; }
+  .option:hover { background: var(--hover); }
+  .option:has(:checked) { background: var(--tint); border-color: var(--selected-border); color: var(--selected-ink); }
+  .option:has(input:disabled) { color: var(--muted); }
+  .option .amount { font-weight: 650; }
+  .model { overflow-wrap: anywhere; }
+  .model small { display: block; margin-top: 2px; color: var(--muted); font-size: 12px; }
+  .model a { color: var(--green); font-size: 12px; text-underline-offset: 2px; }
+  .option-group { margin: 9px 0 4px; padding: 5px 10px 0; font-size: 12px; color: var(--green); font-weight: 700; }
+  .clear { margin: 4px 0 0; padding: 6px 10px; border: 0; background: transparent; color: var(--green); font-size: 12px; text-decoration: underline; text-underline-offset: 3px; }
+  .clear:disabled { display: none; }
+  details > .clear { margin: 0 21px 12px 49px; }
+  .actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: end; }
+  .primary { background: var(--primary); border-color: var(--primary); color: white; }
+  .primary:hover { background: var(--primary-hover); }
+  .model label { cursor: pointer; }
+  .option-meta { display: grid; justify-items: end; gap: 4px; }
+  .qty { display: flex; align-items: center; border: 1px solid var(--selected-border); border-radius: 6px; background: var(--surface); }
+  .qty[hidden] { display: none; }
+  .qty button { width: 28px; height: 28px; padding: 0; border: 0; background: transparent; color: var(--green); }
+  .qty button:hover { background: var(--tint); }
+  .qty output { min-width: 24px; text-align: center; font-variant-numeric: tabular-nums; }
+  .remove { padding: 4px 0; }
+  dialog { width: min(440px, calc(100% - 24px)); padding: 22px; color: var(--ink); box-shadow: 0 16px 50px #162a2533; }
+  dialog::backdrop { background: #162a256a; }
+  dialog form { display: grid; gap: 14px; margin-top: 16px; }
+  dialog label { display: grid; gap: 5px; font-size: 14px; }
+  dialog input, dialog select { width: 100%; padding: 9px; border: 1px solid var(--control-border); border-radius: 7px; font: inherit; }
+  .sidebar { position: sticky; top: 20px; }
+  .receipt { overflow: hidden; }
+  .receipt-head { color: #fff; padding: 23px 22px 20px; background: linear-gradient(115deg, #153e31, #195540); }
+  .receipt-head h2 { font-size: 15px; font-weight: 600; color: #e1f3e7; }
+  .grand { display: block; font-size: clamp(33px, 4vw, 44px); font-weight: 730; letter-spacing: -.055em; line-height: 1.2; text-align: left; margin: 7px 0 10px; }
+  .progress { color: #deeee4; font-size: 13px; }
+  .receipt-body { padding: 18px 22px; }
+  .line-item { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin: 0 0 11px; font-size: 14px; }
+  .line-item:last-of-type { margin-bottom: 0; }
+  .line-item strong { font-weight: 700; }
+  .shipping { display: flex; align-items: start; gap: 8px; margin-top: 13px; color: var(--muted); font-size: 12px; line-height: 1.5; }
+  .shipping input { width: 15px; height: 15px; margin: 1px 0 0; flex: 0 0 15px; }
+  .shipping:has(:disabled) { cursor: default; }
+  .receipt-footer { padding: 14px 22px; border-top: 1px solid var(--line); }
+  .receipt-footer .fine { font-size: 12px; margin-bottom: 10px; }
+  .picked { padding: 13px 16px 14px; border-top: 1px solid var(--line); }
+  .picked-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 0 6px 8px; }
+  .picked h3 { margin: 0; font-size: 15px; }
+  .picked-head span, .picked-empty { color: var(--muted); font-size: 12px; }
+  .picked-empty { padding: 3px 6px; }
+  .picked-list { list-style: none; margin: 0; padding: 0 6px; max-height: min(36vh, 370px); overflow: auto; scrollbar-width: thin; }
+  .picked-item { padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .picked-item:last-child { border-bottom: 0; }
+  .picked-model { font-size: 12px; font-weight: 650; line-height: 1.45; overflow-wrap: anywhere; }
+  .picked-actions { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+  .picked-actions .amount { margin-left: auto; font-size: 13px; font-weight: 700; }
+  .picked-actions .clear { margin: 0; padding: 4px 0; }
+  .mobile-total { display: none; }
+  @media (max-width: 1000px) {
+    .wrap { width: calc(100% - 40px); }
+    main.wrap { grid-template-columns: minmax(0, 1fr) 267px; gap: 16px; }
+    .cols { grid-template-columns: 113px minmax(0, 1fr) 68px; gap: 8px; }
+    summary, .column-head { padding-inline: 15px; }
+    .panel-head { padding-inline: 15px; }
+  }
+  @media (max-width: 760px) {
+    .wrap { width: calc(100% - 24px); }
+    .hero .wrap { padding: 25px 0 22px; }
+    .hero p { font-size: 13px; }
+    main.wrap { grid-template-columns: minmax(0, 1fr); padding: 14px 0 100px; }
+    .sidebar { position: static; }
+    .picked-list { max-height: none; }
+    .mobile-total {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      position: fixed; z-index: 1; bottom: 0; inset-inline: 0;
+      background: #153e31; color: #fff; text-decoration: none;
+      padding: 12px 20px calc(12px + env(safe-area-inset-bottom)); font-size: 14px;
+    }
+    .mobile-total:focus-visible { outline: 2px solid #fff; outline-offset: -5px; }
+    .mobile-total strong { font-size: 22px; }
+  }
+  @media (max-width: 425px) {
+    .cols { grid-template-columns: 89px minmax(0, 1fr) 60px; }
+    summary { font-size: 12px; }
+    .category { gap: 8px; }
+    .branches { margin-inline: 23px 10px; padding-left: 12px; }
+    .option { padding-inline: 7px; gap: 7px; font-size: 12px; }
+    .option::before { left: -13px; width: 8px; }
+  }
+</style>
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <a class="resource-back" href="./resources.html#shop">← 购买渠道</a>
+      <h1>电脑推荐</h1>
+      <p>展开类别查看型号与单价。内存和固态硬盘可多选，其他类别每类选一款。</p>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="panel" aria-labelledby="parts-title">
+      <div class="panel-head">
+        <h2 id="parts-title">配件目录</h2>
+        <div class="actions">
+          <button type="button" class="quiet" id="toggle">展开全部</button>
+          <button type="button" class="quiet primary" id="add">新增配件</button>
+        </div>
+      </div>
+      <div class="cols column-head" aria-hidden="true"><span>类别</span><span>已选型号</span><span class="amount">分类小计</span></div>
+      <div id="tree"></div>
+      <noscript><p class="panel-head">请启用浏览器的 JavaScript 以选择型号和计算总价。</p></noscript>
+    </section>
+    <aside class="sidebar panel receipt" aria-labelledby="total-title" id="summary">
+      <div class="receipt-head">
+        <h2 id="total-title">配置合计</h2>
+        <output id="total" class="grand amount" aria-live="polite"></output>
+        <p class="progress" id="progress"></p>
+      </div>
+      <div class="receipt-body">
+        <p class="line-item"><span>配件小计</span><strong class="amount" id="subtotal"></strong></p>
+        <p class="line-item"><span>运费</span><strong class="amount" id="shipping-total"></strong></p>
+        <label class="shipping"><input id="shipping" type="checkbox">计入电源截图所示的 ¥10 运费</label>
+      </div>
+      <section class="picked" aria-labelledby="picked-title">
+        <div class="picked-head">
+          <h3 id="picked-title" tabindex="-1">已选清单</h3>
+          <span>数量 · 小计</span>
+        </div>
+        <p class="picked-empty" id="picked-empty">勾选配件后会在这里显示。</p>
+        <ul class="picked-list" id="picked-list" aria-labelledby="picked-title"></ul>
+      </section>
+      <div class="receipt-footer">
+        <p class="fine">同款取较低报价。合计按参考单价乘数量，限购与优惠资格以商家页面为准。</p>
+        <button type="button" class="quiet" id="reset">恢复默认配置</button>
+      </div>
+    </aside>
+  </main>
+  <a class="mobile-total" href="#summary"><span>配置合计 · 查看明细</span><strong class="amount" id="mobile-total"></strong></a>
+  <dialog id="add-dialog" class="panel" aria-labelledby="add-title">
+    <h2 id="add-title">新增配件</h2>
+    <form id="add-form">
+      <label>类别<select id="add-category" required></select></label>
+      <label>型号或规格<input id="add-model" list="known-models" required maxlength="120"></label>
+      <datalist id="known-models"></datalist>
+      <label>单价（元）<input id="add-price" type="number" inputmode="decimal" min="0" max="999999" step="0.01" required></label>
+      <p class="fine">同一类别输入目录中相同的型号名称，会按较低价合并。</p>
+      <div class="actions">
+        <button type="button" class="quiet" id="cancel-add">取消</button>
+        <button type="submit" class="quiet primary">加入清单</button>
+      </div>
+    </form>
+  </dialog>
+<script>
+  "use strict";
+  const jdNeonGuide = "https://dir.jd.com/guide/jd-geo-guide-ni-hong-xian-24-v1";
+  const dy2Quote = "https://article.pchome.net/content-2166505.html";
+  const parts = [
+    { id: "cpu", name: "CPU＋主板", selected: "265-tuf", groups: [
+      { options: [
+        ["265-tuf", "Ultra 7 265K ＋ 华硕 TUF GAMING B860M-PLUS WIFI 重炮手", 3089],
+        ["270-tuf", "Ultra 7 270K PLUS ＋ 华硕 TUF GAMING B860M-PLUS WIFI 重炮手", 3389],
+        ["265-ayw", "Ultra 7 265K ＋ 华硕 B860M AYW GAMING WIFI", 2729],
+        ["270-ayw", "Ultra 7 270K PLUS ＋ 华硕 B860M AYW GAMING WIFI（待核对）", 3029,
+          "截图同时高亮 AYW 主板与“单 CPU 不带主板”，请核对该报价是否含主板。"]
+      ]}
+    ]},
+    { id: "gpu", name: "显卡", selected: "s-tuf", groups: [
+      { title: "RTX 4070 Ti SUPER · 16GB", suffix: "RTX 4070 Ti SUPER 16GB", options: [
+        ["s-tuf", "华硕|TUF", 7099],
+        ["s-battle", "七彩虹|战斧", 6799],
+        ["s-metal", "影驰|金属", 6799, "截图标注 99 新"],
+        ["s-general", "影驰|大将", 6799],
+        ["s-snow", "华硕|雪豹", 6799],
+        ["s-hunt", "技嘉|猎鹰", 6799],
+        ["s-dragon", "微星|魔龙", 7099, "截图中的成色说明有截断"],
+        ["s-ultra", "七彩虹|Ultra", 6999],
+        ["s-white", "华硕|白 TUF", 7299],
+        ["s-strix", "华硕|猛禽", 7999],
+        ["s-aero", "技嘉|雪鹰", 7299, "截图标注缺货", true]
+      ]},
+      { title: "RTX 4070 Ti · 12GB", suffix: "RTX 4070 Ti 12GB", options: [
+        ["t-tuf", "华硕|TUF", 5599],
+        ["t-metal", "影驰|金属", 5299],
+        ["t-dragon", "微星|魔龙", 5599],
+        ["t-ultra", "七彩虹|Ultra", 5499],
+        ["t-ad", "七彩虹|AD", 5699],
+        ["t-suprim", "微星|超龙", 5799],
+        ["t-water", "七彩虹|水神", 5799],
+        ["t-aero", "技嘉|雪鹰", 6399],
+        ["t-hof", "影驰|名人堂", 5899],
+        ["t-fire", "七彩虹|火神", 5999],
+        ["t-white", "七彩虹|白火神", 6199],
+        ["t-strix", "华硕|猛禽", 6199]
+      ]}
+    ]},
+    { id: "ram", name: "内存", selected: "rog", groups: [{ options: [
+      ["rog", "华硕 ROG 联名异极 DDR5 6000 C36 · 16GB×2 · 黑色", 2797],
+      ["thor", "雷克沙 雷神二代 DDR5 6000 CL40 · 16GB×2 · 黑色", 2599, "长鑫颗粒，截图优惠限购 1 套"],
+      ["d300-16", "威刚 XPG D300 DDR5 4800 C40 · 16GB 单条", 1072, "长鑫颗粒，截图标注英特尔专用，优惠限购 1 条"],
+      ["d300-24", "威刚 XPG D300 DDR5 6000 C40 · 24GB 单条 · 黑色", 1849, "镁光颗粒，截图优惠限购 1 条"],
+      ["d300-32", "威刚 XPG D300 DDR5 4800 C40 · 16GB×2", null, "长鑫颗粒，截图标注英特尔专用"]
+    ]}] },
+    { id: "ssd", name: "固态硬盘", selected: "vd10", groups: [{ options: [
+      ["vd10", "铠侠 VD10 2TB · PCIe 5.0", 1448.90, "TLC，¥1,448.90 需领 V3 会员券，截图标示补贴价 ¥1,599、限购 1 件"],
+      ["990-1", "三星 990 EVO PLUS 1TB · 带散热片", 1218],
+      ["990-2", "三星 990 EVO PLUS 2TB · 带散热片", null],
+      ["9100-1", "三星 9100 PRO 1TB · 带散热片", null],
+      ["9100-2", "三星 9100 PRO 2TB · 带散热片", null]
+    ]}] },
+    { id: "cooler", name: "散热器", selected: "vision", groups: [{ options: [
+      ["vision", "利民 DYNAMIC VISION-S 360 ARGB 水冷 · 黑色升级款", 529]
+    ]}] },
+    { id: "psu", name: "电源", selected: "tuf750", groups: [{ options: [
+      ["tuf750", "华硕 TUF 750B EVO 750W 铜牌全模组 · 全新工包", 399]
+    ]}] },
+    { id: "case", name: "机箱", selected: "gx601", groups: [{ options: [
+      ["gx601", "华硕 ROG GX601 太阳神 · 黑色无风扇版", 1319, "截图补贴限购 1 件"]
+    ]}] },
+    { id: "fans", name: "机箱风扇", groups: [{ title: "乔思伯 ZA 系列 · 黑色盒装", options: [
+      ["za-1", "乔思伯 ZA360 反×1 ＋ ZA120 正×1", 196],
+      ["za-2", "乔思伯 ZA360 反×1 ＋ ZA240 正×1", 250.20],
+      ["za-3", "乔思伯 ZA360 反×2 ＋ ZA120 正×1", 348.30],
+      ["za-4", "乔思伯 ZA360 反×2 ＋ ZA240 正×1", 402.30],
+      ["za-5", "乔思伯 ZA360 反×2 ＋ ZA360 正×1 ＋ ZA120 正×1", 500.40],
+      ["za-6", "乔思伯 ZA360 反×2 ＋ ZA360 正×1 ＋ ZA240 正×1", 554.40],
+      ["za-7", "乔思伯 ZA360 反×1 ＋ ZA120 正×1 ＋ AS10 控制器", 286],
+      ["za-8", "乔思伯 ZA360 反×2 ＋ ZA120 正×1 ＋ AS10 控制器", 438]
+    ]}] },
+    { id: "panels", name: "机箱灯板", groups: [{ title: "ROG 太阳神 GX601", options: [
+      ["gx-panel-mai", "迈图丰 GX601 神光同步镭射灯板四件套", 236, "活动价", false,
+        "https://tao.hooos.com/goods_M8OzgwnHKtXe3Ve5YMcVYNUQtA-p3j775c2x5yNARYsA.html"],
+      ["gx-panel-jing", "井然喵 GX601 神光同步镭射灯板四件套", 473, "活动价", false,
+        "https://tao.hooos.com/goods_NbMQgepi5tG6qz609MCxZPtRtB-yz622osAJjR29edu7.html"]
+    ]}] },
+    { id: "suede", name: "翻毛皮", groups: [{ title: "ROG 太阳神 GX601", options: [
+      ["gx-suede-laser", "GX601 激光镭射翻毛皮内饰", 77.40, "活动参考价", false,
+        "https://tao.k7dj.com/search?w=GX601"],
+      ["gx-suede-colorful", "Colorful MOD GX601 背胶翻毛皮内饰", 99, "页面参考价", false,
+        "https://tao.hooos.com/goods_4oexqQxFgtNRwD3MP6Cww3cNtg-7QGWW2sw0QM8G0PtV.html"]
+    ]}] },
+    { id: "neon", name: "霓虹线", groups: [
+      { title: "主板供电 · 24Pin", options: [
+        ["neon-jungle24", "丛林豹 24Pin 霓虹线", 49, "京东选购参考价", false, jdNeonGuide],
+        ["neon-coolmoon24", "酷月 24Pin ARGB 霓虹线", 109, "5V 三针灯控 · 京东选购参考价", false, jdNeonGuide],
+        ["neon-dy2-24", "乔思伯彩虹桥 DY-2 · 主板 24Pin", 199, "历史上市价", false, dy2Quote],
+        ["neon-strimer24", "联力 Strimer 四代无线 · 主板 24Pin（含发射器）", 529, "京东选购参考价", false, jdNeonGuide]
+      ]},
+      { title: "显卡供电", options: [
+        ["neon-dy2-dual", "乔思伯彩虹桥 DY-2 · 显卡双 8Pin", 199, "历史上市价", false, dy2Quote],
+        ["neon-dy2-triple", "乔思伯彩虹桥 DY-2 · 显卡三 8Pin", 199, "历史上市价", false, dy2Quote],
+        ["neon-dy2-16", "乔思伯彩虹桥 DY-2 · 显卡 12+4Pin", 199, "12VHPWR · 历史上市价", false, dy2Quote],
+        ["neon-strimer16", "联力 Strimer 四代无线 · 显卡 16-12 加宽版", 499, "显卡 16Pin · 京东标价", false,
+          "https://item.jd.com/product/0CFDeF6AGb9WNZXcU6IOog.html"]
+      ]}
+    ]},
+    { id: "other", name: "其他配件", groups: [] }
+  ];
+
+  const currency = new Intl.NumberFormat("zh-CN");
+  const decimalCurrency = new Intl.NumberFormat("zh-CN", { minimumFractionDigits: 2 });
+  const money = cents => "¥" + (cents % 100 ? decimalCurrency : currency).format(cents / 100);
+  const storageKey = "local-pc-build-table-v2";
+  const defaults = Object.fromEntries(parts.filter(part => part.selected).map(part => [part.selected, 1]));
+  const byId = id => document.getElementById(id);
+  const tree = byId("tree");
+  const toggle = byId("toggle");
+  const shipping = byId("shipping");
+  const dialog = byId("add-dialog");
+  const form = byId("add-form");
+  const categorySelect = byId("add-category");
+  const pickedList = byId("picked-list");
+  const rows = new Map();
+  const pickedRows = new Map();
+  const customQuotes = new Map();
+  const multipleCategories = new Set(["ram", "ssd"]);
+  const optionRows = new Map();
+  const modelKey = model => model.normalize("NFKC").toLowerCase().replace(/\s+/g, "");
+  const maxQuantity = 999;
+  let selected = { ...defaults };
+  let includeShipping = false;
+
+  function element(tag, className, content) {
+    const result = document.createElement(tag);
+    if (className) result.className = className;
+    if (content !== undefined) result.textContent = content;
+    return result;
+  }
+
+  function setQuantity(id, quantity) {
+    if (quantity) {
+      const row = optionRows.get(id);
+      if (!row.multiple) {
+        for (const otherId of row.options.keys()) {
+          if (otherId !== id) delete selected[otherId];
+        }
+      }
+      selected[id] = Math.min(maxQuantity, quantity);
+    } else delete selected[id];
+    updateTotals();
+  }
+
+  function updatePickedRow(id, model, qty, cents) {
+    let row = pickedRows.get(id);
+    if (!qty) {
+      if (row) {
+        const nextFocus = row.item.nextElementSibling?.querySelector("button") ??
+          row.item.previousElementSibling?.querySelector("button") ?? byId("picked-title");
+        if (row.item.contains(document.activeElement)) nextFocus.focus();
+        row.item.remove();
+        pickedRows.delete(id);
+      }
+      return;
+    }
+    if (!row) {
+      const item = element("li", "picked-item");
+      item.dataset.modelId = id;
+      const actions = element("div", "picked-actions");
+      const quantity = element("span");
+      const minus = element("button", "", "−");
+      const plus = element("button", "", "＋");
+      const remove = element("button", "clear", "删除");
+      const subtotal = element("span", "amount");
+      const stepper = element("div", "qty");
+      minus.type = plus.type = remove.type = "button";
+      minus.setAttribute("aria-label", "减少 " + model + " 的数量");
+      plus.setAttribute("aria-label", "增加 " + model + " 的数量");
+      remove.setAttribute("aria-label", "从已选清单删除 " + model);
+      minus.addEventListener("click", () => setQuantity(id, selected[id] - 1));
+      plus.addEventListener("click", () => setQuantity(id, selected[id] + 1));
+      remove.addEventListener("click", () => setQuantity(id, 0));
+      stepper.append(minus, quantity, plus);
+      actions.append(stepper, remove, subtotal);
+      item.append(element("p", "picked-model", model), actions);
+      pickedList.append(item);
+      row = { item, quantity, plus, subtotal };
+      pickedRows.set(id, row);
+    }
+    row.quantity.textContent = qty;
+    row.plus.disabled = qty >= maxQuantity;
+    row.subtotal.textContent = money(cents * qty);
+  }
+
+  function addOption(row, id, model, price, note, unavailable, source) {
+    const option = element("div", "option");
+    const check = element("input");
+    check.type = row.multiple ? "checkbox" : "radio";
+    if (!row.multiple) check.name = row.id;
+    check.id = "pick-" + id;
+    check.value = id;
+    const description = element("span", "model");
+    const label = element("label", "", model);
+    label.htmlFor = check.id;
+    const descriptionNote = element("small", "");
+    const quoteNote = element("span");
+    descriptionNote.append(quoteNote);
+    if (source) {
+      const link = element("a", "", "报价来源");
+      link.href = source;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      descriptionNote.append(" · ", link);
+    }
+    description.append(label, descriptionNote);
+    const meta = element("div", "option-meta");
+    const unit = element("span", "amount");
+    const qty = element("div", "qty");
+    const minus = element("button", "", "−");
+    const quantity = element("output");
+    const plus = element("button", "", "＋");
+    minus.type = plus.type = "button";
+    minus.setAttribute("aria-label", "减少 " + model + " 的数量");
+    plus.setAttribute("aria-label", "增加 " + model + " 的数量");
+    qty.append(minus, quantity, plus);
+    const remove = element("button", "clear remove");
+    remove.type = "button";
+    meta.append(unit, qty, remove);
+    option.append(check, description, meta);
+    row.branches.append(option);
+    const entry = { model, option, check, note, price, unavailable, unit, qty, quantity, plus, descriptionNote, quoteNote, remove };
+    row.options.set(id, entry);
+    optionRows.set(id, row);
+    check.addEventListener("change", () => setQuantity(id, check.checked ? 1 : 0));
+    minus.addEventListener("click", () => {
+      setQuantity(id, selected[id] - 1);
+      if (!selected[id]) check.focus();
+    });
+    plus.addEventListener("click", () => setQuantity(id, selected[id] + 1));
+    remove.addEventListener("click", () => {
+      customQuotes.delete(id);
+      if (entry.price === undefined) {
+        delete selected[id];
+        row.options.delete(id);
+        optionRows.delete(id);
+        option.remove();
+        row.details.querySelector("summary").focus();
+      } else {
+        if (entry.price === null || entry.unavailable) delete selected[id];
+        if (selected[id]) check.focus();
+        else row.details.querySelector("summary").focus();
+      }
+      updateTotals();
+    });
+    return entry;
+  }
+
+  for (const part of parts) {
+    const categoryOption = element("option", "", part.name);
+    categoryOption.value = part.id;
+    categorySelect.append(categoryOption);
+    const details = element("details");
+    const summary = element("summary", "cols");
+    const category = element("span", "category");
+    category.append(element("span", "chevron"), element("span", "", part.name));
+    const chosen = element("span", "chosen");
+    const amount = element("span", "amount");
+    summary.append(category, chosen, amount);
+    const branches = element("div", "branches");
+    const row = { id: part.id, multiple: multipleCategories.has(part.id), details, chosen, amount, branches, options: new Map() };
+    for (const group of part.groups) {
+      if (group.title) branches.append(element("h3", "option-group", group.title));
+      for (const [id, label, price, note, unavailable = false, source] of group.options) {
+        const model = group.suffix ? label.replace("|", " " + group.suffix + " ") : label;
+        addOption(row, id, model, price === null ? null : Math.round(price * 100), note, unavailable, source);
+      }
+    }
+    const clear = element("button", "clear", "取消本类选择");
+    clear.type = "button";
+    clear.setAttribute("aria-label", "取消选择" + part.name);
+    clear.addEventListener("click", () => {
+      for (const id of row.options.keys()) delete selected[id];
+      updateTotals();
+      summary.focus();
+    });
+    details.append(summary, branches, clear);
+    details.addEventListener("toggle", updateToggle);
+    details.open = part.id === "cpu";
+    tree.append(details);
+    row.clear = clear;
+    rows.set(part.id, row);
+  }
+
+  function mergeQuote(part, model, cents) {
+    const row = rows.get(part);
+    const key = modelKey(model);
+    const existing = [...row.options].find(([, entry]) => modelKey(entry.model) === key);
+    const id = existing?.[0] ?? "extra-" + part + "-" + encodeURIComponent(key);
+    const entry = existing?.[1] ?? addOption(row, id, model, undefined, "", false);
+    const previous = customQuotes.get(id)?.cents ?? (entry.unavailable ? null : entry.price);
+    if (previous == null || cents < previous) customQuotes.set(id, { part, model, cents });
+    return id;
+  }
+
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey));
+    if (saved && Array.isArray(saved.quotes)) {
+      for (const quote of saved.quotes) {
+        if (quote && rows.has(quote.part) && typeof quote.model === "string" && quote.model.trim() &&
+            Number.isSafeInteger(quote.cents) && quote.cents >= 0 && quote.cents <= 99999900) {
+          mergeQuote(quote.part, quote.model, quote.cents);
+        }
+      }
+      selected = {};
+      for (const row of rows.values()) {
+        for (const [id, entry] of row.options) {
+          const qty = saved.selected?.[id];
+          if (Number.isInteger(qty) && qty > 0 && (customQuotes.has(id) || (!entry.unavailable && entry.price != null))) {
+            selected[id] = Math.min(qty, maxQuantity);
+            if (!row.multiple) break;
+          }
+        }
+      }
+      includeShipping = saved.includeShipping === true;
+    } else {
+      const legacy = JSON.parse(localStorage.getItem("local-pc-build-table-v1"));
+      if (legacy?.selected) {
+        for (const part of parts) {
+          const id = legacy.selected[part.id];
+          const entry = rows.get(part.id).options.get(id);
+          if (id === null || (entry && !entry.unavailable && entry.price != null)) {
+            delete selected[part.selected];
+            if (id !== null) selected[id] = 1;
+          }
+        }
+        includeShipping = legacy.includeShipping === true;
+      }
+    }
+  } catch {}
+
+  const visibleRows = () => [...rows.values()].filter(row => !row.details.hidden);
+  function updateToggle() {
+    const allOpen = visibleRows().every(row => row.details.open);
+    toggle.textContent = allOpen ? "收起全部" : "展开全部";
+  }
+
+  function updateTotals() {
+    let subtotal = 0;
+    let units = 0;
+    let models = 0;
+    const active = new Set();
+    for (const row of rows.values()) {
+      let categorySubtotal = 0;
+      const picked = [];
+      row.details.hidden = row.options.size === 0;
+      for (const [id, entry] of row.options) {
+        const quote = customQuotes.get(id);
+        const cents = quote?.cents ?? entry.price;
+        const qty = selected[id] ?? 0;
+        entry.check.disabled = cents == null || (entry.unavailable && !quote);
+        entry.check.checked = qty > 0;
+        entry.unit.textContent = cents == null ? "未标价" : money(cents);
+        entry.qty.hidden = !qty;
+        entry.quantity.textContent = qty;
+        entry.plus.disabled = qty >= maxQuantity;
+        entry.remove.disabled = !quote;
+        entry.remove.textContent = entry.price === undefined ? "删除自定义" : "撤销手填价";
+        entry.quoteNote.textContent = [entry.note, quote && "手填报价"].filter(Boolean).join(" · ");
+        entry.descriptionNote.hidden = !entry.descriptionNote.textContent;
+        if (qty) {
+          active.add(id);
+          updatePickedRow(id, entry.model, qty, cents);
+          picked.push(entry.model + (qty > 1 ? " ×" + qty : ""));
+          categorySubtotal += cents * qty;
+          units += qty;
+        }
+      }
+      row.chosen.textContent = picked.length > 1 ? picked[0] + " 等 " + picked.length + " 款" : picked[0] ?? "未选择";
+      row.chosen.classList.toggle("unselected", !picked.length);
+      row.amount.textContent = picked.length ? money(categorySubtotal) : "—";
+      row.clear.disabled = !picked.length;
+      subtotal += categorySubtotal;
+      models += picked.length;
+    }
+    for (const id of pickedRows.keys()) {
+      if (!active.has(id)) updatePickedRow(id, "", 0, 0);
+    }
+    byId("picked-empty").hidden = models > 0;
+    shipping.disabled = !selected.tuf750;
+    shipping.checked = includeShipping && !shipping.disabled;
+    const postage = shipping.checked ? 1000 : 0;
+    const total = money(subtotal + postage);
+    byId("subtotal").textContent = money(subtotal);
+    byId("shipping-total").textContent = money(postage);
+    byId("total").textContent = total;
+    byId("mobile-total").textContent = total;
+    byId("progress").textContent = "已选 " + models + " 款 · 共 " + units + " 件／套";
+    try { localStorage.setItem(storageKey, JSON.stringify({ selected, includeShipping, quotes: [...customQuotes.values()] })); } catch {}
+    updateToggle();
+  }
+
+  toggle.addEventListener("click", () => {
+    const branches = visibleRows();
+    const open = !branches.every(row => row.details.open);
+    for (const row of branches) row.details.open = open;
+    updateToggle();
+  });
+  shipping.addEventListener("change", () => {
+    includeShipping = shipping.checked;
+    updateTotals();
+  });
+  byId("reset").addEventListener("click", () => {
+    selected = { ...defaults };
+    includeShipping = false;
+    updateTotals();
+  });
+  const modelInput = byId("add-model");
+  function updateModelSuggestions() {
+    const options = rows.get(categorySelect.value).options;
+    byId("known-models").replaceChildren(...[...options.values()].map(entry => {
+      const suggestion = element("option");
+      suggestion.value = entry.model;
+      return suggestion;
+    }));
+  }
+  categorySelect.addEventListener("change", updateModelSuggestions);
+  modelInput.addEventListener("input", () => modelInput.setCustomValidity(""));
+  byId("add").addEventListener("click", () => {
+    form.reset();
+    modelInput.setCustomValidity("");
+    updateModelSuggestions();
+    dialog.showModal();
+  });
+  byId("cancel-add").addEventListener("click", () => dialog.close());
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    const model = modelInput.value.trim();
+    if (!model) {
+      modelInput.setCustomValidity("请输入型号或规格");
+      modelInput.reportValidity();
+      return;
+    }
+    const part = categorySelect.value;
+    const row = rows.get(part);
+    const id = mergeQuote(part, model, Math.round(byId("add-price").valueAsNumber * 100));
+    const entry = row.options.get(id);
+    if (entry.unavailable && !customQuotes.has(id)) return;
+    row.details.open = true;
+    setQuantity(id, (selected[id] ?? 0) + 1);
+    dialog.close();
+    entry.check.focus();
+  });
+  updateTotals();
+</script>
+</body>
+</html>

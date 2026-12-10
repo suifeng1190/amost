@@ -27,6 +27,7 @@ export const resources = [
   {category:'apps',name:'Facebook',mark:'F',description:'关注社区、创作者与活动',tag:'社区社交',platforms:['Web'],links:[link('打开 Facebook','https://www.facebook.com/')],note:'Windows 可使用网页版 · 移动端在官方应用商店下载'},
   {category:'apps',name:'GitHub Desktop',mark:'GH',description:'通过桌面界面管理 Git 提交、分支与同步',tag:'开发工具',platforms:['Windows','macOS'],links:[link('官方客户端下载','https://desktop.github.com/download/'),link('GitHub 网页','https://github.com/')]},
   {category:'apps',name:'Cloudflare · 1.1.1.1 / WARP',mark:'1¹',description:'Cloudflare 的网络连接客户端，移动端与桌面均可下载',tag:'网络工具',platforms:all,links:[link('全平台官方下载','https://one.one.one.one/'),link('Cloudflare 控制台','https://dash.cloudflare.com/')],note:'管理域名用控制台 · WARP 用于网络连接'},
+  {category:'shop',name:'电脑推荐',mark:'PC',description:'查看装机配件型号与报价，调整选择和数量，实时计算整机预算',tag:'装机配置',links:[link('打开装机配置表','./computer-recommendation.html')]},
   {category:'shop',name:'GPT、Gemini 订阅 · AIIA',mark:'AI',description:'GPT / Gemini 的订阅购买入口',tag:'第三方渠道',links:[link('查看购买渠道','https://aiia.vip')],note:'商品、交付方式与售后条款以商家页面为准'},
   {category:'shop',name:'国外手机号购买 · KiteSIM',mark:'SIM',description:'查看海外号码与相关通信产品',tag:'第三方渠道',links:[link('打开 KiteSIM','https://h5.kitesim.co')],note:'国家地区、号码能力、有效期与资费以商家说明为准'},
   {category:'shop',name:'Claude / Claude Code 订阅协助 · 时差商店',mark:'CL',description:'该商家自述提供 Claude 订阅协助，包含用于 Claude Code 的相关方案',tag:'第三方渠道',links:[link('查看订阅协助','https://www.shichangstore.com/claude-daichong/'),link('Claude 官方方案','https://claude.com/pricing')],note:'本站未验证商家授权、履约或售后；套餐权益以 Claude 官方规则为准'},
