@@ -1,15 +1,15 @@
 import {mountFileWorkspace} from './create-files.js?v=20261202-workspace24';
-import {enableCodeEditor} from './create-editor.js?v=20261202-workspace23';
+import {enableCodeEditor} from './create-editor.js?v=20261210-load31';
 /* ── 创建页：写代码 → suifeng 识别 → 两份产物 ───────────────────── */
 
 import {uploadFile,fileBlob,listFiles} from './auth-client.js?v=20261202-workspace23';
 import {draftDocument,validateDraft,parseGenerated} from './create-drafts.js?v=20261202-workspace23';
-import JSZip from './vendor/zip.js';
+import {mountChatModelPicker} from './chat-model-picker.js?v=20261202-ai26';
 import {mountShell} from './shell.js?v=20261202-workspace23';
 import {requireSession, escapeHTML, toast} from './nav.js?v=20261202-workspace23';
 import {sandbox, getSession, displayName} from './sandbox.js?v=20261202-workspace23';
 import {LANGUAGES as BASE_LANGUAGES, STARTERS, analyzeCode, analyzeSkillMd, skillMdTemplate, packageEntries, vscodeScaffold, chat, callRemote} from './suifeng.js?v=20261202-workspace23';
-import {mountComposer} from './chat-composer.js?v=access29';
+import {mountComposer} from './chat-composer.js?v=20261210-load31';
 import {activeConnection,remoteProblem,connectionLabel,attachmentContent} from './chat-model.js?v=20261202-qwen28';
 import {renderChatText} from './chat-message.js?v=20261202-workspace23';
 
@@ -125,10 +125,6 @@ function init() {
   const card=codeArea.closest('.editor-card')||codeArea;
   card.addEventListener('focusin',startEditor,{once:true});
   card.addEventListener('pointerdown',startEditor,{once:true});
-  if(!navigator.connection?.saveData&&!/^(slow-2g|2g|3g)$/.test(navigator.connection?.effectiveType||'')){
-    const warm=()=>setTimeout(startEditor,1400);
-    if(document.readyState==='complete')warm();else window.addEventListener('load',warm,{once:true});
-  }
 }
 
 function schedule({save = false} = {}) {
@@ -333,6 +329,7 @@ async function submit() {
     } else {
       entries = packageEntries(rec, state.code);
     }
+    const {default:JSZip}=await import('./vendor/zip.js');
     const zip = new JSZip();
     for (const [path, content] of Object.entries(entries)) zip.file(path, content);
     const blob = await zip.generateAsync({type: 'blob', compression: 'DEFLATE'});
@@ -474,6 +471,8 @@ async function downloadWorkspace() {
   if (!record) analyzeNow();
   const rec = record;
   const source = state.mode === 'skillmd' ? (rec.code || '') : state.code;
+  const {default:JSZip}=await import('./vendor/zip.js').catch(()=>({}));
+  if(!JSZip){toast('打包组件加载失败，请重试');return;}
   const zip = new JSZip();
   for (const [path, content] of Object.entries(vscodeScaffold(rec, source))) {
     zip.file(path, content);
@@ -514,7 +513,7 @@ function initCreateAgentInner() {
   }
 
   const form = $('#ca-form');
-  if(form)caComposer=mountComposer({form,input:$('#ca-input'),onSubmit:onSubmitCA,getConnection:()=>caConn,getConnections:()=>sandbox.read('agent.connections',[]),onSelectConnection:id=>{if(caState.busy)return;sandbox.write('create.active',id);refreshCreateConnection();toast('已切换到 '+connectionLabel(caConn));}});
+  if(form)caComposer=mountComposer({mountModelPicker:mountChatModelPicker,form,input:$('#ca-input'),onSubmit:onSubmitCA,getConnection:()=>caConn,getConnections:()=>sandbox.read('agent.connections',[]),onSelectConnection:id=>{if(caState.busy)return;sandbox.write('create.active',id);refreshCreateConnection();toast('已切换到 '+connectionLabel(caConn));}});
   const handoff=sandbox.read('suifeng.handoff',null);if(handoff?.text&&Date.now()-handoff.at<1800000){$('#ca-input').value=handoff.text;sandbox.write('suifeng.handoff',null);}
   window.addEventListener('focus',async()=>{if(caState.busy||!await sandbox.flush())return;try{const{prefs}=await api('me');if(caState.busy||!prefs)return;if(Array.isArray(prefs['agent.connections']))sandbox.write('agent.connections',prefs['agent.connections']);if(typeof prefs['create.active']==='string')sandbox.write('create.active',prefs['create.active']);refreshCreateConnection();}catch{}});
   caReady = true;

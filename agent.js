@@ -3,14 +3,14 @@ import {resolveSiteTool,appendSiteActions} from './site-actions.js';
 import {mountWorkbench,recordTask,approveSample} from './agent-workbench.js?v=20261202-qwen28';
 import {siteAnswer} from './openclaw-client.js?v=20261202-workspace23';
 import {mountFuzzyText} from './experience-effects.js?v=20261202-workspace23';
-import {mountAgentTerminal} from './agent-effects.js?v=20261202-workspace23';
+import {mountAgentTerminal} from './agent-effects.js?v=20261210-load31';
 /* ── Agent 页：与 suifeng 对话 + 接入其他智能体 ─────────────────── */
 
 import {mountShell, planetLogo} from './shell.js?v=20261202-workspace23';
 import {api} from './auth-client.js?v=20261202-workspace23';
 import {requireSession, escapeHTML, toast} from './nav.js?v=20261202-workspace23';
 import {sandbox, getSession, displayName} from './sandbox.js?v=20261202-workspace23';
-import {mountComposer} from './chat-composer.js?v=access29';
+import {mountComposer} from './chat-composer.js?v=20261210-load31';
 import {SITE_QWEN,chatWithQwen,siteQwenStatus} from './site-ai.js?v=20261202-qwen28';
 import {remoteProblem,connectionLabel,attachmentContent} from './chat-model.js?v=20261202-qwen28';
 import {renderChatText} from './chat-message.js?v=20261202-workspace23';
@@ -24,9 +24,13 @@ const ACTIVE_KEY = 'agent.active';
 const MAX_MESSAGES = 60;
 let composer=null;
 const currentConnection=()=>SITE_QWEN;
+let catalogRequest;
+function getCatalog(){
+  if(!catalogRequest)catalogRequest=memberCatalog('catalog.json').catch(()=>{catalogRequest=null;return null;});
+  return catalogRequest;
+}
 
 const state = {
-  catalog: null,
   messages: sandbox.read(CHAT_KEY, []),
   connections: sandbox.read(CONN_KEY, []),
   activeId: sandbox.read(ACTIVE_KEY, ''),
@@ -47,9 +51,6 @@ async function init() {
   renderStatus();
   $('#agent-select').hidden=true;const own=document.createElement('a');own.className='button-line';own.href='./model-connect.html';own.textContent='创建页 · 接入自己的 AI';$('#agent-select').after(own);
 
-  try {
-    state.catalog = await memberCatalog('catalog.json');
-  } catch {}
 
   if (!state.messages.length) {
     const hello = {
@@ -174,10 +175,11 @@ async function send(text) {
   await composer.run(async signal=>{
     try {
       const history=state.messages.slice(-8).map(m=>({role:m.role==='user'?'user':'assistant',content:m.context||m.text}));
-      let siteContext='';if(!items.length)siteContext=await siteAnswer(text,state.catalog)||'';
+      const catalog=await getCatalog();
+      let siteContext='';if(!items.length)siteContext=await siteAnswer(text,catalog)||'';
       const response=await chatWithQwen(history,{signal,siteContext});const remote=response.content;
       if(signal.aborted)return;
-      const actions=resolveSiteTool(response.tool,state.catalog,text);
+      const actions=resolveSiteTool(response.tool,catalog,text);
       appendMessage({role:'agent',text:remote+(response.tool&&!actions.length?'\n未找到匹配条目，可缩短关键词后重试。':''),actions,source:connectionLabel(active),at:Date.now()});recordTask(text,'chat',true,[]);
     } catch (error) {
       const stopped=signal.aborted||error.name==='AbortError';

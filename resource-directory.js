@@ -3,7 +3,7 @@ import {shareLink} from './share.js?v=20261202-workspace23';
 import {categories,resources} from './resource-data.js?v=20261210-pc-build';
 import {resourcePalette} from './resource-colors.js?v=20261202-workspace23';
 let selected='magic',query='',platform='全部';
-let draftbox=null,draftboxLoading=null;
+let draftbox=null,draftboxLoading=null,carouselLoading=null;
 const el=id=>document.getElementById(id);
 function external(a,url){a.href=url;if(/^https:\/\//.test(url)){a.target='_blank';a.rel='noopener noreferrer';}}
 function button(text,handler){const b=document.createElement('button');b.type='button';b.textContent=text;b.onclick=handler;return b;}
@@ -43,9 +43,35 @@ function show(id,push=false){
   else if(valid){selected=id;query='';platform='全部';el('resource-search').value='';el('resource-platforms').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.textContent==='全部')));render();}
   if(push)history.pushState({resource:true},'',id?'#'+id:location.pathname);
   if(valid){document.querySelector('.resource-main').scrollTop=0;if(!drafts)el('resource-back').focus({preventScroll:true});}
-  else document.querySelector('.flex-carousel, .carousel-fallback button')?.focus({preventScroll:true});
+  else {
+    mountCarousel();
+    document.querySelector('.flex-carousel, .carousel-fallback button')?.focus({preventScroll:true});
+  }
 }
-export async function mountDirectory(){
+function mountCarousel(){
+  if(carouselLoading)return;
+  const host=el('resource-carousel');
+  host.classList.add('carousel-fallback');
+  for(const category of categories)host.append(button(category.name,()=>show(category.id,true)));
+  // Render usable categories before loading the enhanced carousel.
+  carouselLoading=new Promise(resolve=>requestAnimationFrame(()=>setTimeout(resolve,0)))
+    .then(()=>{
+      if(document.querySelector('.resource-orbit').hidden){carouselLoading=null;host.replaceChildren();return;}
+      return import('./resource-carousel.js?v=20261201-gray10').then(()=>{
+        const finish=()=>{
+          if(host.querySelector('.flex-carousel')){
+            host.classList.remove('carousel-fallback');
+            observer.disconnect();
+          }else if(host.querySelector('button img'))observer.disconnect();
+        };
+        const observer=new MutationObserver(finish);
+        observer.observe(host,{childList:true,subtree:true});
+        finish();
+      });
+    })
+    .catch(()=>{});
+}
+export function mountDirectory(){
   const draftHost=document.createElement('section');draftHost.id='resource-draftbox';draftHost.hidden=true;draftHost.setAttribute('aria-label','我的草稿箱');document.querySelector('.resource-main').append(draftHost);
   for(const p of ['全部','Windows','macOS','iOS','Android']){const b=button(p,()=>{platform=p;el('resource-platforms').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));render();});b.setAttribute('aria-pressed',String(p==='全部'));el('resource-platforms').append(b);}
   el('resource-search').oninput=e=>{query=e.target.value.trim().toLowerCase();render();};
@@ -55,8 +81,4 @@ export async function mountDirectory(){
   el('resource-back').onclick=()=>{if(history.state?.resource)history.back();else{history.replaceState(null,'',location.pathname);show('');}};
   const initial=location.hash.slice(1);
   show(initial);
-  await import('./resource-carousel.js?v=20261201-gray10').catch(()=>{
-    const host=el('resource-carousel');host.classList.add('carousel-fallback');
-    for(const c of categories){const b=button(c.name,()=>show(c.id,true));host.append(b);}
-  });
 }

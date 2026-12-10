@@ -16,7 +16,7 @@ import {publicFiles,api,uploadFile,fileBlob} from './auth-client.js?v=20261202-w
 
 import {navHTML, bindNav, bindAccountButton} from './nav.js?v=20261202-workspace23';
 import {sandbox, isLoggedIn, getSession, displayName, vaultAll} from './sandbox.js?v=20261202-workspace23';
-let memberCatalog, featured, downloadRegistrySkill, loadSkillCollections, appendCollectionSidebar, collectionFilter, collectionLabel, previewMarkup, bindCardPreviews, reactBitsBlob, shareLink, publicSkillBlob, mountFileVault, JSZip;
+let memberCatalog, featured, downloadRegistrySkill, loadSkillCollections, appendCollectionSidebar, collectionFilter, collectionLabel, previewMarkup, bindCardPreviews, reactBitsBlob, shareLink, publicSkillBlob, mountFileVault;
 import {aligned,validSession} from './gate-rules.js?v=20261202-workspace23';
 window.addEventListener('hashchange',()=>{if(/library(?:\.html)?\/?$/.test(location.pathname))document.querySelector(location.hash==='#files'?'[data-tab="files"]':'[data-tab="all"]')?.click();});
 
@@ -67,7 +67,7 @@ async function skillBlob(s){if(s.installGuide)return publicSkillBlob(s);if(s.id=
 function saveBlob(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);}
 async function downloadSkill(s){if(s.registryDownloadUrl){try{await downloadRegistrySkill(s,toast);}catch(error){toast(error.message);}return;}toast('正在准备 '+s.name+'…');try{saveBlob(await skillBlob(s),s.id+'.zip');tick(800);toast('技能 ZIP 已准备好，请查看浏览器下载');}catch(error){toast(error.message||'下载失败，请重试');}}
 let batchRunning=false;
-async function batchDownload(items){if(!items.length){toast('没有可打包的技能');return;}if(items.some(s=>s.registryDownloadUrl)){const zip=new JSZip();zip.file('下载清单.json',JSON.stringify(items.map(s=>({name:s.zhName||s.name,callName:s.callName,category:s.category,source:s.source,downloadUrl:s.registryDownloadUrl||null,version:s.registryVersion||null})),null,2));zip.file('说明书.md','# 技能下载清单\n\n共 '+items.length+' 项。此 ZIP 仅包含官方来源与版本清单，不包含技能原件。请通过每张卡片的下载按钮获取原件；上游依赖与许可仍适用。\n');saveBlob(await zip.generateAsync({type:'blob'}),'隨風-官方下载清单-'+items.length+'项.zip');toast('已导出官方下载清单，原件请使用卡片下载按钮');return;}if(batchRunning)return;batchRunning=true;const button=document.querySelector('#download-filter');button.disabled=true;const zip=new JSZip();try{for(let i=0;i<items.length;i++){button.innerHTML=`正在打包 ${i+1} / ${items.length}`;zip.file(items[i].id+'.zip',await skillBlob(items[i]),{compression:'STORE'});}zip.file('说明书.md',`# 隨風 技能包\n\n共 ${items.length} 个技能，来自个人技能库。保留各原作者许可，不重新分发受限的组件包。\n\n`+items.map(s=>`- $${s.callName}：${s.description}`).join('\n'));const blob=await zip.generateAsync({type:'blob',compression:'STORE'});saveBlob(blob,'隨風-技能合集-'+items.length+'项.zip');toast('技能合集已准备好');}catch(error){toast(error.message||'打包失败，请重试');}finally{batchRunning=false;button.disabled=false;button.innerHTML=icon('download')+' 打包当前结果';}}
+async function batchDownload(items){if(!items.length){toast('没有可打包的技能');return;}const {default:JSZip}=await import('./vendor/zip.js').catch(()=>({}));if(!JSZip){toast('打包组件加载失败，请重试');return;}if(items.some(s=>s.registryDownloadUrl)){const zip=new JSZip();zip.file('下载清单.json',JSON.stringify(items.map(s=>({name:s.zhName||s.name,callName:s.callName,category:s.category,source:s.source,downloadUrl:s.registryDownloadUrl||null,version:s.registryVersion||null})),null,2));zip.file('说明书.md','# 技能下载清单\n\n共 '+items.length+' 项。此 ZIP 仅包含官方来源与版本清单，不包含技能原件。请通过每张卡片的下载按钮获取原件；上游依赖与许可仍适用。\n');saveBlob(await zip.generateAsync({type:'blob'}),'隨風-官方下载清单-'+items.length+'项.zip');toast('已导出官方下载清单，原件请使用卡片下载按钮');return;}if(batchRunning)return;batchRunning=true;const button=document.querySelector('#download-filter');button.disabled=true;const zip=new JSZip();try{for(let i=0;i<items.length;i++){button.innerHTML=`正在打包 ${i+1} / ${items.length}`;zip.file(items[i].id+'.zip',await skillBlob(items[i]),{compression:'STORE'});}zip.file('说明书.md',`# 隨風 技能包\n\n共 ${items.length} 个技能，来自个人技能库。保留各原作者许可，不重新分发受限的组件包。\n\n`+items.map(s=>`- $${s.callName}：${s.description}`).join('\n'));const blob=await zip.generateAsync({type:'blob',compression:'STORE'});saveBlob(blob,'隨風-技能合集-'+items.length+'项.zip');toast('技能合集已准备好');}catch(error){toast(error.message||'打包失败，请重试');}finally{batchRunning=false;button.disabled=false;button.innerHTML=icon('download')+' 打包当前结果';}}
 function mergeLocal(items){if(!items.length)return;state.data.skills.push(...items.map(({blob,...meta})=>meta));state.data.categories.push({id:'local',name:'我的新技能',count:items.length});state.data.total=state.data.skills.filter(skill=>!skill.memberships).length;}
 async function importSkills(event){
  const input=event.target;const files=Array.from(input.files);input.disabled=true;const messages=[];
@@ -75,5 +75,28 @@ async function importSkills(event){
  const count=state.data.skills.filter(s=>s.local).length;if(count){let category=state.data.categories.find(c=>c.id==="local");if(!category){category={id:"local",name:"我的新技能"};state.data.categories.push(category);}category.count=count;state.data.total=state.data.skills.filter(skill=>!skill.memberships).length;renderCategories();changeCategory("local");document.querySelector('[data-category="all"] b').textContent=state.data.total;}
  toast(messages.join(" / "));}finally{input.disabled=false;input.value="";}}
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();const search=document.querySelector('#search');if(search&&!document.querySelector('dialog[open]')){search.focus();search.select();}else if(!search&&!document.querySelector('dialog[open]'))enter();}});
-async function init(){if(!/(^|\/)library(\.html)?\/?$/.test(location.pathname)){landing();const action=window.withwindEarlyAction;delete window.withwindEarlyAction;if(action)document.querySelector(action)?.click();return;}try{({memberCatalog,featured,downloadRegistrySkill,loadSkillCollections,appendCollectionSidebar,collectionFilter,collectionLabel,previewMarkup,bindCardPreviews,reactBitsBlob,shareLink,publicSkillBlob,mountFileVault,JSZip}=await import('./library-dependencies.js?v=codex-1'));state.data=isLoggedIn()?await memberCatalog('catalog.json'):await fetch('guest-catalog.json?v=20261203').then(r=>{if(!r.ok)throw Error('技能目录读取失败');return r.json();});if(isLoggedIn()&&/library(?:\.html)?\/?$/.test(location.pathname)){try{const extra=await loadSkillCollections();state.data.skills.push(...extra.skills);state.data.collections=extra.collections;state.data.ensureCollections=extra.ensure;state.data.ensureCollectionIds=extra.ensureIds;state.data.collectionTotal=extra.total;}catch{toast('扩展目录暂时未连接，现有技能仍可使用');}}if(isLoggedIn())mergeLocal(await vaultAll());const published=(isLoggedIn()?await publicFiles().catch(()=>[]):[]).flatMap(r=>r.skill?[r.skill]:[]).filter(s=>!state.data.skills.some(x=>x.id===s.id));if(published.length)mergeLocal(published);if(/(^|\/)library(\.html)?\/?$/.test(location.pathname)){library();if(isLoggedIn())void api('library-visit',{method:'POST'}).catch(()=>{});}else landing();}catch(error){app.innerHTML=`<main class="load-error"><h1>技能社区暂时未连接</h1><p>${esc(error.message)}</p><button onclick="location.reload()">重新连接</button></main>`;}}
+async function init(){if(!/(^|\/)library(\.html)?\/?$/.test(location.pathname)){landing();const action=window.withwindEarlyAction;delete window.withwindEarlyAction;if(action)document.querySelector(action)?.click();return;}try{({memberCatalog,featured,downloadRegistrySkill,loadSkillCollections,appendCollectionSidebar,collectionFilter,collectionLabel,previewMarkup,bindCardPreviews,reactBitsBlob,shareLink,publicSkillBlob,mountFileVault}=await import('./library-dependencies.js?v=20261210-load31'));let publishedFiles=[];
+if(isLoggedIn()){
+  const [catalog,extra,own,shared]=await Promise.all([
+    memberCatalog('catalog.json'),
+    loadSkillCollections().catch(()=>null),
+    vaultAll().catch(()=>null),
+    publicFiles().catch(()=>[]),
+  ]);
+  state.data=catalog;
+  if(extra){
+    state.data.skills.push(...extra.skills);
+    state.data.collections=extra.collections;
+    state.data.ensureCollections=extra.ensure;
+    state.data.ensureCollectionIds=extra.ensureIds;
+    state.data.collectionTotal=extra.total;
+  }else toast('扩展目录暂时未连接，现有技能仍可使用');
+  if(own)mergeLocal(own);else toast('个人文件暂时未连接，技能目录仍可使用');
+  publishedFiles=shared;
+}else{
+  const response=await fetch('guest-catalog.json?v=20261203');
+  if(!response.ok)throw Error('技能目录读取失败');
+  state.data=await response.json();
+}
+const published=publishedFiles.flatMap(r=>r.skill?[r.skill]:[]).filter(s=>!state.data.skills.some(x=>x.id===s.id));if(published.length)mergeLocal(published);if(/(^|\/)library(\.html)?\/?$/.test(location.pathname)){library();if(isLoggedIn())void api('library-visit',{method:'POST'}).catch(()=>{});}else landing();}catch(error){app.innerHTML=`<main class="load-error"><h1>技能社区暂时未连接</h1><p>${esc(error.message)}</p><button onclick="location.reload()">重新连接</button></main>`;}}
 init();
