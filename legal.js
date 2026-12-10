@@ -1,7 +1,6 @@
-import {mountShell} from './shell.js?v=20261202-workspace23';
 import {footerHTML} from './brand.js?v=20261202-workspace23';
 import {legalDocuments,legalVersion,operator} from './legal-data.js?v=20261202-qwen28';
-mountShell('');document.body.insertAdjacentHTML('beforeend',footerHTML());
+void import('./shell.js?v=20261202-workspace23').then(({mountShell})=>mountShell('')).catch(()=>{});document.body.insertAdjacentHTML('beforeend',footerHTML());
 const nav=document.querySelector('#legal-nav'),article=document.querySelector('#legal-content');
 const el=(tag,text)=>{const n=document.createElement(tag);n.textContent=text;return n;};
 for(const doc of legalDocuments){const a=el('a',doc.title);a.href='#'+doc.id;nav.append(a);}
