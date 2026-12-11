@@ -95,6 +95,7 @@
 - `help.html#vscode/2`：检查环境的命令
 - `help.html#vscode/3`：怎么启动已有网页工程
 - `help.html#vscode/4`：扩展和版本管理怎么选
+- `help.html#vscode/5`：Python 复习速查，打开 `python-guide.html` 搜索用法并复制示例
 
 ### 技能创建和使用
 

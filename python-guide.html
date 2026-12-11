@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6f5ef">
+<title>Python 复习速查｜隨風 Withwind</title>
+<link rel="canonical" href="https://withwind.cn/python-guide.html">
+<style>
+:root {
+  color-scheme: light;
+  --paper: #f6f5ef;
+  --white: #fffefa;
+  --ink: #182b27;
+  --muted: #51615b;
+  --line: #dedfd4;
+  --green: #28624e;
+  --soft: #e6eee6;
+  --lime: #d9f392;
+  --mono: "Cascadia Code", Consolas, monospace;
+  --sans: "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 78px; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.65 var(--sans); }
+a { color: var(--green); }
+button, input { font: inherit; }
+button, .shortcut, .filter { cursor: pointer; }
+:focus-visible { outline: 3px solid #507c30; outline-offset: 4px; }
+[hidden] { display: none !important; }
+code, pre { font-family: var(--mono); }
+.frame { width: min(1240px, calc(100% - 72px)); margin-inline: auto; }
+.masthead { background: var(--paper); border-bottom: 1px solid var(--line); }
+.masthead .frame { min-height: 62px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 750; }
+.brand-mark { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; background: var(--ink); color: var(--lime); font: bold 13px var(--mono); }
+.mast-label { color: var(--muted); font-size: 13px; }
+.hero {
+  position: relative; isolation: isolate; overflow: hidden; display: grid;
+  grid-template-columns: 1.27fr 1fr; align-items: center; gap: 54px;
+  margin-block: 24px 30px; min-height: 340px; padding: 46px 56px;
+  border-radius: 24px; background: #17372e; color: #fbfdf5;
+}
+.hero::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: radial-gradient(ellipse at 88% 16%, #365c43 0%, transparent 65%),
+              radial-gradient(#d9f39237 1px, transparent 1px) right 8px top 8px / 22px 22px;
+  mask-image: linear-gradient(90deg, transparent 28%, #000 85%);
+}
+.hero h1 { margin: 0; font-size: clamp(36px, 5.4vw, 72px); letter-spacing: -.055em; line-height: 1.05; }
+.hero h1 span { display: block; color: var(--lime); font-size: .89em; margin-top: .13em; }
+.hero p { margin: 20px 0 24px; max-width: 29em; color: #e0e9df; }
+.quick { display: flex; flex-wrap: wrap; gap: 8px; }
+.shortcut { display: inline-flex; min-height: 42px; align-items: center; padding: 6px 13px; border: 1px solid #80a18c; border-radius: 8px; color: #fbfdf5; text-decoration: none; font-size: 13px; }
+.shortcut:hover { background: #ffffff17; }
+.shortcut.primary { background: var(--lime); color: #182b27; border-color: var(--lime); font-weight: 750; }
+.shortcut.primary:hover { background: #f0ffbd; }
+.hero :focus-visible { outline-color: var(--lime); }
+.terminal { overflow: hidden; border: 1px solid #8fa894; border-radius: 15px; background: #102921; box-shadow: 0 20px 55px #101e1990; }
+.terminal-head { display: flex; align-items: center; gap: 6px; padding: 11px 15px; border-bottom: 1px solid #5c7768; color: #e3ecd9; font: 12px var(--mono); }
+.dot { width: 7px; height: 7px; background: #97ad93; border-radius: 50%; }
+.terminal-head span:last-child { margin-left: 8px; }
+.terminal pre { margin: 0; overflow: auto; padding: 19px 18px 23px; font-size: clamp(12px, 1.2vw, 15px); line-height: 1.9; }
+.terminal .prompt { color: var(--lime); }
+.terminal .literal { color: #f9ce9a; }
+.terminal .output { color: #c7ddc8; }
+.layout { display: grid; grid-template-columns: 209px minmax(0, 1fr); gap: 32px; align-items: start; padding-bottom: 70px; }
+.sidebar { position: sticky; top: 16px; padding: 10px 0 6px; }
+.sidebar h2 { margin: 0 0 10px 10px; color: var(--muted); font-size: 13px; }
+.nav { display: grid; gap: 3px; }
+.nav a { min-height: 42px; display: flex; align-items: center; gap: 11px; padding: 7px 10px; border-radius: 8px; text-decoration: none; color: var(--ink); font-size: 14px; }
+.nav a:hover, .nav a[aria-current] { background: var(--soft); color: #174634; }
+.chapter-picker { display: none; }
+.chapter-no { flex: none; color: var(--green); font: 12px var(--mono); }
+.side-note { margin: 18px 9px 0; padding-top: 12px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
+.searchbar { position: sticky; top: 0; z-index: 2; padding: 9px 0 10px; background: var(--paper); }
+.searchbox { min-height: 54px; display: flex; align-items: center; gap: 11px; padding: 0 12px 0 17px; background: var(--white); border: 1px solid #b5c1b6; border-radius: 12px; box-shadow: 0 3px 0 #192b2710; }
+.searchbox:focus-within { border-color: var(--green); box-shadow: 0 0 0 2px #28624e25; }
+.lens { width: 14px; height: 14px; border: 1.7px solid var(--green); border-radius: 50%; position: relative; flex: none; }
+.lens::after { content: ""; width: 7px; height: 1.7px; background: var(--green); position: absolute; left: 9px; top: 11px; transform: rotate(45deg); }
+.searchbox input { width: 100%; min-width: 0; border: 0; outline: none; background: transparent; color: var(--ink); padding: 14px 2px; }
+.searchbox input::placeholder { color: var(--muted); }
+kbd { flex: none; color: var(--muted); border: 1px solid var(--line); border-radius: 5px; padding: 1px 7px; font: 13px/1.6 var(--mono); }
+.control { color: var(--green); background: var(--white); border: 1px solid #c3cfc4; border-radius: 7px; padding: 5px 10px; min-height: 36px; flex: none; font-size: 13px; }
+.control:hover { background: var(--soft); border-color: var(--green); }
+.filters { display: flex; flex-wrap: wrap; gap: 7px; padding: 10px 0 0; }
+.filter { min-height: 38px; border: 1px solid var(--line); background: var(--white); color: var(--muted); border-radius: 999px; padding: 5px 13px; font-size: 13px; }
+.filter:hover { border-color: var(--green); color: var(--green); }
+.filter[aria-pressed="true"] { color: white; background: var(--green); border-color: var(--green); }
+.status { margin: 5px 0 0; color: var(--muted); font-size: 13px; min-height: 22px; }
+.chapter { scroll-margin-top: 55px; margin-top: 32px; }
+.chapter:first-child { margin-top: 21px; }
+.chapter-head { display: flex; gap: 13px; align-items: baseline; margin: 0 0 14px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.chapter-head h2 { margin: 0; font-size: clamp(23px, 3vw, 30px); line-height: 1.28; letter-spacing: -.025em; }
+.cards { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); align-items: start; gap: 13px; }
+.card { min-width: 0; border: 1px solid var(--line); border-radius: 13px; padding: 16px; background: var(--white); }
+.card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.card h3 { overflow-wrap: anywhere; margin: 0; font-size: 18px; line-height: 1.3; }
+.card h3 code { font-size: .94em; }
+.kind { flex: none; border-radius: 5px; padding: 2px 6px; background: #eef0e9; color: #3e5a49; font-size: 11px; }
+.card p { margin: 8px 0 0; color: var(--muted); font-size: 14px; }
+.card .syntax { display: inline-block; color: #235a44; font-size: 12px; margin-block: 7px 0; overflow-wrap: anywhere; }
+.example { display: flex; align-items: start; gap: 8px; justify-content: space-between; background: #edf2e9; border: 1px solid #e1e7db; border-radius: 8px; padding: 7px; margin-top: 11px; }
+.example pre { margin: 0; overflow: auto; flex: 1; min-width: 0; padding: 6px 4px; color: #1a4736; font-size: 12px; line-height: 1.65; tab-size: 4; }
+.example .control { min-height: 36px; }
+.empty { margin-top: 18px; background: var(--white); border: 1px solid var(--line); border-radius: 12px; padding: 26px; }
+.empty h2 { margin-top: 0; }
+.back-top { position: fixed; z-index: 3; bottom: max(15px, env(safe-area-inset-bottom)); right: 16px; min-height: 42px; text-decoration: none; padding: 8px 12px; box-shadow: 0 3px 14px #182b2720; }
+.toast { position: fixed; bottom: 18px; left: 50%; translate: -50% 0; z-index: 4; width: max-content; max-width: 70vw; padding: 8px 15px; border-radius: 8px; color: white; background: var(--ink); pointer-events: none; }
+.foot { margin-top: 32px; border-top: 1px solid var(--line); padding-top: 15px; color: var(--muted); font-size: 13px; }
+.foot a { margin-right: 10px; display: inline-block; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+@media (max-width: 960px) {
+  .frame { width: calc(100% - 40px); }
+  .hero { padding: 36px 32px; gap: 26px; }
+  .layout { grid-template-columns: 155px minmax(0, 1fr); gap: 20px; }
+}
+@media (max-width: 760px) {
+  .layout { grid-template-columns: minmax(0,1fr); gap: 7px; }
+  .sidebar { position: static; padding: 0; min-width: 0; }
+  .sidebar h2, .side-note { display: none; }
+  .nav { display: none; }
+  .chapter-picker { display: block; width: 100%; min-height: 44px; padding: 7px 11px; border: 1px solid var(--line); border-radius: 8px; background: var(--white); color: var(--ink); font: 15px var(--sans); }
+  .hero { margin-block: 15px 19px; min-height: 0; }
+}
+@media (max-width: 560px) {
+  .frame { width: calc(100% - 28px); }
+  .masthead .frame { min-height: 52px; }
+  .hero { grid-template-columns: 1fr; gap: 21px; padding: 26px 20px 21px; border-radius: 16px; }
+  .hero h1 span { display: inline; margin-left: .14em; }
+  .hero p { margin: 12px 0 15px; font-size: 14px; }
+  .terminal pre { padding: 10px 13px 12px; }
+  .terminal-head { padding: 7px 12px; }
+  .cards { grid-template-columns: minmax(0,1fr); }
+  .chapter { scroll-margin-top: 95px; }
+  .filter { padding-inline: 11px; }
+  .searchbox input { font-size: 16px; }
+  kbd { display: none; }
+  .back-top { right: 10px; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body id="top">
+<header class="masthead">
+  <div class="frame">
+    <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true">&gt;_</span> Python 复习速查</a>
+    <a class="mast-label" href="./help.html#vscode/5">返回 VS Code 帮助</a>
+  </div>
+</header>
+
+<div class="frame">
+  <section class="hero" aria-labelledby="page-title">
+    <div>
+      <h1 id="page-title">Python <span>复习速查</span></h1>
+      <p>按章节查函数、方法和语法，一键复制示例。</p>
+      <div class="quick">
+        <a class="shortcut primary" id="jump-search" href="#lookup">搜索用法</a>
+        <a class="shortcut" href="#builtins">内置函数</a>
+        <a class="shortcut" href="#libraries">重点库</a>
+      </div>
+    </div>
+    <div class="terminal">
+      <div class="terminal-head"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span>Python 交互示例</span></div>
+      <pre><span class="prompt">&gt;&gt;&gt;</span> <code>list(map(int, [<span class="literal">"2"</span>, <span class="literal">"3"</span>]))</code>
+<span class="output">[2, 3]</span>
+<span class="prompt">&gt;&gt;&gt;</span> <code><span class="literal">"-"</span>.join([<span class="literal">"a"</span>, <span class="literal">"b"</span>])</code>
+<span class="output">'a-b'</span></pre>
+    </div>
+  </section>
+
+  <main class="layout">
+    <aside class="sidebar">
+      <h2>章节目录</h2>
+      <nav class="nav" aria-label="章节目录"></nav>
+      <select class="chapter-picker" aria-label="跳到章节"><option value="">跳到章节</option></select>
+      <p class="side-note">搜索支持函数名、方法名和中文关键词。</p>
+    </aside>
+
+    <div class="reference">
+      <div class="searchbar" id="lookup">
+        <div class="searchbox" role="search">
+          <span class="lens" aria-hidden="true"></span>
+          <label class="sr-only" for="query">搜索 Python 用法</label>
+          <input id="query" type="text" placeholder="搜索 len、切片、字典…" autocomplete="off" spellcheck="false">
+          <kbd aria-hidden="true">/</kbd>
+          <button type="button" class="control" id="clear" hidden>清除</button>
+        </div>
+        <div class="filters" aria-label="按类型筛选"></div>
+      </div>
+      <p id="status" class="status" role="status"></p>
+      <div id="chapters"></div>
+      <section class="empty" id="empty" hidden>
+        <h2>没有找到相关内容</h2>
+        <button type="button" class="control" id="reset">重置搜索和筛选</button>
+      </section>
+      <noscript>请启用 JavaScript 以查看速查内容。</noscript>
+      <footer class="foot">
+        <a href="https://docs.python.org/zh-cn/3/library/functions.html">内置函数文档</a>
+        <a href="https://docs.python.org/zh-cn/3/library/stdtypes.html">内置类型文档</a>
+        <a href="https://docs.python.org/zh-cn/3/library/">标准库文档</a>
+      </footer>
+    </div>
+  </main>
+</div>
+<a class="control back-top" href="#top" hidden>↑ 回顶部</a>
+<div class="toast" id="toast" role="status" hidden></div>
+<script id="guide-data">
+// Each entry stores its category, heading, explanation, example and optional signature.
+const chapters = [
+  ["overview", "01", "Python 概述", [
+    ["速记", "交互式与脚本式", "交互式环境输入一条执行一条。保存为 .py 文件后，可以整段运行脚本。下面是一个同时包含注释、赋值和输出的程序。", '# 这是注释\nmessage = "你好，Python！"\nprint(message)'],
+    ["语法", "变量、类型与注释", "变量名绑定到对象。常见类型有 int、float、bool、str。True 和 False 是布尔常量，None 常用于表示没有值。# 后面是本行注释。", 'age = 18\nready = True\nresult = None\nprint(type(age))  # <class \'int\'>'],
+  ]],
+  ["builtins", "02", "内置函数与运算", [
+    ["内置", "print()", "输出内容。sep 控制多个值之间的分隔符，end 控制输出结尾。", 'print("A", "B", sep="-", end="!")  # A-B!', 'print(*值, sep=" ", end="\\n")'],
+    ["内置", "input()", "读取一行并返回字符串。要把输入用于整数计算，可以用 int() 转换。", 'age = int(input("请输入年龄："))\nprint(age + 1)', "input(提示语)"],
+    ["内置", "id()", "返回对象的标识。一个对象在生命周期内的标识保持不变。is 用来检查是否为同一个对象。", 'a = []\nb = a\nprint(id(a) == id(b), a is b)  # True True'],
+    ["内置", "type()", "返回对象的类型。需要判断对象是否属于某种类型时，常用 isinstance()。", 'print(type(3.0))  # <class \'float\'>'],
+    ["内置", "abs()", "返回绝对值。", 'print(abs(-5))  # 5'],
+    ["内置", "eval()", "把字符串作为 Python 表达式求值。只对可信内容使用。", 'print(eval("2 + 3 * 4"))  # 14'],
+    ["内置", "round()", "把数字取近似值。省略位数时返回整数。恰好居中的值向偶数方向取整，浮点数表示也可能影响结果。", 'print(round(3.14159, 2))          # 3.14\nprint(round(2.5), round(3.5))    # 2 4', "round(x, 位数)"],
+    ["内置", "ord() / chr()", "ord() 把单个字符转成 Unicode 码点，chr() 把码点转回字符。", 'print(ord("A"), chr(65))  # 65 A'],
+    ["内置", "int() / float()", "转成整数或浮点数。int() 把浮点数的小数部分截掉，朝零取整。", 'print(int("12"), float("3.5"), int(-3.9))\n# 12 3.5 -3'],
+    ["内置", "str() / bool()", "转成字符串或布尔值。空串按假处理，任何非空字符串按真处理。", 'print(str(12))                        # 12\nprint(bool(""), bool("False"))        # False True'],
+    ["语法", "算术与赋值", "/ 是普通除法，// 是向下取整除法，% 取余数，** 求幂。= 用于赋值，== 比较值。", 'print(7 / 2, 7 // 2, -7 // 2)  # 3.5 3 -4\nprint(7 % 2, 2 ** 3)          # 1 8'],
+  ]],
+  ["flow", "03", "流程控制", [
+    ["语法", "关系运算与逻辑运算", "<、<=、>、>=、==、!= 用于比较。逻辑运算的优先级从高到低是 not、and、or。and 和 or 会短路，也可能返回操作数。", 'score = 85\nprint(0 <= score <= 100)  # True\nprint("" or "默认值")    # 默认值'],
+    ["语法", "if / elif / else", "从上往下检查条件，只执行第一个满足条件的分支。else 处理剩下的情况。", 'score = 75\nif score >= 90:\n    print("优秀")\nelif score >= 60:\n    print("及格")\nelse:\n    print("未及格")\n# 及格'],
+    ["语法", "条件表达式", "根据条件在两个值中选一个。", 'score = 75\nresult = "及格" if score >= 60 else "未及格"\nprint(result)  # 及格', "值1 if 条件 else 值2"],
+    ["语法", "for / while", "for 逐个取出元素。while 每轮开始前判断条件，通常要在循环体中更新相关变量。", 'for ch in "ab":\n    print(ch)  # a、b\n\nn = 2\nwhile n > 0:\n    print(n)  # 2、1\n    n -= 1'],
+    ["语法", "break / continue", "break 退出所在的最内层循环，continue 跳过本轮剩下的语句。", 'for n in range(1, 6):\n    if n == 2:\n        continue\n    if n == 5:\n        break\n    print(n)  # 依次输出 1、3、4'],
+    ["速记", "真假值与错误类型", "0、空字符串、空列表、空字典、空集合和 None 在条件中都按假处理。错误常分三类：语法错误如 if 漏写冒号，运行时错误如除以零，逻辑错误如把 >= 60 写成 > 60。"],
+  ]],
+  ["sequences", "04", "序列、字符串与列表", [
+    ["语法", "索引 / 切片", "索引从 0 开始，-1 取末项。切片包含起点，终点前停止，负步长可以倒着取。", 's = "abcd"\nprint(s[-1], s[1:3], s[::-1])  # d bc dcba', "s[start:stop:step]"],
+    ["语法", "序列共同操作", "in 检查是否包含某元素，+ 拼接同类序列，* 重复序列。", 'print("a" in "ab")         # True\nprint([1] + [2], [3] * 2)  # [1, 2] [3, 3]'],
+    ["内置", "len() / sum()", "len() 返回元素个数。sum() 对数值求和，第二个参数是起始值。", 'print(len("你好"))         # 2\nprint(sum([1, 2, 3], 10))  # 16'],
+    ["内置", "range()", "产生整数序列，含起点，到终点前停止。只传一个参数时，起点默认为 0。", 'print(list(range(4)))        # [0, 1, 2, 3]\nprint(list(range(5, 0, -2))) # [5, 3, 1]', "range(start, stop, step)"],
+    ["内置", "list() / tuple()", "转换为列表或元组。列表能改元素，元组和字符串的元素不能重新赋值。单元素元组写成 (1,)。", 'print(list("ab"), tuple([1, 2]))\n# [\'a\', \'b\'] (1, 2)'],
+    ["内置", "isinstance()", "判断对象是否属于指定类型，可以用一个元组传入多种候选类型。", 'print(isinstance(3.0, (int, float)))  # True'],
+    ["语法", "列表推导式 / 嵌套列表", "列表推导式逐项生成列表，末尾可加筛选条件。用 a[行][列] 访问嵌套列表。通过推导式可以为每一行独立创建列表。", 'print([x**2 for x in range(5) if x % 2 == 0])\n# [0, 4, 16]\na = [[0] * 3 for _ in range(2)]\na[0][1] = 8\nprint(a)  # [[0, 8, 0], [0, 0, 0]]'],
+    ["方法", "split() / join()", "split() 拆成列表，省略分隔符时按连续空白拆。join() 由分隔符调用，参与拼接的元素要是字符串。", 'print("a,b,c".split(","))  # [\'a\', \'b\', \'c\']\nprint("-".join(["a", "b"]))  # a-b'],
+    ["方法", "replace() / strip()", "replace() 替换子串，可以限定次数。strip() 去掉两端的空白或指定字符，指定多个字符时会逐个字符匹配。", 'print("banana".replace("a", "o", 1))  # bonana\nprint("  hi  ".strip())               # hi'],
+    ["方法", "lower() / upper()", "转换字母大小写并返回新字符串。", 'print("Py".lower(), "Py".upper())  # py PY'],
+    ["方法", "append() / extend() / insert()", "append() 追加一个元素，extend() 逐个追加，insert(i, x) 在指定下标前插入。", 'a = [1, 2]\na.append([3, 4])\nprint(a)  # [1, 2, [3, 4]]\nb = [1, 2]\nb.extend([3, 4])\nb.insert(0, 9)\nprint(b)  # [9, 1, 2, 3, 4]'],
+    ["方法", "remove() / pop() / clear()", "remove(x) 删除第一个相等的元素，找不到会报错。pop(i) 删除并返回下标对应的值，默认取末项。clear() 清空列表。", 'a = [1, 2, 1, 3]\na.remove(1)\nprint(a.pop(), a)  # 3 [2, 1]\na.clear()\nprint(a)          # []'],
+    ["方法", "index() / count()", "index(x) 找第一个匹配的下标，找不到会报错。count(x) 统计出现次数。", 'a = [7, 2, 7]\nprint(a.index(7), a.count(7))  # 0 2'],
+    ["方法", "sort() / reverse()", "sort() 原地排序，reverse() 原地反转，两者返回 None。需要保留原列表时，可以用 sorted() 得到新的排序列表。", 'a = [3, 1, 2]\nprint(sorted(a), a)  # [1, 2, 3] [3, 1, 2]\nprint(a.sort(), a)   # None [1, 2, 3]\na.reverse()\nprint(a)             # [3, 2, 1]'],
+  ]],
+  ["collections", "05", "字典与集合", [
+    ["内置", "dict() / set()", "字典保存键值对，集合保存不重复的元素。{} 是空字典，空集合写 set()。集合不能用下标取元素。", 'd = dict(name="小明", score=90)\nprint(d["score"])       # 90\nprint(set([1, 1, 2]))   # {1, 2}'],
+    ["方法", "字典 get() / setdefault()", "d[k] 缺键会报 KeyError。get() 缺键时返回默认值，默认值省略时返回 None。setdefault() 缺键时还会写入默认值。", 'd = {"a": 3}\nprint(d.get("b", 0))         # 0\nprint(d.setdefault("b", 1))  # 1\nprint(d)                     # {\'a\': 3, \'b\': 1}'],
+    ["方法", "keys() / values() / items()", "分别得到键、值、键值对的视图。for k in d 和 k in d 针对的是键。", 'd = {"a": 3, "b": 1}\nfor k, v in d.items():\n    print(k, v)  # a 3、b 1'],
+    ["方法", "字典 update() / pop() / clear()", "d[k] = v 设置单条，update() 批量更新。pop(k, default) 删除键并返回原值，缺键时可返回默认值。clear() 清空字典。", 'd = {"a": 3}\nd.update({"a": 4, "b": 1})\nprint(d.pop("a"), d)  # 4 {\'b\': 1}'],
+    ["方法", "集合 add() / update() / remove() / discard()", "add() 加一个元素，update() 逐个添加。remove() 在元素不存在时报错，discard() 可以直接结束。", 's = {1}\ns.add(2)\ns.update([3, 4])\ns.discard(9)\nprint(sorted(s))  # [1, 2, 3, 4]'],
+    ["语法", "并集 / 交集 / 差集 / 对称差集 / 子集", "| 对应 union()，& 对应 intersection()，- 对应 difference()，^ 对应 symmetric_difference()，<= 对应 issubset()。", 'a, b = {1, 2}, {2, 3}\nprint(a | b)       # {1, 2, 3}\nprint(a & b)       # {2}\nprint(a - b)       # {1}\nprint(a ^ b)       # {1, 3}\nprint({1} <= a)    # True'],
+  ]],
+  ["functions", "06", "函数与作用域", [
+    ["语法", "def / return / 参数 / 注解", "把可复用的逻辑封装在函数中。定义处是形参，调用时传入实参，可按位置或形参名传入。return 结束函数，未给出返回值时得到 None。类型注解通常不会自动检查类型。", 'def area(width: float, height: float = 1) -> float:\n    return width * height\n\nprint(area(3))                  # 3\nprint(area(3, 4))               # 12\nprint(area(height=4, width=3))   # 12'],
+    ["语法", "*args / **kwargs / 多返回值", "*args 把多余的位置实参收进元组，**kwargs 把多余的关键字实参收进字典。return a, b 返回一个元组，可解包。", 'def collect(*args, **kwargs):\n    return args, kwargs\n\nvalues, options = collect(1, 2, color="green")\nprint(values, options)  # (1, 2) {\'color\': \'green\'}'],
+    ["速记", "可变对象与默认参数", "调用者能看到函数内部对传入列表的原地修改。给形参重新赋值只改局部绑定。想在省略参数时每次得到新列表，可以用 None 做默认值。", 'def add_item(item, data=None):\n    if data is None:\n        data = []\n    data.append(item)\n    return data\n\nprint(add_item(1), add_item(2))  # [1] [2]'],
+    ["语法", "作用域 / global", "一般按局部、外层函数、全局、内置的顺序查找名字。要在函数里给模块级变量重新赋值，可以用 global。变量取名时尽量避开 str、list、sum 等内置名。", 'count = 0\ndef inc():\n    global count\n    count += 1\n\ninc()\nprint(count)  # 1'],
+    ["语法", "递归", "函数调用自身。要写清终止条件，并让参数逐步接近它。这里假定 n 是非负整数。", 'def fact(n):\n    if n <= 1:\n        return 1\n    return n * fact(n - 1)\n\nprint(fact(5))  # 120'],
+    ["语法", "lambda", "用一个表达式定义函数。表达式的值就是函数返回值。", 'double = lambda x: x * 2\nprint(double(3))  # 6', "lambda 参数: 表达式"],
+    ["内置", "map() / filter()", "map() 逐个转换元素，filter() 保留条件为真的原元素。都能直接遍历，也可以用 list() 展开。", 'print(list(map(int, ["1", "2"])))  # [1, 2]\nprint(list(filter(lambda x: x > 0, [-1, 0, 2])))\n# [2]'],
+    ["内置", "sorted() / max() / min()", "sorted() 得到排序后的新列表，可用 reverse=True 降序。max() 和 min() 取最大或最小的原元素。key=len 表示用长度比较。", 'words = ["bbb", "a", "cc"]\nprint(sorted(words, key=len))  # [\'a\', \'cc\', \'bbb\']\nprint(max(words, key=len), min(words, key=len))\n# bbb a'],
+    ["内置", "enumerate() / zip()", "enumerate() 取编号和值，编号默认从 0 开始。zip() 按位置配对，默认到最短的一组就停止。两者都可以直接放入 for 循环。", 'print(list(enumerate(["a", "b"], start=1)))\n# [(1, \'a\'), (2, \'b\')]\nprint(list(zip([1, 2], "abc")))\n# [(1, \'a\'), (2, \'b\')]'],
+  ]],
+  ["modules", "09", "模块化编程", [
+    ["语法", "import / from / as / *", "模块通常对应一个 .py 文件，包用来组织模块和子包。import 导入模块，from 导入模块中的名字，as 起别名。from math import * 会导入模块公开的名字，同名对象可能被覆盖。", 'import math\nimport math as m\nfrom math import sqrt\nfrom math import sqrt as root\n\nprint(math.sqrt(9), m.sqrt(9), sqrt(9), root(9))\n# 3.0 3.0 3.0 3.0'],
+    ["语法", "__name__ / __main__", '直接运行文件时，__name__ 为 "__main__"。文件被导入时，它通常是模块名。可借此控制入口代码何时执行。', 'def main():\n    print("开始运行")\n\nif __name__ == "__main__":\n    main()'],
+  ]],
+  ["libraries", "重点", "重点标准库", [
+    ["库", "math · 开方、取整与阶乘", "sqrt() 开平方，ceil() 向上取整，floor() 向下取整，factorial() 求阶乘。pi 和 e 是常量，三角函数的角度参数使用弧度。", 'import math\n\nprint(math.sqrt(9), math.factorial(5))  # 3.0 120\nprint(math.ceil(2.1), math.floor(2.9))  # 3 2\nprint(math.sin(math.pi / 2))           # 1.0'],
+    ["库", "random · 随机数与抽样", "random() 取 [0, 1) 内的浮点数。randint(a, b) 含两端，randrange(a, b) 在 b 前停止。choice() 抽一个，sample() 按位置不放回抽取，shuffle() 原地打乱列表。", 'import random\n\nprint(random.random())\nprint(random.randint(1, 6))\nprint(random.randrange(1, 6))\nitems = ["a", "b", "c"]\nprint(random.choice(items), random.sample(items, 2))\nrandom.shuffle(items)\nprint(items)'],
+    ["库", "collections.Counter · 计数", "传入可迭代数据统计频次。缺失键的计数为 0。most_common(n) 返回最常见的 n 个元素及其次数，update() 可以累加次数。", 'from collections import Counter\n\nc = Counter("banana")\nprint(c["a"], c["z"])    # 3 0\nprint(c.most_common(2))  # [(\'a\', 3), (\'n\', 2)]\nc.update("aa")\nprint(c["a"])           # 5'],
+  ]],
+  ["projects", "10", "案例库与应用场景", [
+    ["库", "turtle / tkinter", "turtle 用于海龟绘图，tkinter 用于制作桌面窗口和控件。"],
+    ["库", "statistics / collections", "statistics 提供均值、中位数等统计工具，collections 提供计数器、双端队列等容器。"],
+    ["库", "numpy / pandas", "NumPy 用于数组和数值计算，pandas 用于表格数据的清洗、筛选和汇总。"],
+    ["库", "matplotlib / pyecharts", "Matplotlib 用于绘制折线图、柱状图等图表，pyecharts 常用于交互图表。"],
+    ["库", "jieba / scikit-learn / pygame", "jieba 用于中文分词，scikit-learn 用于机器学习，导入名通常写 sklearn。pygame 用于游戏开发。"],
+  ]],
+];
+</script>
+<script>
+const nav = document.querySelector(".nav");
+const chapterPicker = document.querySelector(".chapter-picker");
+const filters = document.querySelector(".filters");
+const query = document.querySelector("#query");
+const clear = document.querySelector("#clear");
+const status = document.querySelector("#status");
+const toast = document.querySelector("#toast");
+const empty = document.querySelector("#empty");
+const chapterList = document.querySelector("#chapters");
+const topLink = document.querySelector(".back-top");
+const categories = [
+  ["全部", "全部"], ["内置", "内置函数"], ["方法", "对象方法"],
+  ["语法", "语法"], ["库", "标准库与扩展库"], ["速记", "易错点"]
+];
+const filterButtons = new Map();
+const codeHeadings = new Set(["内置", "方法", "库"]);
+let activeCategory = "全部";
+let toastTimer;
+
+function element(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function resetFilters() {
+  query.value = "";
+  activeCategory = "全部";
+  render();
+}
+
+function focusSearch() {
+  query.focus({preventScroll: true});
+}
+
+function setCurrentChapter(id) {
+  for (const link of nav.querySelectorAll("a")) {
+    if (link.hash === "#" + id) link.setAttribute("aria-current", "location");
+    else link.removeAttribute("aria-current");
+  }
+  chapterPicker.value = chapters.some(([chapterId]) => chapterId === id) ? id : "";
+}
+
+async function copyExample(example, button) {
+  try {
+    await navigator.clipboard.writeText(example);
+  } catch {
+    const buffer = element("textarea");
+    buffer.value = example;
+    buffer.setAttribute("aria-label", "待复制的代码");
+    Object.assign(buffer.style, { position: "fixed", top: "0", opacity: "0" });
+    document.body.append(buffer);
+    buffer.select();
+    try {
+      if (!document.execCommand("copy")) throw new Error("copy unavailable");
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(button.previousElementSibling);
+      window.getSelection().removeAllRanges();
+      window.getSelection().addRange(range);
+      showToast("已选中代码，可手动复制");
+      return;
+    } finally {
+      buffer.remove();
+      button.focus({preventScroll: true});
+    }
+  }
+  button.textContent = "已复制";
+  showToast("代码已复制");
+  window.setTimeout(() => button.textContent = "复制", 1400);
+}
+
+function showToast(message) {
+  clearTimeout(toastTimer);
+  toast.textContent = message;
+  toast.hidden = false;
+  toastTimer = window.setTimeout(() => toast.hidden = true, 2100);
+}
+
+function makeCard([category, title, description, example, signature]) {
+  const card = element("article", "card");
+  const top = element("div", "card-top");
+  const heading = element("h3");
+  if (codeHeadings.has(category) && !/[\u4e00-\u9fff]/u.test(title)) {
+    heading.append(element("code", "", title));
+  } else {
+    heading.textContent = title;
+  }
+  top.append(heading, element("span", "kind", category));
+  card.append(top);
+  if (signature) card.append(element("code", "syntax", signature));
+  card.append(element("p", "", description));
+  if (example) {
+    const sample = element("div", "example");
+    const pre = element("pre");
+    pre.tabIndex = 0;
+    pre.append(element("code", "", example));
+    const copy = element("button", "control", "复制");
+    copy.type = "button";
+    copy.setAttribute("aria-label", "复制 " + title + " 的示例");
+    copy.addEventListener("click", () => copyExample(example, copy));
+    sample.append(pre, copy);
+    card.append(sample);
+  }
+  return card;
+}
+
+for (const [id, number, title] of chapters) {
+  const link = element("a");
+  link.href = "#" + id;
+  link.append(element("span", "chapter-no", number), element("span", "", title));
+  nav.append(link);
+  const option = element("option", "", number + " · " + title);
+  option.value = id;
+  chapterPicker.append(option);
+}
+
+for (const [category, label] of categories) {
+  const button = element("button", "filter", label);
+  button.type = "button";
+  button.addEventListener("click", () => {
+    activeCategory = category;
+    render();
+  });
+  filters.append(button);
+  filterButtons.set(category, button);
+}
+
+const normalize = value => value.toLowerCase().replace(/[（）()]/g, "").trim();
+
+function render() {
+  const words = normalize(query.value).split(/\s+/u).filter(Boolean);
+  const fragment = document.createDocumentFragment();
+  let count = 0;
+  for (const [id, number, title, entries] of chapters) {
+    const results = entries.filter(entry =>
+      (activeCategory === "全部" || entry[0] === activeCategory) &&
+      words.every(word => normalize([title, ...entry].join(" ")).includes(word))
+    );
+    if (!results.length) continue;
+    count += results.length;
+    const section = element("section", "chapter");
+    section.id = id;
+    const header = element("div", "chapter-head");
+    header.append(element("span", "chapter-no", number), element("h2", "", title));
+    const grid = element("div", "cards");
+    grid.append(...results.map(makeCard));
+    section.append(header, grid);
+    fragment.append(section);
+  }
+  chapterList.replaceChildren(fragment);
+  for (const [category, button] of filterButtons) {
+    button.setAttribute("aria-pressed", category === activeCategory);
+  }
+  clear.hidden = !query.value;
+  empty.hidden = count !== 0;
+  status.textContent = count ? "共 " + count + " 条用法" : "0 条匹配";
+}
+
+query.addEventListener("input", render);
+query.addEventListener("keydown", event => {
+  if (event.key === "Escape") {
+    query.value = "";
+    render();
+  }
+});
+clear.addEventListener("click", () => {
+  query.value = "";
+  render();
+  focusSearch();
+});
+document.querySelector("#reset").addEventListener("click", () => {
+  resetFilters();
+  focusSearch();
+});
+document.querySelector("#jump-search").addEventListener("click", event => {
+  event.preventDefault();
+  document.querySelector("#lookup").scrollIntoView({block: "start"});
+  focusSearch();
+});
+document.addEventListener("keydown", event => {
+  if (event.key === "/" && !event.ctrlKey && !event.metaKey && !event.altKey &&
+      !document.activeElement.matches("input, textarea, [contenteditable]")) {
+    event.preventDefault();
+    query.focus();
+  }
+});
+document.addEventListener("click", event => {
+  const link = event.target.closest(".nav a, .quick a");
+  if (!link || link.hash === "#lookup") return;
+  const chapterId = link.hash.slice(1);
+  if (!document.getElementById(chapterId)) resetFilters();
+  setCurrentChapter(chapterId);
+});
+window.addEventListener("hashchange", () => setCurrentChapter(location.hash.slice(1)));
+chapterPicker.addEventListener("change", () => {
+  const id = chapterPicker.value;
+  if (!id) return;
+  if (!document.getElementById(id)) resetFilters();
+  location.hash = id;
+  document.getElementById(id).scrollIntoView();
+});
+window.addEventListener("scroll", () => topLink.hidden = scrollY < 520, {passive: true});
+render();
+setCurrentChapter(location.hash.slice(1));
+</script>
+</body>
+</html>
