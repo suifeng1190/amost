@@ -80,6 +80,22 @@ export const chapters = [
     ]
   },
   {
+    "id": "study",
+    "title": "学习工具",
+    "en": "STUDY TOOLS",
+    "intro": "按教材单元翻卡背词、练习释义、复习错词",
+    "items": [
+      {
+        "route": "english-vocab",
+        "q": "《新综合大学英语 1》词汇练习",
+        "a": "选择教材单元，用中英双向词卡复习课标外单词和课内搭配。切到「全部单元」可跨单元查词。答错的词会进入错词复习，学习进度保存在当前浏览器。",
+        "links": [
+          ["开始背词", "./college-english-vocab.html"]
+        ]
+      }
+    ]
+  },
+  {
     "id": "bugs",
     "title": "改善与意见",
     "en": "MAKE IT BETTER",
