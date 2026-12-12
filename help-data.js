@@ -83,14 +83,17 @@ export const chapters = [
     "id": "study",
     "title": "学习工具",
     "en": "STUDY TOOLS",
-    "intro": "按教材单元翻卡背词、练习释义、复习错词",
+    "intro": "按教材单元或四、六级大纲背词，练习释义、复习错词",
     "items": [
       {
         "route": "english-vocab",
-        "q": "《新综合大学英语 1》词汇练习",
-        "a": "选择教材单元，用中英双向词卡复习课标外单词和课内搭配。切到「全部单元」可跨单元查词。答错的词会进入错词复习，学习进度保存在当前浏览器。",
+        "q": "大学英语词汇练习 · 四级、六级与教材",
+        "a": "可按《新综合大学英语 1》的八个单元复习，也可选英语四级、六级完整范围或六级新增词。四六级词库收录大纲中的主词及派生、相关词，并剔除高中课标词。掌握情况和错词保存在当前浏览器。",
         "links": [
-          ["开始背词", "./college-english-vocab.html"]
+          ["开始背词", "./college-english-vocab.html"],
+          ["英语四级", "./college-english-vocab.html#cet4"],
+          ["英语六级", "./college-english-vocab.html#cet6"],
+          ["只练六级新增词", "./college-english-vocab.html#cet6-extra"]
         ]
       }
     ]
