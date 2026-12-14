@@ -95,8 +95,7 @@ export const chapters = [
           ["英语六级", "./college-english-vocab.html#cet6"],
           ["只练六级新增词", "./college-english-vocab.html#cet6-extra"]
         ]
-      }
-    ,
+      },
       {
         "route": "python-review",
         "q": "Python 程序设计 · 实验复习",
