@@ -83,7 +83,7 @@ export const chapters = [
     "id": "study",
     "title": "学习工具",
     "en": "STUDY TOOLS",
-    "intro": "按教材单元或四、六级大纲背词，练习释义、复习错词",
+    "intro": "背词与代码练习：大学英语词汇按四、六级大纲或教材单元复习，Python 按实验章节过一遍课后练习",
     "items": [
       {
         "route": "english-vocab",
@@ -96,7 +96,18 @@ export const chapters = [
           ["只练六级新增词", "./college-english-vocab.html#cet6-extra"]
         ]
       }
-    ]
+    ,
+      {
+        "route": "python-review",
+        "q": "Python 程序设计 · 实验复习",
+        "a": "按《Python 语言程序设计基础与应用》第 1—5 章课后练习整理：基础语法与输入输出、数据类型与格式化、分支与循环、循环嵌套与列表、字典与集合，共 15 道练习与 10 道自测题\n每道练习先看目标与考点，自己写一遍再展开参考代码对照；标为“已掌握”后进度保存在当前浏览器",
+        "links": [
+          [
+            "打开复习工具",
+            "./python-review.html"
+          ]
+        ]
+      }]
   },
   {
     "id": "bugs",
