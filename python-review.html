@@ -1,0 +1,824 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python 程序设计 · 实验复习｜隨風 Withwind</title>
+<link rel="canonical" href="https://withwind.cn/python-review.html">
+<style>
+:root{color-scheme:light;--ink:#262035;--soft:#655d73;--purple:#5b35a2;--line:#e3deeb;--paper:#f7f5fa;--white:#fff;--code:#241a33;--codeink:#e9e0f6}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 "Segoe UI","Microsoft YaHei",sans-serif}
+button,input,select{font:inherit}button{cursor:pointer}button:disabled{cursor:default}[hidden]{display:none!important}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #9b72e3;outline-offset:3px}
+header{background:#fff;border-bottom:1px solid var(--line)}
+.top{max-width:1120px;margin:auto;min-height:74px;padding:12px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:750}
+.logo{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#291d40;color:#e5d5ff;font:bold 19px Georgia}
+.book{font-size:13px;color:var(--soft);text-decoration:none}.book:hover{color:var(--purple)}
+main{max-width:1120px;margin:0 auto;padding:34px 24px 30px}
+.hero{position:relative;overflow:hidden;background:linear-gradient(115deg,#221733,#3c2460 68%,#59378a);color:#fff;border-radius:26px;padding:33px 36px;display:flex;justify-content:space-between;align-items:center;gap:18px}
+.hero:before,.hero:after{content:"";position:absolute;pointer-events:none;border:1px solid #e5caff3b;border-radius:44%;width:420px;height:235px;transform:rotate(-28deg);right:-135px;top:-43px}
+.hero:after{width:470px;height:274px;right:-160px;top:-57px}
+.hero>*{position:relative;z-index:1}
+.unit{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#e1ccff}
+.hero h1{margin:3px 0 2px;font:normal clamp(34px,5.4vw,52px)/1.1 Georgia,"Microsoft YaHei",serif;letter-spacing:-.03em}
+.hero p{margin:8px 0 0;color:#e1d7ee;font-size:13px}
+.stats{display:flex;gap:26px;padding:16px 20px;border:1px solid #ebd9ff4a;border-radius:16px;background:#27163a80;text-align:center}
+.stat{display:block;color:#e5d9f1;font-size:12px;white-space:nowrap}
+.stat strong{display:block;color:#fff;font-size:25px;font-variant-numeric:tabular-nums}
+.layout{display:grid;grid-template-columns:228px minmax(0,1fr);gap:20px;margin-top:22px;align-items:start}
+.panel{background:var(--white);border:1px solid var(--line);border-radius:19px}
+aside{padding:16px}
+aside hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+nav{display:grid;gap:2px}
+.mode{display:flex;align-items:center;gap:11px;border:0;background:none;color:var(--soft);text-align:left;padding:9px 11px;border-radius:9px;width:100%;font-size:14px}
+.mode:hover,.mode[aria-pressed=true]{background:#eee6fc;color:#492588}
+.mode[aria-pressed=true]{font-weight:720}
+.mode .icon{font-size:15px;width:20px;text-align:center;flex:none}
+.mode .n{margin-left:auto;font-size:11px;color:#9a8fb0;font-variant-numeric:tabular-nums;white-space:nowrap;flex:none}
+.search{width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:9px;margin-bottom:10px}
+.settings{display:grid;gap:7px;color:var(--soft);font-size:12px}
+.settings .row{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--ink);font-size:13px;font-weight:650}
+progress{display:block;width:100%;height:6px;border:0;border-radius:10px;overflow:hidden;appearance:none;background:#ece7f3;margin:7px 0 13px}
+progress::-webkit-progress-bar{background:#ece7f3}
+progress::-webkit-progress-value{background:#8657cb;border-radius:10px}
+progress::-moz-progress-bar{background:#8657cb}
+.btns{display:grid;gap:7px}
+.btn{background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:8px 12px;font-weight:650;font-size:13px}
+.btn:hover{background:#f4eefc}
+.btn.primary{background:var(--purple);border-color:var(--purple);color:#fff}
+.btn.primary:hover{background:#482783}
+.btn:disabled{opacity:.45}
+.keys{margin:13px 0 0;font-size:11.5px;color:var(--soft);line-height:1.6}
+.stage{padding:22px}
+.stage-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:11px}
+.stage h2{margin:0;font-size:19px}
+.metadata{color:var(--soft);font-size:13px}
+.points{border:1px solid #e9e2f4;background:#faf7ff;border-radius:14px;padding:14px 17px;margin-bottom:16px}
+.points h3{margin:0 0 7px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#7b5aa8}
+.points ul{margin:0;padding-left:19px;color:#4f4661;font-size:13.5px}
+.points li{margin:3px 0}
+.points code,.ex code.i{background:#efe9fa;color:#452a75;border-radius:4px;padding:1px 5px;font-family:"Cascadia Code",Consolas,monospace;font-size:12.5px}
+.ex{border:1px solid var(--line);border-radius:15px;padding:16px 18px;margin-bottom:13px;background:#fff;transition:border-color .18s,box-shadow .18s}
+.ex:hover{border-color:#d8cbef}
+.ex.done{border-color:#b7e3cd;background:linear-gradient(180deg,#f7fdfa,#fff)}
+.ex-top{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:7px}
+.tag{font-family:"Cascadia Code",Consolas,monospace;font-size:11.5px;font-weight:700;color:var(--purple);background:#eee6fc;border-radius:6px;padding:2px 8px}
+.ex.done .tag{background:#e3f5eb;color:#1f6b4a}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{font-size:11px;color:#63507d;background:#f6f2fc;border:1px solid #ece4f8;border-radius:999px;padding:1px 8px;font-family:"Cascadia Code",Consolas,monospace}
+.ex h3{margin:0 0 4px;font-size:15.5px}
+.goal{margin:0;color:#4f4661;font-size:13.6px}
+.ex-actions{display:flex;gap:8px;margin-top:11px;flex-wrap:wrap}
+.code{margin:11px 0 0;background:var(--code);color:var(--codeink);border:1px solid #35264c;border-radius:12px;padding:14px 16px;overflow:auto;font-family:"Cascadia Code",Consolas,monospace;font-size:12.7px;line-height:1.7}
+.code::-webkit-scrollbar{height:9px}.code::-webkit-scrollbar-thumb{background:#4b3766;border-radius:9px}
+.k{color:#ffa9d4;font-weight:600}.b{color:#8ad7ff}.s{color:#a9e8a6}.n{color:#ffca8a}.c{color:#9485aa;font-style:italic}
+.notes{margin:10px 0 0;padding:12px 15px;background:#faf7ff;border:1px solid #ece4f8;border-radius:11px}
+.notes h4{margin:0 0 6px;font-size:11.5px;letter-spacing:.1em;color:#8a5a2b;text-transform:uppercase}
+.notes ul{margin:0;padding-left:18px;color:#4f4661;font-size:13px}
+.notes li{margin:2px 0}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:13px}
+.tbl{background:#fff;border:1px solid var(--line);border-radius:15px;padding:14px 16px}
+.tbl h3{margin:0 0 8px;font-size:13.5px;display:flex;align-items:center;gap:7px}
+.tbl h3::before{content:"";width:4px;height:13px;border-radius:2px;background:var(--purple)}
+.tbl table{width:100%;border-collapse:collapse;font-size:12.6px}
+.tbl td{padding:4px 0;border-bottom:1px dashed #eee8f6;vertical-align:top}
+.tbl tr:last-child td{border-bottom:0}
+.tbl td:first-child{font-family:"Cascadia Code",Consolas,monospace;color:#452a75;white-space:nowrap;padding-right:12px}
+.tbl td:last-child{color:var(--soft)}
+.q{border:1px solid var(--line);border-radius:15px;padding:15px 17px;margin-bottom:11px;background:#fff}
+.q-head{display:flex;gap:10px;margin-bottom:10px}
+.q-no{flex:none;width:23px;height:23px;border-radius:7px;background:#f0eafb;color:#6b4b9b;font-size:11.5px;font-weight:800;display:grid;place-items:center}
+.q-text{font-size:14.3px;font-weight:650;margin:0;line-height:1.6}
+.q-text code{background:#efe9fa;color:#452a75;border-radius:4px;padding:1px 5px;font-family:"Cascadia Code",Consolas,monospace;font-size:12.8px}
+.opts{display:grid;gap:7px;margin-left:33px}
+.opt{text-align:left;background:#fbfafe;border:1px solid var(--line);border-radius:9px;padding:8px 12px;font-size:13.4px;color:#4f4661;display:flex;gap:9px;align-items:baseline}
+.opt:hover{border-color:#cfc0ea;background:#f8f4ff}
+.opt .kk{font-weight:800;font-size:11px;color:#a294b8;font-family:"Cascadia Code",Consolas,monospace}
+.opt.right{border-color:#398466;background:#e8f6ee;color:#195439}
+.opt.wrong{border-color:#bc6678;background:#fff0f2;color:#812640}
+.why{display:none;margin:10px 0 0 33px;padding:10px 13px;font-size:12.9px;color:#4f4661;background:#f8f4ff;border-left:3px solid #8657cb;border-radius:0 8px 8px 0}
+.why.show{display:block}
+.quiz-bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:#faf7ff;border:1px solid #ece4f8;border-radius:14px;padding:12px 16px;margin-bottom:14px;font-size:13px}
+.quiz-bar b{font-size:18px;color:var(--purple);font-variant-numeric:tabular-nums}
+.empty{padding:40px 15px;text-align:center;background:#f8f4fe;border-radius:12px;color:var(--soft)}
+footer{max-width:1120px;margin:0 auto;padding:16px 24px 34px;color:var(--soft);font-size:12px}
+footer a{color:var(--purple)}
+@media(max-width:710px){
+  main{padding:20px 13px}.top{padding:10px 13px;min-height:59px}
+  .hero{padding:22px 18px;flex-wrap:wrap;border-radius:18px}.hero h1{font-size:30px}
+  .stats{padding:9px 13px;gap:20px}.stat strong{font-size:19px}
+  .layout{grid-template-columns:1fr;gap:11px;margin-top:12px}
+  aside{padding:10px}nav{grid-template-columns:1fr 1fr;gap:5px}
+  .mode{padding:7px 8px;font-size:13px}.mode .n{display:none}
+  .btns{grid-template-columns:repeat(3,1fr)}.btn{padding:8px 6px}
+  .stage{padding:14px}.ex{padding:14px}
+  .opts{margin-left:0}.why{margin-left:0}
+}
+</style>
+</head>
+<body>
+<header><div class="top"><div class="brand"><span class="logo" aria-hidden="true">W</span> Python 复习</div><a class="book" href="./help.html#study/python-review">← 学习工具</a></div></header>
+<main>
+<section class="hero" aria-labelledby="page-title">
+  <div><div class="unit">STUDY TOOL</div><h1 id="page-title">Python 实验复习</h1>
+  <p>基础语法 → 数据类型 → 流程控制 → 循环与列表 → 字典与集合 · 15 道课后练习</p></div>
+  <div class="stats" aria-label="学习统计">
+    <span class="stat"><strong>5</strong>模块</span>
+    <span class="stat"><strong id="statDone">0</strong>已掌握</span>
+    <span class="stat"><strong id="statQuiz">0</strong>自测答对</span>
+  </div>
+</section>
+<div class="layout">
+  <aside class="panel">
+    <input class="search" id="search" type="search" placeholder="搜索知识点，如：字典" aria-label="搜索练习">
+    <nav id="nav" aria-label="章节与工具"></nav>
+    <hr>
+    <div class="settings">
+      <div class="row"><span>复习进度</span><span id="progText">0 / 15</span></div>
+      <progress id="progress" max="15" value="0" aria-label="已掌握练习比例"></progress>
+      <div class="btns">
+        <button class="btn" id="expandAll" type="button">展开全部代码</button>
+        <button class="btn" id="collapseAll" type="button">收起全部代码</button>
+        <button class="btn" id="resetAll" type="button">清空进度</button>
+      </div>
+    </div>
+    <p class="keys">先自己写，再展开参考代码对照；勾选“已掌握”后进度保存在当前浏览器。</p>
+  </aside>
+  <section class="stage panel">
+    <div class="stage-head"><h2 id="stageTitle" tabindex="-1">基础语法与输入输出</h2><span class="metadata" id="stageMeta"></span></div>
+    <div id="stageBody"></div>
+  </section>
+</div>
+</main>
+<footer>
+  <p>内容整理自电子教材《Python 语言程序设计基础与应用》第 1—5 章课后练习，代码在保留原题思路的前提下做了规范化改写，可直接在 IDLE 或 Jupyter 中运行。<a href="./help.html#study/python-review">返回学习工具</a></p>
+</footer>
+<script>
+const CHAPTERS = [
+{
+  id:'ch1', no:'1', title:'基础语法与输入输出', sub:'print / input / 算术运算 / 类型',
+  points:[
+    '「获取输入 → 类型转换 → 运算 → 格式化输出」是每个程序的最小骨架。',
+    '<code>input()</code> 永远返回字符串，参与运算前必须 <code>int()</code> 或 <code>float()</code> 转换。',
+    'Python 3 中 <code>/</code> 是真除法（结果为 float），<code>//</code> 是整除，<code>%</code> 取余，<code>**</code> 幂运算。'
+  ],
+  ex:[
+    {
+      id:'1-1', title:'编程环境验证', goal:'确认 Python 环境可用，观察除法的类型规则与 print 的基本行为。',
+      tools:['import sys','print()','type()'],
+      code:`import sys
+
+print("Python 版本：", sys.version.split()[0])
+print("Hello, Python!")
+
+# 观察两种除法：结果类型不同
+print(type(3 / 2), 3 / 2)      # <class 'float'> 1.5
+print(type(7 // 2), 7 // 2)    # <class 'int'> 3
+print(type(7 % 2), 7 % 2)      # <class 'int'> 1
+
+# 一行一条语句，不需要分号结尾
+a, b = 7, 2
+print(f"{a} / {b} = {a / b}")  # f-string 直接嵌入变量`,
+      notes:[
+        '常见错误：把 <code>print</code> 写成 <code>Print</code>（区分大小写），或使用中文引号 <code>“”</code> 导致 SyntaxError。',
+        '<code>type()</code> 返回类型对象，若想拿到名字可用 <code>type(x).__name__</code>。'
+      ]
+    },
+    {
+      id:'1-2', title:'简易计算器', goal:'读入两个数，输出加减乘除、整除、取余、幂七种运算结果，并处理除数为 0。',
+      tools:['float(input())','f-string','if'],
+      code:`a = float(input("请输入第一个数："))
+b = float(input("请输入第二个数："))
+
+print(f"{a} + {b} = {a + b}")
+print(f"{a} - {b} = {a - b}")
+print(f"{a} * {b} = {a * b}")
+
+if b != 0:                    # 除法前必须判断分母
+    print(f"{a} / {b} = {a / b}")
+    print(f"{a} // {b} = {a // b}")
+    print(f"{a} % {b} = {a % b}")
+else:
+    print("除数不能为 0，跳过除法运算")
+
+print(f"{a} ** {b} = {a ** b}")`,
+      notes:[
+        '若用 <code>int()</code> 读入，输入小数会直接 ValueError；需要小数就用 <code>float()</code>。',
+        '除零会抛 <code>ZeroDivisionError</code>，整除与取余同样如此，判断要覆盖三者。',
+        '<code>float</code> 参与运算存在精度误差（<code>0.1 + 0.2</code>），比较时用 <code>abs(x - y) &lt; 1e-9</code>。'
+      ]
+    },
+    {
+      id:'1-3', title:'个人信息格式化输出', goal:'掌握 print 的多参数、sep / end 参数，以及三种字符串拼接方式。',
+      tools:['print(sep=, end=)','f-string','逗号分隔'],
+      code:`name = input("请输入姓名：")
+age = int(input("请输入年龄："))
+city = input("请输入城市：")
+
+print("姓名：", name, "年龄：", age, "城市：", city)   # 逗号连接，自动补空格
+print(f"我叫{name}，今年{age}岁，来自{city}。")       # f-string 最清晰
+print("姓名", "年龄", "城市", sep=" | ")             # sep 指定分隔符
+print("处理完成", end="!\\n")                        # end 指定行尾（默认 \\n）`,
+      notes:[
+        '<code>sep</code> 只影响同一行多参数之间的分隔，<code>end</code> 只影响本次输出结尾。',
+        '<code>+</code> 拼接要求两侧都是字符串，<code>"年龄：" + age</code> 会报 TypeError（应先 <code>str(age)</code>）。',
+        'CSV 输出常用 <code>print(a, b, c, sep=",")</code>，比手工拼接更不易漏分隔符。'
+      ]
+    },
+    {
+      id:'1-4', title:'圆的面积与周长', goal:'引入 math 模块，用 math.pi 完成计算并按两位小数输出。',
+      tools:['import math','math.pi',':.2f'],
+      code:`import math
+
+r = float(input("请输入圆的半径："))
+
+area = math.pi * r ** 2          # 面积 = πr²
+circumference = 2 * math.pi * r  # 周长 = 2πr
+
+print(f"半径：{r:.2f}")
+print(f"面积：{area:.2f}")
+print(f"周长：{circumference:.2f}")
+
+# 也可只导入需要的常量
+# from math import pi`,
+      notes:[
+        '不要用 <code>math.PI</code>（属性名全小写）或把 pi 手写成 3.14，会损失精度。',
+        '<code>:&lt;.2f&gt;</code> 是 <code>[填充][对齐][宽度][.精度][类型]</code> 的格式规范，<code>.2f</code> 表示两位小数的浮点。',
+        '半径需校验正数，负半径虽然能算出正数面积但业务上无意义。'
+      ]
+    }
+  ]
+},
+{
+  id:'ch2', no:'2', title:'数据类型与格式化', sub:'对象 / 变量 / is 与 == / 精度与对齐',
+  points:[
+    'Python 中一切皆对象；变量是<strong>名字到对象的引用</strong>，赋值不复制对象。',
+    '<code>==</code> 比较值，<code>is</code> 比较对象身份（内存地址），比较数值应始终用 <code>==</code>。',
+    '小整数缓存区间为 <code>-5 ~ 256</code>，同值变量可能指向同一对象，这是 is 结果"看起来随机"的根源。'
+  ],
+  ex:[
+    {
+      id:'2-1', title:'对象与变量的理解', goal:'用 is 与 == 区分"值相等"和"同一个对象"，理解小整数缓存。',
+      tools:['is','==','id()'],
+      code:`a = 300
+b = 300
+c = a
+
+print(a == b)   # True：值相等
+print(a is b)   # False：300 超出小整数缓存，是两个不同对象
+print(a is c)   # True：c 直接引用了 a 指向的对象
+print(id(a), id(b), id(c))
+
+# 小整数缓存（-5 ~ 256）内的同值变量指向同一对象
+x = 30
+y = 30
+print(x is y)   # True
+
+# 判断"没有值"要用 is None
+value = None
+print(value is None)   # 推荐
+print(value == None)   # 也能工作，但不符合规范`,
+      notes:[
+        '不要在浮点数上用 <code>is</code> 比较，结果不可靠；<code>1 is 1.0</code> 恒为 False。',
+        '缓存是 CPython 的实现细节（编译期常量折叠 + 小整数池），不是语言规范，不要依赖它写逻辑。',
+        '可变对象（list / dict）赋值只传引用：<code>b = a</code> 后改 a 会同时改 b，需要副本时用 <code>copy()</code> 或切片。'
+      ]
+    },
+    {
+      id:'2-2', title:'速度单位转换', goal:'从 m/s 换算到 km/h 与 mph，并用 f-string 统一控制小数位。',
+      tools:['float()',':2f','单位换算'],
+      code:`speed_ms = float(input("请输入速度(m/s)："))
+
+speed_kmh = speed_ms * 3.6        # 1 m/s = 3.6 km/h
+speed_mph = speed_ms / 0.44704    # 1 mph ≈ 0.44704 m/s
+
+print(f"{speed_ms:.2f} m/s = {speed_kmh:.2f} km/h = {speed_mph:.2f} mph")`,
+      notes:[
+        '换算系数要记准：<code>1 m/s = 3.6 km/h</code>，<code>1 mile = 1609.344 m</code>。',
+        '不要写成 <code>speed_ms * 3.6 / 0.44704</code> 当 mph，两次换算方向要一致（先统一到 m/s 再换算）。',
+        '输出统一保留两位小数，避免 <code>36.000000000000004</code> 这类浮点尾数。'
+      ]
+    },
+    {
+      id:'2-3', title:'格式化输出个人信息', goal:'掌握精度截断、宽度与对齐，比较 f-string 与 str.format 两种写法。',
+      tools:['{:.8}','{:<8}','{:>3}','format()'],
+      code:`name = input("请输入姓名：")
+age = int(input("请输入年龄："))
+city = input("请输入城市：")
+
+display_name = f"{name:.8}"     # 对字符串而言 .8 是"最大长度"，超出则截断
+print(display_name)
+
+# < 左对齐  > 右对齐  ^ 居中，数字为总宽度
+line = "姓名：{:<8} 年龄：{:>3} 城市：{:<8}".format(display_name, age, city)
+print(line)
+
+# 等价的 f-string 写法（更推荐）
+print(f"姓名：{display_name:<8} 年龄：{age:>3} 城市：{city:<8}")`,
+      notes:[
+        '整数的精度不能写 <code>.8</code>（会报 ValueError），宽度才用 <code>:8d</code> / <code>:>3</code>。',
+        '中文字符在多数终端占 2 个显示宽度，用 <code>:&lt;8</code> 对齐仍可能错位，表格输出建议用制表符或 <code>\\t</code> 归一。',
+        '<code>format()</code> 与 f-string 格式规范完全一致，只是书写位置不同。'
+      ]
+    }
+  ]
+},
+{
+  id:'ch3', no:'3', title:'流程控制：分支与循环', sub:'if / elif / while / break / 算法初探',
+  points:[
+    '多分支用 <code>elif</code> 而非多个独立 <code>if</code>，避免同一输入被多次处理。',
+    '循环必备三要素：<strong>初值、条件、更新</strong>；漏掉更新会导致死循环。',
+    '算法的效率常取决于"循环上界"与"提前终止"两个细节，如质数判断的 √n 上界与 break。'
+  ],
+  ex:[
+    {
+      id:'3-1', title:'温度单位转换', goal:'输入"数值+单位"，在摄氏、华氏、开尔文之间互转，并校验绝对零度。',
+      tools:['split()','float()','if/elif/else'],
+      code:`data = input("请输入温度与单位（如 100C / 212F / 373K）：")
+temp_str, unit = data.split()      # 按空白拆成两部分
+temp = float(temp_str)
+
+if unit == "C":
+    if temp < -273.15:
+        print("错误：温度不能低于绝对零度！")
+    else:
+        f = temp * 9 / 5 + 32
+        k = temp + 273.15
+        print(f"{temp:.2f} °C = {f:.2f} °F = {k:.2f} K")
+elif unit == "F":
+    c = (temp - 32) * 5 / 9
+    k = c + 273.15
+    print(f"{temp:.2f} °F = {c:.2f} °C = {k:.2f} K")
+elif unit == "K":
+    c = temp - 273.15
+    f = c * 9 / 5 + 32
+    print(f"{temp:.2f} K = {c:.2f} °C = {f:.2f} °F")
+else:
+    print("错误：单位输入错误！")`,
+      notes:[
+        '<code>split()</code> 不带参数时按任意空白分割，<code>split(" ")</code> 遇到连续空格会产生空串。',
+        '换算公式：<code>F = C×9/5+32</code>、<code>K = C+273.15</code>；写反括号位置是最常见错误。',
+        '输入格式不匹配（如只输入 100）时解包会报 ValueError，实际程序应加 <code>try/except</code> 保护。'
+      ]
+    },
+    {
+      id:'3-2', title:'质数判断与输出', goal:'输出 2~n 之间的全部质数并计数，用试除法 + √n 上界 + break 优化。',
+      tools:['while','int(n**0.5)','break','计数'],
+      code:`n = int(input("请输入一个大于 1 的整数："))
+print(f"2 到 {n} 之间的质数有：")
+
+count = 0
+num = 2
+while num <= n:
+    is_prime = True
+    i = 2
+    while i <= int(num ** 0.5):    # 只需试除到 √num
+        if num % i == 0:
+            is_prime = False
+            break                 # 找到因子即可提前结束内层循环
+        i += 1
+    if is_prime:
+        print(num, end=" ")
+        count += 1
+    num += 1
+
+print(f"\\n共有 {count} 个质数")`,
+      notes:[
+        '外层 <code>num += 1</code> 若写在内层循环里，会造成漏判或死循环。',
+        '上界必须含等号：<code>i &lt;= int(num ** 0.5)</code>，否则 4、9 这类完全平方数会被误判为质数。',
+        '1 不是质数，2 是唯一偶质数；循环从 2 开始并单独处理是更稳妥的写法。'
+      ]
+    },
+    {
+      id:'3-3', title:'辗转相除法求最大公约数', goal:'用 while 与元组同时赋值实现欧几里得算法，并顺带求最小公倍数。',
+      tools:['while b != 0','a, b = b, a % b','//'],
+      code:`a, b = eval(input("输入两个正整数，用逗号隔开："))
+m, n = a, b                      # 保存原值，后面求最小公倍数要用
+
+while b != 0:
+    a, b = b, a % b              # 右侧先算好，再同时赋给 a、b
+
+print(f"{m} 和 {n} 的最大公约数是 {a}")
+print(f"最小公倍数是 {m * n // a}")   # 用整除，避免得到 x.0`,
+      notes:[
+        '<code>a, b = b, a % b</code> 依赖右侧先求值再赋值；写成两行会丢失中间结果。',
+        '<code>eval(input())</code> 会把输入当代码执行，存在安全风险，正式代码应 <code>split</code> 后转换。',
+        '若输入顺序颠倒（大数在后），算法仍成立，第一轮交换后自动归位。'
+      ]
+    }
+  ]
+},
+{
+  id:'ch4', no:'4', title:'循环嵌套与列表', sub:'多重 for / 二维列表 / 递推',
+  points:[
+    '嵌套循环的外层控制"行"、内层控制"列"，总执行次数为两层循环次数之积。',
+    '二维列表是"列表的列表"，用 <code>maze[row][col]</code> 访问；遍历时先取行再取元素。',
+    '递推问题的关键是找准<strong>状态转移式</strong>与<strong>边界初值</strong>，如杨辉三角 <code>C(i,j)=C(i-1,j-1)+C(i-1,j)</code>。'
+  ],
+  ex:[
+    {
+      id:'4-1', title:'打印九九乘法口诀表', goal:'用嵌套循环输出下三角口诀表，掌握 :<2 对齐与 end 控制。',
+      tools:['嵌套 for','end=" "',':<2d / :>2d'],
+      code:`# 写法一：逐项输出
+for row in range(1, 10):
+    for col in range(1, row + 1):
+        print(f"{col}*{row}={row * col:<2d}", end="  ")
+    print()                        # 每行结束换行
+
+print("-" * 60)
+
+# 写法二：先拼一整行，再统一输出（便于控制列宽与行尾）
+for row in range(1, 10):
+    line = ""
+    for col in range(1, row + 1):
+        line += f"{col}*{row}={row * col:>2d}".ljust(7)
+    print(line.rstrip())`,
+      notes:[
+        '内层 <code>range(1, row + 1)</code> 决定每行列数；写成 <code>range(1, 10)</code> 会输出完整方阵。',
+        '<code>print()</code> 空调用用来换行，漏掉会导致所有结果挤在一行。',
+        '结果宽度不齐是没加 <code>:&lt;2d</code> 或 <code>ljust</code>；<code>ljust</code> 按字符数补齐，中文场景要注意宽度差异。'
+      ]
+    },
+    {
+      id:'4-2', title:'打印迷宫', goal:'用二维列表存地图，0/1/2 分别表示通道、墙、起点，遍历并符号化输出。',
+      tools:['二维列表','嵌套遍历','if/elif'],
+      code:`maze = [
+    [1, 1, 1, 1, 1, 1, 1, 1],
+    [2, 0, 1, 0, 0, 0, 0, 1],
+    [1, 0, 0, 0, 1, 1, 1, 1],
+    [1, 0, 1, 0, 0, 1, 0, 0],
+    [1, 0, 1, 0, 1, 0, 0, 1],
+    [1, 0, 1, 0, 1, 0, 1, 1],
+    [1, 0, 0, 0, 1, 0, 1, 1],
+    [1, 1, 1, 1, 1, 1, 1, 1],
+]
+
+for row in maze:                   # 一次取出一行
+    for cell in row:               # 再逐个取元素
+        if cell == 0:
+            print(" ", end=" ")    # 通道
+        elif cell == 1:
+            print("#", end=" ")    # 墙
+        else:
+            print("S", end=" ")    # 起点
+    print()
+
+# 进阶：用字典映射替代 if/elif
+symbols = {0: " ", 1: "#", 2: "S"}
+for row in maze:
+    print(" ".join(symbols.get(c, "?") for c in row))`,
+      notes:[
+        '所有行长度必须一致，否则输出会参差不齐（列表不会自动校验）。',
+        '用乘法创建二维列表 <code>[[0]*8]*8</code> 会让 8 行指向同一对象，修改一行全部变化，应使用列表推导式。',
+        '<code>symbols.get(cell, "?")</code> 提供默认值，比 <code>symbols[cell]</code> 更安全。'
+      ]
+    },
+    {
+      id:'4-3', title:'打印杨辉三角', goal:'用一维递推构造前 10 行，掌握列表 append 与边界处理。',
+      tools:['列表递推','append','join / center'],
+      code:`triangle = [[1], [1, 1]]
+
+for i in range(2, 10):
+    row = [1]                       # 行首固定为 1
+    for j in range(1, i):
+        row.append(triangle[i - 1][j - 1] + triangle[i - 1][j])
+    row.append(1)                   # 行尾固定为 1
+    triangle.append(row)
+
+# 居中排版，形成三角形外观
+width = 40
+for row in triangle:
+    print(" ".join(f"{x:>2d}" for x in row).center(width))`,
+      notes:[
+        '内层 <code>range(1, i)</code> 而不是 <code>range(1, i + 1)</code>，否则会把行尾的 1 加两遍。',
+        '第一个内层循环访问的是上一行 <code>triangle[i-1]</code>，写成当前行会索引越界。',
+        '若只想打印不存储，可用组合数公式 <code>math.comb(i, j)</code>，免去二维存储。'
+      ]
+    }
+  ]
+},
+{
+  id:'ch5', no:'5', title:'字典与集合', sub:'键值映射 / 集合运算 / 去重',
+  points:[
+    '字典以键索引、插入有序（3.7+），查询、插入平均 O(1)；键必须可哈希且唯一。',
+    '访问不存在的键会抛 <code>KeyError</code>，稳妥写法是 <code>in</code> 判断或 <code>get()</code> 提供默认值。',
+    '集合无序、自动去重、成员判断 O(1)，天然适合交并差等集合运算与去重场景。'
+  ],
+  ex:[
+    {
+      id:'5-1', title:'字典基础操作', goal:'完成创建、新增、修改、删除、查询、遍历六类操作。',
+      tools:['d[k]=v','del','in','items()'],
+      code:`languages = {
+    "Python": 1991,
+    "Java": 1995,
+    "C++": 1985,
+    "JavaScript": 1995,
+    "Go": 2009,
+}
+
+languages["Rust"] = 2010      # 新增：键不存在即创建
+languages["Java"] = 1996      # 修改：键已存在则覆盖
+del languages["C++"]          # 删除；也可用 languages.pop("C++")
+
+query = "Python"
+if query in languages:                        # 先判断，避免 KeyError
+    print(f"{query} 发明于 {languages[query]} 年")
+else:
+    print(f"未找到 {query} 的信息")
+
+print("Rust:", languages.get("Rust", "未知"))  # get 带默认值，最稳妥
+
+print("\\n所有编程语言及其发明年份：")
+for lang, year in languages.items():          # 同时遍历键与值
+    print(f"{lang}: {year} 年")`,
+      notes:[
+        '遍历时不要增删键，会抛 <code>RuntimeError: dictionary changed size during iteration</code>，需先 <code>list(d)</code> 复制。',
+        '<code>d.get(k)</code> 缺键返回 None，<code>d[k]</code> 缺键直接报错；两者选择取决于是否允许缺省。',
+        '键必须是不可变类型：列表不能作键，元组可以。'
+      ]
+    },
+    {
+      id:'5-2', title:'集合运算应用', goal:'用两个班级名单演示交集、并集、差集、对称差。',
+      tools:['& | - ^','集合字面量','去重'],
+      code:`class1 = {"张三", "李四", "王五", "赵六", "钱七"}
+class2 = {"王五", "赵六", "孙八", "周九", "吴十"}
+
+print("两个班都有的学生：", class1 & class2)   # 交集
+print("所有学生：", class1 | class2)           # 并集
+print("只在一班出现：", class1 - class2)       # 差集（有方向）
+print("只在一个班出现：", class1 ^ class2)     # 对称差
+
+print("总人数：", len(class1 | class2))
+print("王五在一班吗？", "王五" in class1)      # 成员判断 O(1)`,
+      notes:[
+        '差集有方向：<code>class1 - class2</code> 与 <code>class2 - class1</code> 结果不同。',
+        '集合无序，输出顺序不固定；需要稳定顺序时用 <code>sorted(...)</code> 转列表。',
+        '空集合必须写 <code>set()</code>，<code>{}</code> 创建的是空字典。'
+      ]
+    }
+  ]
+}
+];
+
+const CHEAT = [
+  { t:'运算符', rows:[
+    ['/  //  %  **', '真除 / 整除 / 取余 / 幂'],
+    ['==  !=  is', '值比较 / 值不等 / 身份比较'],
+    ['&  |  -  ^', '集合交 / 并 / 差 / 对称差'],
+    ['and or not', '逻辑与 / 或 / 非（短路求值）']
+  ]},
+  { t:'字符串', rows:[
+    ['s.split(sep)', '按分隔符切分为列表'],
+    ['s.strip()', '去首尾空白'],
+    ['s.replace(a,b)', '替换子串'],
+    ['s[:8] / s[::-1]', '切片截断 / 反转'],
+    ['s.join(iter)', '以 s 连接序列元素']
+  ]},
+  { t:'格式化', rows:[
+    ['{:.2f}', '两位小数'],
+    ['{:<8} {:>3} {:^5}', '左 / 右 / 居中对齐'],
+    ['{:8.3f}', '宽度 8、三位小数'],
+    ['{:,}', '千分位分隔'],
+    ['f"{x}"', 'f-string 内嵌表达式']
+  ]},
+  { t:'列表 / 字典 / 集合', rows:[
+    ['lst.append(x)', '尾部追加'],
+    ['lst.sort() / sorted()', '原地排序 / 返回新列表'],
+    ['d.items()', '键值对视图'],
+    ['d.get(k, default)', '安全取值'],
+    ['set(lst)', '去重（丢失顺序）'],
+    ['set() 而非 {}', '空集合写法']
+  ]},
+  { t:'内置函数', rows:[
+    ['len / sum / max / min', '长度 / 求和 / 最值'],
+    ['range(a, b, step)', '左闭右开整数序列'],
+    ['int / float / str', '类型转换'],
+    ['enumerate(lst)', '同时取下标与元素'],
+    ['abs / round / divmod', '绝对值 / 四舍五入 / 商余'],
+    ['type(x)', '查看对象类型']
+  ]},
+  { t:'控制流', rows:[
+    ['if / elif / else', '多分支，互斥判断'],
+    ['while cond:', '条件循环'],
+    ['for x in iter:', '遍历循环'],
+    ['break / continue', '跳出循环 / 跳过本次'],
+    ['a, b = b, a % b', '元组同时赋值']
+  ]}
+];
+
+const QUIZ = [
+  { q:'表达式 <code>3 / 2</code> 的结果类型是？', opts:['int','float','str','complex'], a:1,
+    why:'Python 3 中 / 始终是真除法，结果为 float，即使能整除（4 / 2 得 2.0）。整除要用 //。' },
+  { q:'<code>a = 300; b = 300</code> 后，<code>a is b</code> 的结果是？', opts:['True','False','报错','取决于 Python 版本'], a:1,
+    why:'is 比较对象身份。小整数缓存区间为 -5 ~ 256，300 超出该范围，因此创建了两个不同对象。' },
+  { q:'要读取字典中可能不存在的键并避免异常，最稳妥的写法是？', opts:['d[k]','d.get(k)','d(k)','d.k'], a:1,
+    why:'d.get(k) 在键缺失时返回 None（可指定默认值），不会抛 KeyError；d[k] 缺键会直接报错。' },
+  { q:'<code>"abcdefghij"[:8]</code> 的结果是？', opts:['"abcdefgh"','"abcdefghij"','"bcdefghi"','报错'], a:0,
+    why:'切片 [:8] 取下标 0~7 共 8 个字符。类似地 f"{s:.8}" 表示字符串最多保留 8 个字符，超出即截断。' },
+  { q:'集合运算 <code>{1,2,3} ^ {3,4}</code> 的结果是？', opts:['{3}','{1,2,3,4}','{1,2,4}','{1,2}'], a:2,
+    why:'^ 是对称差：只出现在其中一个集合中的元素，即去掉交集后的并集。' },
+  { q:'质数判断时内层循环上界取 <code>int(n ** 0.5)</code> 的原因是？', opts:['提高精度','减少循环次数，只需试除到 √n','防止整数溢出','保证一定能整除'], a:1,
+    why:'若 n 存在因子 d > √n，则必有配对因子 n/d < √n，因此试除到 √n 即可完成判定。' },
+  { q:'<code>f"{3.14159:.2f}"</code> 的输出是？', opts:['3.14','3.1416','3.1','3.14159'], a:0,
+    why:'.2f 表示保留两位小数并四舍五入，得到 3.14。' },
+  { q:'<code>while b != 0: a, b = b, a % b</code> 循环结束后，最大公约数保存在？', opts:['b','a','a % b','a + b'], a:1,
+    why:'循环终止时 b == 0，此时 a 即为最大公约数。元组同时赋值让交换无需临时变量。' },
+  { q:'<code>a, b = b, a % b</code> 这行代码体现的语言特性是？', opts:['链式赋值','元组打包与解包（同时赋值）','隐式类型转换','惰性求值'], a:1,
+    why:'右侧先构造元组 (b, a % b) 并求值，再按序解包给 a、b，因此不会互相覆盖。' },
+  { q:'同时遍历字典的键与值，应使用？', opts:['d.keys()','d.values()','d.items()','for i in d'], a:2,
+    why:'items() 返回 (键, 值) 元组序列，可写 for k, v in d.items()。直接 for i in d 只遍历键。' }
+];
+/* ---------- 文本与代码高亮 ---------- */
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const t = s => esc(s).replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+const KW = new Set('for in while if elif else def return break continue import from as class try except finally with lambda and or not is None True False pass global yield del assert raise async await'.split(' '));
+const BI = new Set('print input int float str len range type list dict set tuple sorted sum abs max min enumerate zip open isinstance round chr ord bool map filter reversed format divmod id math'.split(' '));
+function highlight(code){
+  let out='',i=0;
+  const idS=c=>/[A-Za-z_]/.test(c), idC=c=>/[A-Za-z0-9_]/.test(c);
+  while(i<code.length){
+    const c=code[i];
+    if(c==='#'){let j=i;while(j<code.length&&code[j]!=='\n')j++;out+='<span class="c">'+esc(code.slice(i,j))+'</span>';i=j;continue;}
+    if(c==='"'||c==="'"){const q=c;let j=i+1;while(j<code.length&&code[j]!==q){if(code[j]==='\\')j++;j++;}j=Math.min(j+1,code.length);out+='<span class="s">'+esc(code.slice(i,j))+'</span>';i=j;continue;}
+    if(/[0-9]/.test(c)&&!idC(code[i-1]||'')){let j=i;while(j<code.length&&/[0-9.]/.test(code[j]))j++;out+='<span class="n">'+code.slice(i,j)+'</span>';i=j;continue;}
+    if(idS(c)){let j=i;while(j<code.length&&idC(code[j]))j++;const w=code.slice(i,j);
+      if(KW.has(w))out+='<span class="k">'+w+'</span>';else if(BI.has(w))out+='<span class="b">'+w+'</span>';else out+=w;i=j;continue;}
+    out+=esc(c);i++;
+  }
+  return out;
+}
+
+/* ---------- 状态 ---------- */
+const $ = id => document.getElementById(id);
+const TOTAL = CHAPTERS.reduce((s,c)=>s+c.ex.length,0);
+const STORE = 'withwind-py-review-v1', QSTORE = 'withwind-py-quiz-v1';
+let done = {}, picked = {}, view = 'ch1', query = '';
+try{done = JSON.parse(localStorage.getItem(STORE)||'{}')||{};}catch{done={};}
+try{picked = JSON.parse(localStorage.getItem(QSTORE)||'{}')||{};}catch{picked={};}
+const save = () => {try{localStorage.setItem(STORE,JSON.stringify(done));}catch{} };
+const saveQuiz = () => {try{localStorage.setItem(QSTORE,JSON.stringify(picked));}catch{} };
+const doneCount = () => CHAPTERS.reduce((s,c)=>s+c.ex.filter(e=>done[e.id]).length,0);
+const quizRight = () => QUIZ.reduce((s,q,i)=>s+(picked[i]===q.a?1:0),0);
+
+/* ---------- 导航 ---------- */
+const VIEWS = [
+  ...CHAPTERS.map(c=>({id:c.id,icon:String(Number(c.no)).padStart(2,'0'),label:c.title,hint:c.ex.length+' 题'})),
+  {id:'cheat',icon:'≡',label:'语法速查表',hint:'31 条'},
+  {id:'quiz',icon:'✓',label:'自测练习',hint:'10 题'}
+];
+function renderNav(){
+  $('nav').innerHTML = VIEWS.map(v=>`<button class="mode" type="button" data-view="${v.id}" aria-pressed="${view===v.id}"><span class="icon" aria-hidden="true">${v.icon}</span><span>${t(v.label)}</span><span class="n">${t(v.hint)}</span></button>`).join('');
+  for(const b of $('nav').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.view===view));
+}
+function renderProgress(){
+  const n=doneCount();
+  $('progress').max = TOTAL; $('progress').value = n;
+  $('progText').textContent = n+' / '+TOTAL;
+  $('statDone').textContent = n;
+  $('statQuiz').textContent = quizRight();
+}
+
+/* ---------- 章节视图 ---------- */
+function card(ch, ex){
+  const on = !!done[ex.id];
+  return `<article class="ex${on?' done':''}" data-ex="${ex.id}" data-search="${t((ex.title+' '+ex.goal+' '+ex.tools.join(' ')+' '+ch.title).toLowerCase())}">
+  <div class="ex-top"><span class="tag">练习 ${ex.id}</span>
+    <span class="chips">${ex.tools.map(x=>`<span class="chip">${t(x)}</span>`).join('')}</span>
+    <button class="btn" type="button" data-act="done" aria-pressed="${on}" style="margin-left:auto">${on?'✓ 已掌握':'标记已掌握'}</button>
+  </div>
+  <h3>${t(ex.title)}</h3>
+  <p class="goal">${t(ex.goal)}</p>
+  <div class="ex-actions">
+    <button class="btn" type="button" data-act="toggle" aria-expanded="false">查看参考代码</button>
+    <button class="btn" type="button" data-act="copy" hidden>复制代码</button>
+  </div>
+  <pre class="code" hidden><code>${highlight(ex.code)}</code></pre>
+  <div class="notes" hidden><h4>易错点与延伸</h4><ul>${ex.notes.map(n=>`<li>${n}</li>`).join('')}</ul></div>
+</article>`;
+}
+function renderChapter(ch){
+  const hit = ex => !query || (ch.title+' '+ex.title+' '+ex.goal+' '+ex.tools.join(' ')).toLowerCase().includes(query);
+  const list = ch.ex.filter(hit);
+  $('stageTitle').textContent = ch.title;
+  $('stageMeta').textContent = `${ch.ex.length} 个练习 · 已掌握 ${ch.ex.filter(e=>done[e.id]).length}`;
+  $('stageBody').innerHTML = `
+    <div class="points"><h3>知识要点</h3><ul>${ch.points.map(p=>`<li>${p}</li>`).join('')}</ul></div>
+    ${list.length?list.map(ex=>card(ch,ex)).join(''):`<div class="empty"><p>本章没有匹配“${t(query)}”的练习。</p></div>`}`;
+}
+
+/* ---------- 速查表 ---------- */
+function renderCheat(){
+  $('stageTitle').textContent = '语法速查表';
+  $('stageMeta').textContent = CHEAT.reduce((s,c)=>s+c.rows.length,0)+' 条';
+  $('stageBody').innerHTML = `<div class="grid2">${CHEAT.map(c=>`<div class="tbl"><h3>${t(c.t)}</h3><table>${c.rows.map(r=>`<tr><td>${t(r[0])}</td><td>${t(r[1])}</td></tr>`).join('')}</table></div>`).join('')}</div>`;
+}
+
+/* ---------- 自测 ---------- */
+function renderQuiz(){
+  $('stageTitle').textContent = '自测练习';
+  $('stageMeta').textContent = `${QUIZ.length} 题 · 已答 ${Object.keys(picked).length}`;
+  $('stageBody').innerHTML = `
+    <div class="quiz-bar"><span>已答 <b>${Object.keys(picked).length}</b> / ${QUIZ.length} · 答对 <b>${quizRight()}</b></span>
+      <button class="btn" type="button" id="quizReset" style="margin-left:auto">重做全部</button></div>
+    ${QUIZ.map((q,i)=>{
+      const sel = picked[i];
+      const answered = sel !== undefined;
+      return `<div class="q" data-qi="${i}">
+        <div class="q-head"><span class="q-no">${i+1}</span><p class="q-text">${q.q}</p></div>
+        <div class="opts">${q.opts.map((o,k)=>{
+          const cls = answered ? (k===q.a?' right':(k===sel?' wrong':'')) : '';
+          return `<button class="opt${cls}" type="button" data-k="${k}"${answered?' disabled':''}><span class="kk">${'ABCD'[k]}</span><span>${t(o)}</span></button>`;
+        }).join('')}</div>
+        <p class="why${answered?' show':''}">${q.why}</p>
+      </div>`;
+    }).join('')}`;
+}
+
+/* ---------- 渲染入口 ---------- */
+function render(){
+  renderNav();
+  renderProgress();
+  if(view==='cheat') renderCheat();
+  else if(view==='quiz') renderQuiz();
+  else renderChapter(CHAPTERS.find(c=>c.id===view) || CHAPTERS[0]);
+}
+
+/* ---------- 交互 ---------- */
+$('nav').addEventListener('click', e=>{
+  const b=e.target.closest('button[data-view]'); if(!b) return;
+  view=b.dataset.view; query=''; $('search').value=''; render();
+  try{ history.replaceState(null,'','#'+view); }catch{}
+  $('stageTitle').focus({preventScroll:true});
+});
+$('search').addEventListener('input', e=>{
+  query=e.target.value.trim().toLowerCase();
+  if(view==='cheat'||view==='quiz'){ if(query) return; }
+  render();
+});
+$('stageBody').addEventListener('click', async e=>{
+  const reset=e.target.closest('#quizReset');
+  if(reset){ picked={}; saveQuiz(); render(); return; }
+
+  const opt=e.target.closest('.opt[data-k]');
+  if(opt){
+    const qi=Number(opt.closest('.q').dataset.qi);
+    if(picked[qi]!==undefined) return;
+    picked[qi]=Number(opt.dataset.k); saveQuiz(); render(); return;
+  }
+
+  const btn=e.target.closest('button[data-act]');
+  if(!btn) return;
+  const cardEl=btn.closest('.ex'), id=cardEl.dataset.ex, act=btn.dataset.act;
+
+  if(act==='done'){
+    done[id]=!done[id]; save();
+    cardEl.classList.toggle('done', !!done[id]);
+    btn.textContent = done[id]?'✓ 已掌握':'标记已掌握';
+    btn.setAttribute('aria-pressed', String(!!done[id]));
+    renderProgress();
+    const ch=CHAPTERS.find(c=>c.id===view);
+    if(ch) $('stageMeta').textContent=`${ch.ex.length} 个练习 · 已掌握 ${ch.ex.filter(x=>done[x.id]).length}`;
+    return;
+  }
+  if(act==='toggle'){
+    const pre=cardEl.querySelector('.code'), notes=cardEl.querySelector('.notes'), copy=btn.closest('.ex-actions').querySelector('[data-act="copy"]');
+    const open=pre.hidden;
+    pre.hidden=!open; notes.hidden=!open; copy.hidden=!open;
+    btn.textContent = open?'收起参考代码':'查看参考代码';
+    btn.setAttribute('aria-expanded', String(open));
+    return;
+  }
+  if(act==='copy'){
+    const code=cardEl.querySelector('code').innerText;
+    try{ await navigator.clipboard.writeText(code); btn.textContent='已复制'; setTimeout(()=>btn.textContent='复制代码',1600); }
+    catch{ btn.textContent='请手动选中复制'; setTimeout(()=>btn.textContent='复制代码',2200); }
+  }
+});
+$('expandAll').addEventListener('click', ()=>{
+  if(view!=='ch1'&&!CHAPTERS.some(c=>c.id===view)) return;
+  for(const el of $('stageBody').querySelectorAll('.ex')){
+    el.querySelector('.code').hidden=false; el.querySelector('.notes').hidden=false;
+    const b=el.querySelector('[data-act="toggle"]'); b.textContent='收起参考代码'; b.setAttribute('aria-expanded','true');
+    el.querySelector('[data-act="copy"]').hidden=false;
+  }
+});
+$('collapseAll').addEventListener('click', ()=>{
+  for(const el of $('stageBody').querySelectorAll('.ex')){
+    el.querySelector('.code').hidden=true; el.querySelector('.notes').hidden=true;
+    const b=el.querySelector('[data-act="toggle"]'); b.textContent='查看参考代码'; b.setAttribute('aria-expanded','false');
+    el.querySelector('[data-act="copy"]').hidden=true;
+  }
+});
+$('resetAll').addEventListener('click', ()=>{
+  done={}; save(); picked={}; saveQuiz(); render();
+});
+render();
+// 支持 #ch1…#ch5 / #cheat / #quiz 直接进入对应视图
+if(location.hash){
+  const h=location.hash.slice(1);
+  if(VIEWS.some(v=>v.id===h)){ view=h; render(); }
+}
+</script>
+</body>
+</html>
