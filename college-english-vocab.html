@@ -27,10 +27,23 @@ aside hr{border:0;border-top:1px solid var(--line);margin:16px 0}.settings{displ
 .quiz-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:13px}.choice{text-align:left;font-weight:500}.choice.right{border-color:#398466;background:#e8f6ee;color:#195439;opacity:1}.choice.wrong{border-color:#bc6678;background:#fff0f2;color:#812640;opacity:1}.feedback{color:var(--soft);margin:12px 0 0}.search{width:100%;padding:10px 13px;border:1px solid var(--line);border-radius:9px}.rows{list-style:none;padding:0;margin:9px 0 0}.row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.row:last-child{border-bottom:0}.row strong{font-size:16px;overflow-wrap:anywhere}.row p{margin:3px 0 0}.row .btn{padding:6px 10px}.empty{padding:40px 15px;text-align:center;background:#f8f4fe;border-radius:12px}.empty h3{margin:0 0 5px}.empty p{margin:0 0 15px;color:var(--soft)}footer{padding:17px 0;color:var(--soft);font-size:12px}footer a{color:var(--purple)}
 @media(max-width:710px){main{padding:20px 13px}.top{padding:10px 13px;min-height:59px}.hero{padding:22px 18px;flex-wrap:wrap;border-radius:18px}.stats{padding:8px 13px;gap:22px}.stat strong{font-size:19px}.layout{grid-template-columns:1fr;gap:11px;margin-top:12px}aside{padding:9px!important}nav{display:grid;grid-template-columns:repeat(4,1fr)}.mode{margin:0;justify-content:center;font-size:13px;gap:3px;padding:7px 1px}.icon{width:auto;font-size:14px}aside hr{margin:8px 0}.settings{grid-template-columns:auto 1fr;align-items:center}.keys{display:none}.stage{padding:13px}.card{min-height:230px}}
 @media(max-width:420px){.quiz-grid{grid-template-columns:1fr}.actions .btn{padding:8px 10px}.mode .icon{display:none}}
+.header-tools{display:flex;align-items:center;justify-content:flex-end;gap:8px;min-width:0}.header-tools .book{white-space:nowrap}
+.sync{display:inline-flex;align-items:center;gap:5px;border:0;background:transparent;font:inherit;font-size:12px;line-height:1.4;color:var(--soft);padding:5px 8px;border-radius:9px;white-space:nowrap;text-decoration:none;max-width:230px}
+.sync>span{overflow:hidden;text-overflow:ellipsis}.sync>i{width:6px;height:6px;border-radius:50%;background:#8fae86;flex:none}
+.sync[data-state=checking]{color:var(--soft)}.sync[data-state=checking]>i{background:#b9b2c6}
+.sync[data-state=saved]{color:#4c7a55}.sync[data-state=saved]>i{background:#5f9d6d}
+.sync[data-state=syncing]{color:#8a6a2c}.sync[data-state=syncing]>i{background:#c39c4c;animation:sync-pulse 1s infinite alternate}
+.sync[data-state=error]{color:#a9473f}.sync[data-state=error]>i{background:#c6584e}
+.sync[data-state=guest]{color:#5b35a2;border:1px solid #d9c9f3;background:#f7f2ff}.sync[data-state=guest]>i{background:#a78adb}
+a.sync:hover,button.sync:hover{background:#f1e9fc;color:#482783}button.sync{cursor:pointer}
+@keyframes sync-pulse{to{opacity:.3}}
+.empty-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:8px}
+@media(max-width:560px){.top{gap:8px}.sync{max-width:150px;font-size:11px;padding:4px 6px}}
+@media(prefers-reduced-motion:reduce){.sync[data-state=syncing]>i{animation:none}}
 </style>
 </head>
 <body>
-<header><div class="top"><div class="brand"><span class="logo" aria-hidden="true">W</span> 词页</div><a class="book" href="./help.html#study/english-vocab">← 学习工具</a></div></header>
+<header><div class="top"><div class="brand"><span class="logo" aria-hidden="true">W</span> 词页</div><div class="header-tools"><span id="sync-slot"></span><a class="book" href="./help.html#study/english-vocab">← 学习工具</a></div></div></header>
 <main>
 <section class="hero" aria-labelledby="unit-title">
  <div><div class="unit">UNIT 01</div><h1 id="unit-title" lang="en">Success</h1><p>教材样章与已拍书页 · 课标外词汇</p></div>
@@ -60,7 +73,7 @@ aside hr{border:0;border-top:1px solid var(--line);margin:16px 0}.settings{displ
    <div class="actions" id="flash-actions"><div><button class="btn" id="prev">上一词</button><button class="btn" id="next">下一词</button></div><div><button class="btn" id="again">还不熟</button><button class="btn primary" id="got">记住了</button></div></div>
    <div id="quiz-area" hidden><div class="quiz-grid" id="choices"></div><p class="feedback" id="feedback" role="status"></p><div class="actions"><button class="btn primary" id="quiz-next" disabled>下一题</button></div></div>
   </div>
-  <div id="empty" class="empty" hidden><h3 id="empty-title"></h3><p id="empty-message"></p><button class="btn primary" id="restart"></button></div>
+  <div id="empty" class="empty" hidden><h3 id="empty-title"></h3><p id="empty-message"></p><div class="empty-actions"><button class="btn primary" id="restart"></button><button class="btn" id="restart-alt" hidden></button></div></div>
   <div id="dictionary" hidden><input type="search" class="search" id="search" placeholder="搜索英文或中文释义" aria-label="搜索词汇"><ul class="rows" id="rows"></ul><div id="list-pages" class="actions" hidden><button class="btn" id="prev-page">上一页</button><button class="btn" id="next-page">下一页</button></div></div>
   <p class="feedback" id="audio-status" role="status" hidden></p>
  </section>
@@ -75,12 +88,27 @@ const unitNames = ["全部单元", "Success", "Books", "Dream", "Life", "Goals",
 const unitSelect = document.getElementById('unit-select');
 const routes = {9:'cet4',10:'cet6',11:'cet6-extra'};
 const scopeFromHash = () => Number(Object.keys(routes).find(k => '#' + routes[k] === location.hash));
-let selectedUnit = 1;
-try {
- const saved = localStorage.getItem('ciye-college-english-unit');
- if (saved !== null && /^(?:[0-9]|10|11)$/.test(saved)) selectedUnit = Number(saved);
-} catch {}
-selectedUnit = scopeFromHash() || selectedUnit;
+const byId = id => document.getElementById(id);
+const modes = {flash:'翻卡学习', quiz:'释义自测', review:'错词复习', list:'词汇表'};
+
+/* ---------- 词库、词条键与展示文案 ---------- */
+const UNITS = [0,1,2,3,4,5,6,7,8,9,10,11];
+function recordKey(w) { return w.unit === 1 ? w.word : w.unit + ':' + w.word; }
+function wordsForUnit(unit) {
+ if (unit === 10) return examWords;
+ if (unit === 9 || unit === 11) return examWords.filter(w => w.unit === (unit === 9 ? 9 : 10));
+ if (unit) return allWords.filter(w => w.unit === unit);
+ return allWords;
+}
+const unitDecks = {};
+for (const unit of UNITS) unitDecks[unit] = wordsForUnit(unit);
+const validKeys = new Set();
+for (const word of [...allWords, ...examWords]) validKeys.add(recordKey(word));
+function reference(w) {
+ if (w.unit >= 9) return (w.unit === 9 ? '四级' : '六级新增') + ' · 大纲第 ' + w.page + ' 页 · ' + w.source;
+ return 'Unit ' + w.unit + (w.page ? ' · 第 ' + w.page + ' 页' : '') + ' · ' + w.source;
+}
+const HERO_COPY = ["样章及所拍书页 · 8 个单元", "第 1–10 页样章、语法与听力练习、Text B 及注释", "词汇预习、Text A、词汇与翻译练习、Text B 及注释", "词汇预习、Text A、动词与语法练习、翻译技巧、Text B 及注释", "词汇预习、Text A、词汇练习、听力与 Text B", "词汇预习、Text A、词汇与翻译练习、Text B 及注释", "第 148 页词汇预习、第 149 页 Text A、听力练习及第 171–172 页 Text B", "词汇预习、Text A、阅读与翻译练习、Text B 及注释", "词汇预习、Text A、翻译技巧、Text B 及注释", "四级大纲词汇 · 已去除高中课标词", "四级词汇与六级新增词合练 · 已去重并去除高中课标词", "只练六级大纲新增词 · 已去除高中课标词"];
 const textbookGroup = document.createElement('optgroup');
 textbookGroup.label = '新综合大学英语 · 学生用书 1';
 const examGroup = document.createElement('optgroup');
@@ -92,51 +120,319 @@ for (const number of [1,2,3,4,5,6,7,8,0,9,10,11]) {
  option.textContent = number > 0 && number <= 8 ? 'Unit ' + number + ' · ' + unitNames[number] : unitNames[number];
  (number >= 9 ? examGroup : textbookGroup).append(option);
 }
-let words = [];
-let listPage = 0;
-function recordKey(w) { return w.unit === 1 ? w.word : w.unit + ':' + w.word; }
-function reference(w) {
- if (w.unit >= 9) return (w.unit === 9 ? '四级' : '六级新增') + ' · 大纲第 ' + w.page + ' 页 · ' + w.source;
- return 'Unit ' + w.unit + (w.page ? ' · 第 ' + w.page + ' 页' : '') + ' · ' + w.source;
-}
-function selectUnit() {
- unitSelect.value = String(selectedUnit);
- if (selectedUnit === 10) words = examWords;
- else if (selectedUnit >= 9) words = examWords.filter(w => w.unit === (selectedUnit === 9 ? 9 : 10));
- else words = selectedUnit ? allWords.filter(w => w.unit === selectedUnit) : allWords;
- document.querySelector('.hero .unit').textContent = selectedUnit >= 9 ? (selectedUnit === 9 ? 'CET–4' : 'CET–6') : selectedUnit ? 'UNIT ' + String(selectedUnit).padStart(2,'0') : 'UNITS 01–08';
- byId('unit-title').textContent = unitNames[selectedUnit];
- document.querySelector('.hero p').textContent = ["样章及所拍书页 · 8 个单元", "第 1–10 页样章、语法与听力练习、Text B 及注释", "词汇预习、Text A、词汇与翻译练习、Text B 及注释", "词汇预习、Text A、动词与语法练习、翻译技巧、Text B 及注释", "词汇预习、Text A、词汇练习、听力与 Text B", "词汇预习、Text A、词汇与翻译练习、Text B 及注释", "第 148 页词汇预习、第 149 页 Text A、听力练习及第 171–172 页 Text B", "词汇预习、Text A、阅读与翻译练习、Text B 及注释", "词汇预习、Text A、翻译技巧、Text B 及注释", "四级大纲词汇 · 已去除高中课标词", "四级词汇与六级新增词合练 · 已去重并去除高中课标词", "只练六级大纲新增词 · 已去除高中课标词"][selectedUnit];
- byId('unit-title').lang = selectedUnit && selectedUnit <= 8 ? 'en' : 'zh-CN';
- listPage = 0;
- byId('search').value = '';
- updateStats();
- openMode(mode);
-}
-unitSelect.addEventListener('change', () => {
- selectedUnit = Number(unitSelect.value);
- try { history.replaceState(null, '', location.href.split('#')[0] + (routes[selectedUnit] ? '#' + routes[selectedUnit] : '')); } catch {}
- try { localStorage.setItem('ciye-college-english-unit',String(selectedUnit)); } catch {}
- selectUnit();
-});
-window.addEventListener('hashchange', () => {
- const scope = scopeFromHash();
- if (scope && scope !== selectedUnit) { selectedUnit = scope; selectUnit(); }
-});
 
-const storageKey = 'ciye-college-english-u1-v1';
-const byId = id => document.getElementById(id);
-const modes = {flash:'翻卡学习', quiz:'释义自测', review:'错词复习', list:'词汇表'};
-let records = {};
-try { records = JSON.parse(localStorage.getItem(storageKey)) || {}; } catch {}
+/* ---------- 存储：未登录写本机，登录后写入账号云端 ---------- */
+const LEGACY_RECORDS_KEY = 'ciye-college-english-u1-v1';
+const LEGACY_UNIT_KEY = 'ciye-college-english-unit';
+const GUEST_RECORDS_KEY = 'ciye-college-english-records-v2';
+const GUEST_SESSION_KEY = 'ciye-college-english-session-v2';
+const CLOUD_RECORDS_KEY = 'study.en-vocab.records';
+const CLOUD_SESSION_KEY = 'study.en-vocab.session';
+const KNOWN = 1, REVIEW = 2;
+const MODE_LIST = ['flash', 'quiz', 'review', 'list'];
+
+function storageGet(key) { try { return localStorage.getItem(key); } catch { return null; } }
+function storageSet(key, value) { try { localStorage.setItem(key, value); return true; } catch { return false; } }
+function storageRemove(key) { try { localStorage.removeItem(key); } catch {} }
+function emptyPositions() { return { flash: {}, quiz: {}, review: {}, list: {} }; }
+function defaultSession() { return { v: 1, at: 0, unit: 1, mode: 'flash', dir: 'en', pos: emptyPositions() }; }
+function intBetween(value, min, max) { return Number.isInteger(value) && value >= min && value <= max ? value : null; }
+
+// 学习记录：{ v, at, s: { 词条键: 1 已掌握 / 2 待复习 } }；同时兼容旧版 { 词条键: 'known' | 'review' }。
+function cleanRecords(raw) {
+ const out = { v: 1, at: 0, s: {} };
+ if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+ if (Number.isFinite(raw.at) && raw.at > 0) out.at = Number(raw.at);
+ const source = raw.s && typeof raw.s === 'object' && !Array.isArray(raw.s) ? raw.s : raw;
+ for (const [key, value] of Object.entries(source)) {
+  if (!validKeys.has(key)) continue;
+  const status = value === KNOWN || value === 'known' ? KNOWN : value === REVIEW || value === 'review' ? REVIEW : 0;
+  if (status) out.s[key] = status;
+ }
+ return out;
+}
+
+// 学习位置：当前词库、模式、翻卡方向，以及每个词库各模式停在哪一题 / 哪一个词。
+function cleanSession(raw) {
+ const out = defaultSession();
+ if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+ if (Number.isFinite(raw.at) && raw.at > 0) out.at = Number(raw.at);
+ const unit = intBetween(raw.unit, 0, 11);
+ if (unit !== null) out.unit = unit;
+ if (MODE_LIST.includes(raw.mode)) out.mode = raw.mode;
+ if (raw.dir === 'zh') out.dir = 'zh';
+ const pos = raw.pos && typeof raw.pos === 'object' && !Array.isArray(raw.pos) ? raw.pos : {};
+ for (const unitNumber of UNITS) {
+  const key = String(unitNumber);
+  const length = unitDecks[unitNumber].length;
+  const flash = pos.flash?.[key];
+  if (flash && intBetween(flash.i, 0, length) !== null) out.pos.flash[key] = { i: flash.i, r: flash.i < length && flash.r === 1 ? 1 : 0 };
+  const quiz = pos.quiz?.[key];
+  if (quiz && intBetween(quiz.seed, 0, 0xffffffff) !== null && intBetween(quiz.i, 0, length) !== null) out.pos.quiz[key] = { seed: quiz.seed, i: quiz.i, c: intBetween(quiz.c, 0, quiz.i) ?? 0 };
+  const review = pos.review?.[key];
+  if (review && intBetween(review.i, 0, length) !== null) out.pos.review[key] = { i: review.i, k: typeof review.k === 'string' && validKeys.has(review.k) ? review.k : null };
+  const page = pos.list?.[key];
+  if (intBetween(page, 0, Math.ceil(length / 100)) !== null) out.pos.list[key] = page;
+ }
+ return out;
+}
+
+function sessionHasContent(value) {
+ if (!value) return false;
+ if (value.at > 0) return true;
+ return Object.keys(value.pos.flash).length + Object.keys(value.pos.quiz).length + Object.keys(value.pos.review).length + Object.keys(value.pos.list).length > 0;
+}
+
+function loadGuestState() {
+ const storedRecordsRaw = storageGet(GUEST_RECORDS_KEY);
+ const storedSessionRaw = storageGet(GUEST_SESSION_KEY);
+ if (storedRecordsRaw !== null || storedSessionRaw !== null) {
+  let recRaw = null, sesRaw = null;
+  try { recRaw = storedRecordsRaw ? JSON.parse(storedRecordsRaw) : null; } catch {}
+  try { sesRaw = storedSessionRaw ? JSON.parse(storedSessionRaw) : null; } catch {}
+  const cleanedRecords = cleanRecords(recRaw);
+  return { records: { at: cleanedRecords.at, s: cleanedRecords.s }, session: cleanSession(sesRaw) };
+ }
+ // 首次使用新版存储：把旧版只存在本机的掌握情况和所选词库搬过来，不丢已有进度。
+ const legacyRecordsRaw = storageGet(LEGACY_RECORDS_KEY);
+ const legacyUnitRaw = storageGet(LEGACY_UNIT_KEY);
+ let legacyRecords = null;
+ if (legacyRecordsRaw !== null) { try { legacyRecords = JSON.parse(legacyRecordsRaw); } catch {} }
+ const cleanedRecords = cleanRecords(legacyRecords);
+ const legacyUnit = legacyUnitRaw !== null && /^(?:[0-9]|1[01])$/.test(legacyUnitRaw) ? Number(legacyUnitRaw) : 1;
+ const cleanedSession = cleanSession({ unit: legacyUnit, mode: 'flash', dir: 'en' });
+ if (legacyRecordsRaw !== null || legacyUnitRaw !== null) {
+  const savedRecords = storageSet(GUEST_RECORDS_KEY, JSON.stringify({ v: 1, at: cleanedRecords.at, s: cleanedRecords.s }));
+  const savedSession = storageSet(GUEST_SESSION_KEY, JSON.stringify(cleanedSession));
+  if (savedRecords && savedSession) { storageRemove(LEGACY_RECORDS_KEY); storageRemove(LEGACY_UNIT_KEY); }
+ }
+ return { records: { at: cleanedRecords.at, s: cleanedRecords.s }, session: cleanedSession };
+}
+
+// 合并账号云端与本机的进度：记录取并集（同一个词以最近学习的一边为准），
+// 当前位置以最近有操作的一边为准，同时保留另一边在其他词库留下的位置。
+function mergeState(cloudRecordsRaw, cloudSessionRaw, localRecords, localSession) {
+ const cloudRecords = cleanRecords(cloudRecordsRaw);
+ const cloudSession = cleanSession(cloudSessionRaw);
+ const cloudRecordsPayload = { v: 1, at: cloudRecords.at, s: cloudRecords.s };
+ const cloudHasRecords = Object.keys(cloudRecords.s).length > 0;
+ const localHasRecords = Object.keys(localRecords.s).length > 0;
+ const cloudHasSession = sessionHasContent(cloudSession);
+ const localHasSession = sessionHasContent(localSession);
+
+ const mergedRecords = { v: 1, at: 0, s: {} };
+ if (cloudHasRecords || localHasRecords) {
+  const localNewer = localRecords.at > cloudRecords.at;
+  const keys = new Set([...Object.keys(cloudRecords.s), ...Object.keys(localRecords.s)]);
+  for (const key of keys) {
+   const fromCloud = cloudRecords.s[key];
+   const fromLocal = localRecords.s[key];
+   mergedRecords.s[key] = fromCloud && fromLocal ? (localNewer ? fromLocal : fromCloud) : (fromCloud || fromLocal);
+  }
+  mergedRecords.at = Math.max(cloudRecords.at, localRecords.at);
+ }
+ const writeRecords = localHasRecords && JSON.stringify(mergedRecords) !== JSON.stringify(cloudRecordsPayload);
+
+ let base, other = null;
+ if (localHasSession && (!cloudHasSession || localSession.at > cloudSession.at)) {
+  base = localSession;
+  other = cloudHasSession ? cloudSession : null;
+ } else if (cloudHasSession) {
+  base = cloudSession;
+  other = localHasSession ? localSession : null;
+ } else {
+  base = localSession;
+ }
+ const mergedSession = { v: 1, at: base.at, unit: base.unit, mode: base.mode, dir: base.dir, pos: emptyPositions() };
+ for (const modeName of MODE_LIST) {
+  mergedSession.pos[modeName] = { ...(other?.pos[modeName] || {}), ...(base.pos[modeName] || {}) };
+ }
+ const writeSession = localHasSession && JSON.stringify(mergedSession) !== JSON.stringify(cloudSession);
+ return { records: mergedRecords, session: mergedSession, writeRecords, writeSession };
+}
+
+/* ---------- 页面状态 ---------- */
+let records = { at: 0, s: {} };
+let session = defaultSession();
+let selectedUnit = 1;
+let words = unitDecks[1];
 let mode = 'flash';
-let deck = words;
+let deck = [];
 let index = 0;
 let revealed = false;
 let quizChoice = null;
 let quizCorrect = 0;
 let quizOptions = [];
+let listPage = 0;
+let restartAction = null, altAction = null;
 
+let ready = false;
+let accountState = 'checking';
+let accountCheckFailed = false;
+let cloud = null;
+let syncStatus = { state: 'saved', pending: 0, error: '' };
+let guestStorageFailed = false;
+let syncMarkup = '';
+
+function recordsPayload() { return { v: 1, at: records.at, s: records.s }; }
+const unitKey = () => String(selectedUnit);
+
+function saveRecords() {
+ if (!ready) return;
+ if (cloud) cloud.sandbox.write(CLOUD_RECORDS_KEY, recordsPayload());
+ else if (!storageSet(GUEST_RECORDS_KEY, JSON.stringify(recordsPayload()))) guestStorageFailed = true;
+ renderSync();
+}
+function saveSession() {
+ if (!ready) return;
+ if (cloud) cloud.sandbox.write(CLOUD_SESSION_KEY, session);
+ else if (!storageSet(GUEST_SESSION_KEY, JSON.stringify(session))) guestStorageFailed = true;
+ renderSync();
+}
+function rememberSession() {
+ session.unit = selectedUnit;
+ session.mode = mode;
+ session.at = Date.now();
+ saveSession();
+}
+
+function renderSync() {
+ const slot = byId('sync-slot');
+ if (!slot) return;
+ const pending = syncStatus.pending > 0 || syncStatus.state === 'pending' || syncStatus.state === 'syncing';
+ let state, text, title, tag = 'span', href = '', noteText;
+ if (accountState === 'checking') {
+  state = 'checking'; text = '读取账号进度…'; title = '正在读取当前账号里的学习进度';
+  noteText = '学习进度会跟随账号保存';
+ } else if (accountState === 'cloud') {
+  tag = 'button';
+  if (syncStatus.state === 'error') {
+   state = 'error'; text = '同步失败 · 重试'; title = syncStatus.error || '学习进度暂时没有保存到账号，点击重试';
+   noteText = '账号同步遇到问题，进度已在本机暂存；点击页眉状态可重试';
+  } else if (pending) {
+   state = 'syncing'; text = '正在同步…'; title = '正在把学习进度保存到账号';
+   noteText = '正在将学习进度保存到账号…';
+  } else {
+   state = 'saved'; text = '已同步' + (cloud?.name ? ' · ' + cloud.name : '');
+   title = '学习进度已保存在账号' + (cloud?.name ? ' ' + cloud.name : '') + '，换设备登录后可以接着学';
+   noteText = '学习进度保存在当前账号，换设备登录可以接着学';
+  }
+ } else {
+  state = 'guest';
+  text = accountCheckFailed ? '账号服务暂不可用' : '登录后同步进度';
+  title = accountCheckFailed ? '暂时无法连接账号服务，学习进度已保存在当前浏览器' : '登录后，掌握情况、错词和上次学到的位置会随账号同步';
+  tag = accountCheckFailed ? 'span' : 'a'; href = 'login.html?next=college-english-vocab.html';
+  noteText = guestStorageFailed ? '当前浏览器无法保存进度，本次练习仍可继续' : accountCheckFailed ? '学习进度保存在当前浏览器，账号服务恢复后可登录同步' : '学习进度保存在当前浏览器，登录后可随账号同步';
+ }
+ const note = byId('storage-note');
+ if (note && note.textContent !== noteText) note.textContent = noteText;
+ const signature = [accountState, state, text, title, tag, href].join('\u0001');
+ if (signature === syncMarkup) return;
+ syncMarkup = signature;
+ let el;
+ if (tag === 'a') { el = document.createElement('a'); el.href = href; el.className = 'sync'; }
+ else if (tag === 'button') {
+  el = document.createElement('button'); el.type = 'button'; el.className = 'sync';
+  el.onclick = () => { if (syncStatus.state === 'error' || syncStatus.pending || syncStatus.error) cloud?.sandbox.flush(); };
+  el.setAttribute('aria-label', text + '。' + title);
+ } else { el = document.createElement('span'); el.className = 'sync'; }
+ el.dataset.state = state;
+ el.title = title;
+ const dot = document.createElement('i'); dot.setAttribute('aria-hidden', 'true');
+ const label = document.createElement('span'); label.textContent = text;
+ el.append(dot, label);
+ slot.replaceChildren(el);
+}
+
+/* ---------- 位置读写与随机顺序 ---------- */
+function seededShuffle(items, seed) {
+ const result = [...items];
+ let state = seed >>> 0;
+ const next = () => {
+  state = (state + 0x6D2B79F5) >>> 0;
+  let t = state;
+  t = Math.imul(t ^ (t >>> 15), t | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+ };
+ for (let i = result.length - 1; i > 0; i--) {
+  const j = Math.floor(next() * (i + 1));
+  [result[i], result[j]] = [result[j], result[i]];
+ }
+ return result;
+}
+function newSeed() {
+ try { return crypto.getRandomValues(new Uint32Array(1))[0]; } catch { return Math.floor(Math.random() * 0xffffffff) >>> 0; }
+}
+function quizPosition() {
+ const key = unitKey();
+ let pos = session.pos.quiz[key];
+ if (!pos) { pos = { seed: newSeed(), i: 0, c: 0 }; session.pos.quiz[key] = pos; saveSession(); }
+ return pos;
+}
+function loadPosition() {
+ const key = unitKey();
+ revealed = false;
+ quizChoice = null;
+ if (mode === 'list') {
+  deck = []; index = 0;
+  listPage = byId('search').value.trim() ? 0 : (session.pos.list[key] || 0);
+  return;
+ }
+ if (mode === 'flash') {
+  deck = words;
+  const pos = session.pos.flash[key];
+  index = pos ? Math.min(pos.i, deck.length) : 0;
+  revealed = Boolean(pos && index < deck.length && pos.r === 1);
+  return;
+ }
+ if (mode === 'quiz') {
+  const pos = quizPosition();
+  deck = seededShuffle(words, pos.seed);
+  index = Math.min(pos.i, deck.length);
+  quizCorrect = pos.c;
+  return;
+ }
+ deck = words.filter(w => records.s[recordKey(w)] === REVIEW);
+ const pos = session.pos.review[key];
+ let start = 0;
+ if (pos && typeof pos.k === 'string' && pos.k) {
+  const at = deck.findIndex(w => recordKey(w) === pos.k);
+  start = at >= 0 ? at : Math.min(pos.i, deck.length);
+ }
+ index = start;
+}
+function persistPosition() {
+ if (!ready) return;
+ const key = unitKey();
+ if (mode === 'flash') {
+  session.pos.flash[key] = { i: index, r: revealed && index < deck.length ? 1 : 0 };
+ } else if (mode === 'quiz') {
+  const pos = session.pos.quiz[key];
+  if (pos) { pos.i = index; pos.c = quizCorrect; }
+ } else if (mode === 'review') {
+  const word = deck[index];
+  session.pos.review[key] = { i: index, k: word ? recordKey(word) : null };
+ } else if (mode === 'list') {
+  if (!byId('search').value.trim()) session.pos.list[key] = listPage;
+ }
+ rememberSession();
+}
+
+/* ---------- 学习逻辑 ---------- */
+function updateStats() {
+ byId('total').textContent = words.length;
+ byId('known').textContent = words.filter(w => records.s[recordKey(w)] === KNOWN).length;
+ byId('missed').textContent = words.filter(w => records.s[recordKey(w)] === REVIEW).length;
+}
+function remember(word, status) {
+ const key = recordKey(word);
+ if (records.s[key] === status) return;
+ records.s[key] = status;
+ records.at = Date.now();
+ saveRecords();
+ updateStats();
+}
 function shuffle(items) {
  const result = [...items];
  for (let i = result.length - 1; i > 0; i--) {
@@ -145,31 +441,29 @@ function shuffle(items) {
  }
  return result;
 }
-function updateStats() {
- byId('total').textContent = words.length;
- byId('known').textContent = words.filter(w => records[recordKey(w)] === 'known').length;
- byId('missed').textContent = words.filter(w => records[recordKey(w)] === 'review').length;
-}
-function remember(word, status) {
- records[recordKey(word)] = status;
- try { localStorage.setItem(storageKey, JSON.stringify(records)); }
- catch { byId('storage-note').textContent = '当前浏览器无法保存进度，本次练习仍可继续'; }
+function selectUnit(remember) {
+ unitSelect.value = String(selectedUnit);
+ words = unitDecks[selectedUnit];
+ document.querySelector('.hero .unit').textContent = selectedUnit >= 9 ? (selectedUnit === 9 ? 'CET–4' : 'CET–6') : selectedUnit ? 'UNIT ' + String(selectedUnit).padStart(2,'0') : 'UNITS 01–08';
+ byId('unit-title').textContent = unitNames[selectedUnit];
+ document.querySelector('.hero p').textContent = HERO_COPY[selectedUnit];
+ byId('unit-title').lang = selectedUnit && selectedUnit <= 8 ? 'en' : 'zh-CN';
+ listPage = 0;
+ byId('search').value = '';
+ if (remember) rememberSession();
  updateStats();
+ openMode(mode);
 }
 function openMode(nextMode, focus = false) {
  mode = nextMode;
- index = 0;
- quizCorrect = 0;
- deck = words;
- if (mode === 'review') deck = words.filter(w => records[recordKey(w)] === 'review');
- if (mode === 'quiz') deck = shuffle(words);
+ quizOptions = [];
+ loadPosition();
  document.querySelectorAll('[data-mode]').forEach(button => button.setAttribute('aria-pressed', button.dataset.mode === mode));
  byId('section-title').textContent = modes[mode];
  resetCard();
  if (focus) byId('section-title').focus();
 }
 function resetCard() {
- revealed = false;
  quizChoice = null;
  byId('audio-status').hidden = true;
  const word = deck[index];
@@ -186,6 +480,49 @@ function resetCard() {
  }
  render();
 }
+function renderEmpty() {
+ altAction = null;
+ byId('restart-alt').hidden = true;
+ byId('restart').hidden = false;
+ if (mode === 'review') {
+  if (!deck.length) {
+   byId('empty-title').textContent = '还没有待复习的词';
+   byId('empty-message').textContent = '翻卡点「还不熟」，或自测答错后，单词就会出现在这里。';
+   byId('restart').textContent = '开始翻卡';
+   restartAction = () => goMode('flash');
+   return;
+  }
+  const remaining = deck.filter(w => records.s[recordKey(w)] === REVIEW).length;
+  byId('empty-title').textContent = '本轮复习完成';
+  if (remaining > 0) {
+   byId('empty-message').textContent = '还有 ' + remaining + ' 个错词待复习，可以继续巩固。';
+   byId('restart').textContent = '继续复习';
+   restartAction = () => continueReviewRound();
+  } else {
+   byId('empty-message').textContent = '这轮错词都已标记为掌握，可以自测一下或重新翻卡。';
+   byId('restart').textContent = '去释义自测';
+   restartAction = () => goQuizFromCompletion();
+   altAction = () => goMode('flash');
+   byId('restart-alt').textContent = '去翻卡学习';
+   byId('restart-alt').hidden = false;
+  }
+  return;
+ }
+ if (mode === 'quiz') {
+  byId('empty-title').textContent = '本轮完成';
+  byId('empty-message').textContent = '本轮答对 ' + quizCorrect + ' / ' + deck.length + ' 题。';
+  byId('restart').textContent = '再练一轮';
+  restartAction = () => startQuizRound();
+  return;
+ }
+ byId('empty-title').textContent = '本轮完成';
+ byId('empty-message').textContent = '已翻完 ' + deck.length + ' 个词，可以自测一下，或重新翻卡。';
+ byId('restart').textContent = '开始自测';
+ restartAction = () => goQuizFromCompletion();
+ altAction = () => startFlashRound();
+ byId('restart-alt').textContent = '重新翻卡';
+ byId('restart-alt').hidden = false;
+}
 function render() {
  const word = deck[index];
  const quiz = mode === 'quiz';
@@ -198,12 +535,7 @@ function render() {
   return;
  }
  if (!word) {
-  const noReview = mode === 'review' && deck.length === 0;
-  byId('empty-title').textContent = noReview ? '还没有待复习的词' : '本轮完成';
-  byId('empty-message').textContent = noReview ? '翻卡点「还不熟」，或自测答错后，单词就会出现在这里。'
-   : quiz ? '本轮答对 ' + quizCorrect + ' / ' + deck.length + ' 题。'
-   : mode === 'review' ? '可以再练一次仍需复习的单词。' : '可以做一次释义自测，看看记住了多少。';
-  byId('restart').textContent = noReview ? '开始翻卡' : mode === 'flash' ? '开始自测' : '再练一轮';
+  renderEmpty();
   return;
  }
  const reverse = !quiz && byId('direction').value === 'zh';
@@ -228,6 +560,7 @@ function render() {
 function renderQuiz(word) {
  const choiceButtons = quizOptions.map((option, i) => {
   const button = document.createElement('button');
+  button.type = 'button';
   button.className = 'btn choice';
   button.textContent = String.fromCharCode(65 + i) + '　' + option.meaning;
   if (quizChoice) {
@@ -236,10 +569,11 @@ function renderQuiz(word) {
    else if (option.word === quizChoice.word) button.classList.add('wrong');
   }
   button.addEventListener('click', () => {
+   if (quizChoice) return;
    quizChoice = option;
    const correct = option.word === word.word;
    if (correct) quizCorrect++;
-   else remember(word, 'review');
+   else remember(word, REVIEW);
    render();
    byId('quiz-next').focus();
   });
@@ -255,6 +589,7 @@ function renderList() {
  const matches = words.filter(item => [item.word, ...(item.aliases || []), item.meaning].join(' ').toLowerCase().includes(query));
  byId('position').textContent = matches.length + ' 词';
  const paginated = selectedUnit >= 9 && matches.length > 100;
+ if (paginated && listPage * 100 >= matches.length) listPage = Math.max(0, Math.ceil(matches.length / 100) - 1);
  byId('list-pages').hidden = !paginated;
  const offset = paginated ? listPage * 100 : 0;
  if (paginated) byId('position').textContent = (offset + 1) + '–' + Math.min(offset + 100, matches.length) + ' / ' + matches.length + ' 词';
@@ -272,9 +607,10 @@ function renderList() {
   definition.textContent = item.accent + ' /' + item.ipa + '/ · ' + item.part + ' ' + item.meaning;
   const meta = document.createElement('span');
   meta.className = 'metadata';
-  meta.textContent = reference(item) + (records[recordKey(item)] === 'known' ? ' · 已掌握' : records[recordKey(item)] === 'review' ? ' · 待复习' : '');
+  meta.textContent = reference(item) + (records.s[recordKey(item)] === KNOWN ? ' · 已掌握' : records.s[recordKey(item)] === REVIEW ? ' · 待复习' : '');
   detail.append(label, definition, meta);
   const button = document.createElement('button');
+  button.type = 'button';
   button.className = 'btn';
   button.textContent = '发音';
   button.setAttribute('aria-label', '朗读 ' + item.word);
@@ -317,10 +653,13 @@ function speak(word) {
 function flipCard() {
  if (mode === 'quiz' || !deck[index]) return;
  revealed = !revealed;
+ persistPosition();
  render();
 }
 function advance(offset = 1) {
  index = Math.max(0, Math.min(deck.length, index + offset));
+ revealed = false;
+ persistPosition();
  resetCard();
 }
 function mark(status) {
@@ -329,16 +668,70 @@ function mark(status) {
  remember(word, status);
  advance();
 }
-document.querySelectorAll('[data-mode]').forEach(button => {
- button.onclick = () => openMode(button.dataset.mode, true);
-});
-byId('direction').onchange = resetCard;
-byId('search').oninput = () => { listPage = 0; renderList(); };
 function turnPage(step) {
  listPage += step;
+ persistPosition();
  renderList();
  byId('search').scrollIntoView({block:'start'});
 }
+function goMode(next) {
+ mode = next;
+ quizChoice = null;
+ rememberSession();
+ openMode(next, true);
+}
+function startQuizRound() {
+ session.pos.quiz[unitKey()] = { seed: newSeed(), i: 0, c: 0 };
+ mode = 'quiz';
+ quizChoice = null;
+ rememberSession();
+ openMode('quiz', true);
+}
+function startFlashRound() {
+ session.pos.flash[unitKey()] = { i: 0, r: 0 };
+ mode = 'flash';
+ rememberSession();
+ openMode('flash', true);
+}
+function continueReviewRound() {
+ delete session.pos.review[unitKey()];
+ mode = 'review';
+ rememberSession();
+ openMode('review', true);
+}
+function goQuizFromCompletion() {
+ const pos = session.pos.quiz[unitKey()];
+ if (pos && pos.i >= words.length) { startQuizRound(); return; }
+ goMode('quiz');
+}
+
+/* ---------- 交互绑定 ---------- */
+document.querySelectorAll('[data-mode]').forEach(button => {
+ button.onclick = () => {
+  const next = button.dataset.mode;
+  if (next === mode) { openMode(mode, true); return; }
+  mode = next;
+  quizChoice = null;
+  rememberSession();
+  openMode(mode, true);
+ };
+});
+unitSelect.addEventListener('change', () => {
+ selectedUnit = Number(unitSelect.value);
+ try { history.replaceState(null, '', location.href.split('#')[0] + (routes[selectedUnit] ? '#' + routes[selectedUnit] : '')); } catch {}
+ selectUnit(true);
+});
+window.addEventListener('hashchange', () => {
+ const scope = scopeFromHash();
+ if (scope && scope !== selectedUnit) { selectedUnit = scope; selectUnit(true); }
+});
+byId('direction').onchange = () => {
+ session.dir = byId('direction').value === 'zh' ? 'zh' : 'en';
+ revealed = false;
+ persistPosition();
+ render();
+};
+byId('search').oninput = () => { listPage = 0; renderList(); };
 byId('prev-page').onclick = () => turnPage(-1);
 byId('next-page').onclick = () => turnPage(1);
 byId('flip').onclick = flipCard;
@@ -347,30 +740,89 @@ byId('card').onclick = event => {
 };
 byId('speak').onclick = () => speak(deck[index]);
 byId('prev').onclick = () => advance(-1);
-byId('next').onclick = () => advance();
-byId('again').onclick = () => mark('review');
-byId('got').onclick = () => mark('known');
+byId('next').onclick = () => advance(1);
+byId('again').onclick = () => mark(REVIEW);
+byId('got').onclick = () => mark(KNOWN);
 byId('quiz-next').onclick = () => {
  if (!quizChoice) return;
- advance();
+ advance(1);
  const target = byId('choices').querySelector('button');
  if (deck[index] && target) target.focus();
  else byId('restart').focus();
 };
-byId('restart').onclick = () => {
- const target = mode === 'flash' ? 'quiz' : mode === 'review' && !deck.length ? 'flash' : mode;
- openMode(target, true);
-};
+byId('restart').onclick = () => { if (restartAction) restartAction(); };
+byId('restart-alt').onclick = () => { if (altAction) altAction(); };
 document.addEventListener('keydown', event => {
  if (event.altKey || event.ctrlKey || event.metaKey || event.target.closest('input,select,textarea,button,a')) return;
  if ((mode !== 'flash' && mode !== 'review') || !deck[index]) return;
- const action = {' ':flipCard, ArrowLeft:() => advance(-1), ArrowRight:() => advance()}[event.key];
+ const action = {' ':flipCard, ArrowLeft:() => advance(-1), ArrowRight:() => advance(1)}[event.key];
  if (action) {
   event.preventDefault();
   action();
  }
 });
-selectUnit();
+
+/* ---------- 启动：先用本机数据立即显示，再接入账号进度 ---------- */
+function showState() {
+ const hashUnit = scopeFromHash();
+ selectedUnit = hashUnit && unitDecks[hashUnit] ? hashUnit : session.unit;
+ if (!unitDecks[selectedUnit]) selectedUnit = 1;
+ mode = session.mode;
+ byId('direction').value = session.dir;
+ selectUnit(false);
+}
+
+async function connectAccount() {
+ let mod;
+ try {
+  mod = await import('./sandbox.js?v=20261202-workspace23');
+ } catch {
+  accountState = 'guest';
+  accountCheckFailed = true;
+  renderSync();
+  return;
+ }
+ const user = mod.getSession();
+ if (!user) {
+  accountState = 'guest';
+  renderSync();
+  return;
+ }
+ window.addEventListener('amost:sync', event => {
+  syncStatus = event.detail || syncStatus;
+  if (accountState === 'cloud') renderSync();
+ });
+ const vault = mod.sandbox;
+ const merged = mergeState(vault.read(CLOUD_RECORDS_KEY, null), vault.read(CLOUD_SESSION_KEY, null), records, session);
+ let wrote = true;
+ if (merged.writeRecords && !vault.write(CLOUD_RECORDS_KEY, merged.records)) wrote = false;
+ if (merged.writeSession && !vault.write(CLOUD_SESSION_KEY, merged.session)) wrote = false;
+ if (!wrote) {
+  accountState = 'guest';
+  syncStatus = { state: 'error', pending: 0, error: '学习进度未能写入账号，已暂存在当前浏览器' };
+  renderSync();
+  return;
+ }
+ storageRemove(GUEST_RECORDS_KEY); storageRemove(GUEST_SESSION_KEY); storageRemove(LEGACY_RECORDS_KEY); storageRemove(LEGACY_UNIT_KEY);
+ cloud = { sandbox: vault, name: mod.displayName(user.account || '') };
+ accountState = 'cloud';
+ accountCheckFailed = false;
+ records = { at: merged.records.at, s: merged.records.s };
+ session = merged.session;
+ syncStatus = { state: vault.pending ? 'syncing' : 'saved', pending: vault.pending || 0, error: '' };
+ showState();
+ renderSync();
+}
+
+(function boot() {
+ const stored = loadGuestState();
+ records = stored.records;
+ session = stored.session;
+ showState();
+ ready = true;
+ renderSync();
+ void connectAccount();
+})();
 </script>
 <!-- US IPA data: ipa-dict and cmudict-ipa.
 The MIT License (MIT)

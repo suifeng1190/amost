@@ -1,6 +1,6 @@
 import {mountPublicBrand} from './brand.js?v=20261202-workspace23';
 import {api} from './auth-client.js?v=forgot1';
-import {destination,passwordInvalid,passwordPolicy,post,readCooldown,setCooldown} from './auth-flow.js?v=20261202-workspace23';
+import {destination,passwordInvalid,passwordPolicy,post,readCooldown,setCooldown} from './auth-flow.js?v=20261216-vocab1';
 
 mountPublicBrand();
 const form=document.querySelector('#reset-form');
