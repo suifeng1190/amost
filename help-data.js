@@ -76,6 +76,21 @@ export const chapters = [
             "reset-password.html"
           ]
         ]
+      },
+      {
+        "route": "huawei-google-play",
+        "q": "华为手机怎么安装 Google Play 商店？",
+        "a": "先打开「设置 → 关于手机」，查看系统版本。再到「设置 → 应用和服务 → 应用管理」搜索 Google Play 商店（谷歌商店）。部分机型需要先在右上角菜单选择「显示系统程序」。\n\n能搜到商店\n点进应用详情。如果按钮显示「启用」，点一下，再打开商店，按提示登录 Google 账号。如果已经启用却打不开，先在「存储」里清空缓存，重启手机再试。\n\n搜不到商店，但手机支持安卓应用\n只装商店 APK 通常补不齐 Google 移动服务（GMS）。如果只是想下载某个应用，先在华为应用市场搜索它，或查看开发者官网。\n如果当地的华为应用市场提供 GBox，可查看开发者、权限和隐私政策，确认接受后安装。打开 GBox，若首页有 Play 商店入口，点进去按提示登录，再搜索并安装应用。应用在第三方环境中运行，支付、通知和部分游戏可能无法正常使用。\n\n使用 HarmonyOS NEXT（原生鸿蒙）\n系统无法直接安装安卓 APK。请在华为应用市场找鸿蒙版，或用浏览器打开应用的官方网页版。\n\n如果商店提示「设备未通过认证」，请查看下方 Google 官方说明。不要向代装人员提供密码或验证码。",
+        "links": [
+          [
+            "检查 Play 保护机制认证",
+            "https://support.google.com/googleplay/answer/7165974?hl=zh-Hans"
+          ],
+          [
+            "了解 Google Play 服务",
+            "https://support.google.com/googleplay/answer/9037938?hl=zh-Hans"
+          ]
+        ]
       }
     ]
   },
