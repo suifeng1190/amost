@@ -1,0 +1,738 @@
+/* Withwind daylight. Keep text inks distinct from the reflective metal. */
+html:root:not([data-theme="dark"]) {
+  --paper: #fffefa;
+  --surface: #fff;
+  --line: #eae1c9;
+  --ink: #222119;
+  --muted: #615f56;
+  --accent: #826009;
+  --theme-accent: #805d06;
+  --theme-focus: #a5780c;
+  --theme-soft: #fcf3d9;
+  --gold-edge: #d7b65f;
+  --gold-ink: #332605;
+  --gold-metal: linear-gradient(
+    112deg,
+    #d6ac4a 0%,
+    #f4da8c 14%,
+    #fff8d9 28%,
+    #f3d985 42%,
+    #dcb454 57%,
+    #f4d988 72%,
+    #fff9dc 84%,
+    #e2be61 100%
+  );
+  --gold-satin: linear-gradient(114deg, #f7e9bc, #fffdf5 34%, #f6e4af 78%, #fff8e1);
+  --gold-light:
+    radial-gradient(ellipse at 84% -40%, #fff 14%, transparent 58%),
+    linear-gradient(118deg, #fffdf5, #f7e7b6 47%, #fff9e7 67%, #efd48a);
+  --gold-shadow: inset 0 1px 0 #fffce8, inset 0 -1px 0 #af7c1633, 0 4px 14px #af80151a;
+  background: var(--paper);
+  color: var(--ink);
+  accent-color: var(--accent);
+}
+@media screen {
+  html:not([data-theme="dark"]) ::selection {
+    background: #f4da89;
+    color: #251d09;
+  }
+  html:root:not([data-theme="dark"]) :focus-visible {
+    outline-color: var(--theme-focus) !important;
+  }
+  html:not([data-theme="dark"]) :is(input, textarea, select) {
+    accent-color: var(--accent) !important;
+    caret-color: var(--accent);
+  }
+  html:not([data-theme="dark"]) :is(input, textarea)::placeholder {
+    color: #726f65 !important;
+  }
+}
+/* The site's component files also contain important declarations and async inline styles. */
+@layer daylight {
+  html:root:not([data-theme="dark"]) .auth-card {
+    --auth-field-bg: #fff !important;
+  }
+  html:root:not([data-theme="dark"]) :is(#withwind-loader, #page-loader) {
+    background-color: var(--paper) !important;
+    color: var(--accent) !important;
+  }
+  html:root:not([data-theme="dark"]) #withwind-loader .loader-logo-slice-a {
+    fill: #e6bf5a !important;
+  }
+  html:root:not([data-theme="dark"]) #withwind-loader .loader-logo-slice-b {
+    fill: #a57509 !important;
+  }
+  html:root:not([data-theme="dark"])
+    :is(.app-body, .auth-body, .discovery, .library, .auth-panel, .auth-stage, .resource-body, .create-body) {
+    background-color: var(--paper) !important;
+    color: var(--ink) !important;
+  }
+  html:root:not([data-theme="dark"]) :is(.topbar, .public-footer) {
+    background: #fffffff0 !important;
+    border-color: var(--line) !important;
+  }
+  html:root:not([data-theme="dark"]) .top-nav {
+    background: #fffcf2 !important;
+    box-shadow: inset 0 0 0 1px var(--line) !important;
+  }
+  html:root:not([data-theme="dark"])
+    :is(
+      .nav-link,
+      .theme-control,
+      .theme-control select,
+      .profile-button,
+      .mode-switch button,
+      .ambient-toggle,
+      .text-button,
+      .auth-brand,
+      .public-footer-brand
+    ) {
+    color: var(--ink) !important;
+  }
+  html:root:not([data-theme="dark"])
+    :is(
+      .wind-logo,
+      .eyebrow,
+      .brand-divider,
+      .brand:hover,
+      .legal-links a:hover,
+      .auth-back,
+      .auth-links button,
+      .auth-links a,
+      .login-agreement a,
+      .auth-tab[aria-selected="true"],
+      .legal-contact a,
+      .help-links a,
+      .help-related button,
+      #help-topic-select,
+      .help-parent,
+      .help-copy,
+      .community-strip a,
+      .onboard-links a,
+      .onboard-links button,
+      .mast a,
+      .resource-links a,
+      .resource-mark,
+      .discovery a:not(.discover-card, .example-stage *),
+      .cookie-choice a,
+      .cloud-sync-status,
+      #recog-confidence,
+      .sidebar-section,
+      .category-button b,
+      .library-intro h1 > span,
+      .skill-collection:has(.active) > summary,
+      .tabs button.active,
+      .favorite-button.is-favorite,
+      .detail-tabs > button.active,
+      .card-category,
+      .site-actions a,
+      .drag-hint,
+      .button-orbit
+    ) {
+    color: var(--accent) !important;
+  }
+  html:root:not([data-theme="dark"])
+    :is(
+      .private-label,
+      .hero-description,
+      .start-note,
+      .community-strip p,
+      .help-answer-copy,
+      .help-line-index,
+      #help-count,
+      .public-footer p,
+      .legal-links a,
+      .public-footer-copy,
+      .public-footer button,
+      .login-agreement,
+      .auth-card label,
+      .sidebar-bottom p,
+      .library-summary,
+      .library-summary span,
+      .library-intro p,
+      .results-heading span,
+      .card-english,
+      .card-meta,
+      .card-body > p,
+      .resource-tag,
+      .resource-os,
+      .resource-note,
+      .resource-card p,
+      .resource-tools,
+      .resource-source,
+      .db-title,
+      .db-heading,
+      .page-foot,
+      .pagination button,
+      .quick-chips button,
+      .search-field kbd,
+      #agent-current-note
+    ) {
+    color: var(--muted) !important;
+  }
+  html:root:not([data-theme="dark"])
+    :is(
+      .nav-liquid-pill,
+      .nav-liquid-drop,
+      .planet-tag i,
+      .status-dot,
+      .step-indicator .active,
+      .tabs button.active:after,
+      .auth-tab[aria-selected="true"]:after,
+      .db-item-check:checked
+    ) {
+    background: var(--gold-metal) !important;
+  }
+  html:root:not([data-theme="dark"]) .top-nav .nav-link.nav-liquid-target,
+  html:root:not([data-theme="dark"]) .top-nav .nav-link.nav-liquid-target > * {
+    color: var(--gold-ink) !important;
+  }
+  html:root:not([data-theme="dark"])
+    :is(
+      .start-button,
+      .primary-button,
+      .auth-submit,
+      .send-button,
+      .chat-send,
+      .chat-stop,
+      .composer-send,
+      .ca-send,
+      .button-dark,
+      .db-primary,
+      .cookie-actions button:last-child,
+      .withwind-mcp-dialog button:not(.mcp-close),
+      .btn.primary,
+      .quiet.primary,
+      .discovery .mcp-access button,
+      .desk-section button[type="submit"],
+      .action:not(.secondary),
+      #share
+    ) {
+    background: var(--gold-metal) !important;
+    color: var(--gold-ink) !important;
+    background-size: 140% 100% !important;
+    border-color: var(--gold-edge) !important;
+    box-shadow: var(--gold-shadow) !important;
+  }
+  html:root:not([data-theme="dark"])
+    :is(
+      .start-button,
+      .primary-button,
+      .auth-submit,
+      .send-button,
+      .chat-send,
+      .chat-stop,
+      .composer-send,
+      .ca-send,
+      .button-dark,
+      .db-primary,
+      .cookie-actions button:last-child,
+      .btn.primary,
+      .quiet.primary,
+      .action:not(.secondary),
+      #share
+    ):hover:not(:disabled) {
+    background-position: 100% 50% !important;
+  }
+  html:root:not([data-theme="dark"])
+    :is(
+      .category-button.active,
+      .mode-switch button.active,
+      .filter-actions .selected,
+      .tabs button.active,
+      .file-tabs button.active,
+      .file-explorer nav button.active,
+      .workspace-output button.active,
+      .db-node.is-selected,
+      #resource-platforms button[aria-pressed="true"],
+      #legal-nav a[aria-current="page"],
+      #help-nav button[aria-current="page"],
+      .top-nav:not(.gooey-navigation) .nav-link.active,
+      .glide-select__pill,
+      .mode[aria-pressed="true"]
+    ) {
+    background: var(--gold-satin) !important;
+    color: var(--gold-ink) !important;
+    border-color: var(--gold-edge) !important;
+  }
+  html:root:not([data-theme="dark"])
+    :is(#help-nav button[aria-current="page"] span, .category-button.active b, .nav-link.active .nav-dot) {
+    color: var(--gold-ink) !important;
+  }
+  html:root:not([data-theme="dark"])
+    :is(
+      .top-nav:not(.gooey-navigation) .nav-link:hover,
+      .icon-button:hover,
+      .category-button:hover,
+      .outline-button:hover,
+      .random-button:hover,
+      .quick-chips button:hover,
+      .pagination button:hover,
+      .resource-links a:hover,
+      .file-explorer button:hover,
+      .chat-add-menu button:hover,
+      .chat-attach-list button:hover,
+      .cookie-actions button:first-child,
+      .resource-mark,
+      .btn:hover,
+      .mode:hover,
+      .secondary,
+      .theme-picker-host .glide-select__trigger:hover,
+      .discover-card:hover,
+      #help-nav button:hover,
+      #help-back,
+      .help-topic-shortcut,
+      .help-ring-access button
+    ) {
+    background: var(--theme-soft) !important;
+    color: var(--gold-ink) !important;
+    border-color: var(--line) !important;
+  }
+  html:root:not([data-theme="dark"])
+    :is(
+      .glide-select__trigger,
+      .glide-select__option,
+      .glide-select__menu,
+      .glide-select__check,
+      .glide-select__tag,
+      .chat-model-label,
+      .theme-picker-host,
+      .chat-source,
+      .attach-help,
+      .chat-composer-status
+    ) {
+    color: var(--accent) !important;
+    --gs-accent: var(--accent) !important;
+    --gs-highlight: var(--theme-soft) !important;
+  }
+  html:root:not([data-theme="dark"])
+    :is(
+      .glide-select__menu,
+      .glide-select__trigger,
+      .cookie-choice,
+      .entry-dialog,
+      .info-dialog,
+      .auth-card,
+      .help-sidebar,
+      #help-content,
+      .withwind-mcp-dialog,
+      .discover-card,
+      .desk-section,
+      .mcp-access,
+      .onboard-links,
+      .skill-card,
+      .resource-card,
+      .msg.agent .msg-bubble,
+      .chat-composer,
+      .gpt-composer,
+      .chat-add-menu,
+      .db-panel,
+      .legal-sidebar,
+      .help-search,
+      .search-field,
+      .auth-card input:not([type="checkbox"]),
+      .help-playable,
+      .code-slot,
+      #toast
+    ) {
+    background-color: var(--surface) !important;
+    color: var(--ink) !important;
+    border-color: var(--line) !important;
+  }
+  html:root:not([data-theme="dark"])
+    :is(
+      .auth-card,
+      .cookie-choice,
+      .discover-card,
+      .skill-card,
+      .resource-card,
+      .help-sidebar,
+      #help-content,
+      .desk-section,
+      .mcp-access
+    ) {
+    box-shadow:
+      0 8px 32px #9974140d,
+      0 1px 4px #99741409 !important;
+  }
+  html:root:not([data-theme="dark"])
+    :is(
+      .discover-card:hover,
+      .skill-card:hover,
+      .resource-card:hover,
+      .code-slot.is-active,
+      .auth-card input:focus,
+      .search-field:focus-within,
+      .help-search:focus-within,
+      .chat-composer:focus-within,
+      .detail-tabs button.active,
+      .help-playable:hover,
+      .choice:hover
+    ) {
+    border-color: var(--gold-edge) !important;
+    box-shadow: 0 0 0 3px #e4b64024 !important;
+  }
+  html:root:not([data-theme="dark"]) :is(.resource-card-top, .carousel-fallback button, .puzzle-stage) {
+    background: var(--gold-light) !important;
+  }
+  html:root:not([data-theme="dark"])
+    :is(
+      .help-search input,
+      #help-nav button,
+      .help-playable-body strong,
+      .legal-page h2,
+      #resource-platforms button
+    ) {
+    color: var(--ink) !important;
+  }
+  html:root:not([data-theme="dark"]) #help-nav button i {
+    background: var(--gold-edge) !important;
+  }
+  html:root:not([data-theme="dark"]) #help-nav button[aria-current="page"] i {
+    background: var(--accent) !important;
+  }
+  /* Workspace and member controls */
+  html:root:not([data-theme="dark"])
+    :is(
+      .file-workspace,
+      .file-explorer,
+      .file-tabs,
+      .workspace-output,
+      .workspace-output header,
+      .file-welcome,
+      .editor-card,
+      .create-agent,
+      .create-head-copy,
+      .create-inspector,
+      .draftbox-surface,
+      .db-dialog,
+      .library-main,
+      .model-connect section,
+      .chat-card,
+      .chat-attach-dialog,
+      .suifeng-workbench,
+      .agent-sandbox,
+      .chat-head,
+      .chat-log
+    ) {
+    background: var(--surface) !important;
+    color: var(--ink) !important;
+    border-color: var(--line) !important;
+  }
+  html:root:not([data-theme="dark"])
+    :is(
+      .workspace-menu,
+      .file-explorer,
+      .workspace-output header,
+      .create-head-copy,
+      .tabs,
+      .quick-chips button,
+      .msg.user .msg-bubble,
+      .ca-msg.user,
+      .db-search,
+      .chat-attachments button,
+      .chat-attach-list button,
+      .suifeng-profiles a,
+      .help-code .help-copy,
+      .mode-switch,
+      .meter
+    ) {
+    background: #fffaf0 !important;
+    color: var(--ink) !important;
+    border-color: var(--line) !important;
+  }
+  html:root:not([data-theme="dark"])
+    :is(
+      .file-welcome button,
+      .db-folder-front,
+      .meter i,
+      .model-connect button,
+      .chat-avatar,
+      .ca-avatar,
+      .training-approve
+    ) {
+    background: var(--gold-metal) !important;
+    color: var(--gold-ink) !important;
+    border-color: var(--gold-edge) !important;
+  }
+  html:root:not([data-theme="dark"])
+    :is(
+      .file-controls button,
+      .workspace-output button,
+      .db-button:not(.db-primary),
+      .field-input,
+      .button-line,
+      .model-connect input,
+      .model-connect select,
+      .library select,
+      .discovery button:not(.cookie-actions button, .mcp-access button, .desk-section button[type="submit"]),
+      .site-actions a,
+      .onboard-links button,
+      .attach-item,
+      .auth-card .eye-button
+    ) {
+    background: var(--surface) !important;
+    color: var(--ink) !important;
+    border-color: var(--line) !important;
+  }
+  html:root:not([data-theme="dark"])
+    :is(
+      .db-folder-back,
+      .db-bin.is-over,
+      .db-node.is-drop-target,
+      .workspace-menu button:hover,
+      .db-node:hover,
+      .db-button:not(.db-primary):hover,
+      .button-line:hover,
+      .file-tabs button:hover,
+      .file-controls button:hover,
+      .suifeng-tools button:hover,
+      .model-connect button:hover,
+      .agent-sandbox button:hover
+    ) {
+    background: var(--gold-satin) !important;
+    color: var(--gold-ink) !important;
+    border-color: var(--gold-edge) !important;
+  }
+  html:root:not([data-theme="dark"])
+    :is(
+      .workspace-menu button,
+      .file-welcome strong,
+      .db-folder-count,
+      .db-crumb,
+      .chat-add,
+      .model-connect a,
+      #connect-status,
+      .help-playable-body span,
+      .glide-select__chevron,
+      .auth-card .eye-button,
+      .help-search > span,
+      .resource-search span,
+      .glide-select__option[aria-selected="true"],
+      .favorite-button,
+      .little-orbit,
+      .workspace-outline summary
+    ) {
+    color: var(--accent) !important;
+  }
+  html:root:not([data-theme="dark"])
+    :is(
+      .db-location,
+      .db-location select,
+      .db-node-meta,
+      .db-title p,
+      .agent-sandbox-meta,
+      .chat-status,
+      .ca-status,
+      .create-head-copy p,
+      .create-inspector summary,
+      .recog-card dt,
+      .recog-card dd,
+      .ca-msg.note,
+      .workspace-location,
+      .page-head p,
+      .chat-attachments,
+      .chat-model-label,
+      .sidebar-top h2 > span,
+      .search-field,
+      .filter-actions,
+      .random-button,
+      .library-footer,
+      .library-summary,
+      .library-tools,
+      .model-connect .hint,
+      .page-description,
+      .resource-note
+    ) {
+    color: var(--muted) !important;
+  }
+  html:root:not([data-theme="dark"])
+    :is(
+      .gpt-composer:focus-within,
+      .field-input:focus,
+      .db-search:focus-within,
+      .model-connect input:focus,
+      .model-connect select:focus,
+      .chat-composer:focus-within,
+      .composer textarea:focus
+    ) {
+    border-color: var(--gold-edge) !important;
+    box-shadow: 0 0 0 3px #e4b64024 !important;
+  }
+  html:root:not([data-theme="dark"]) .is-favorite .icon {
+    fill: #f2cd61 !important;
+  }
+  html:root:not([data-theme="dark"]) .orbit-slider::-webkit-slider-thumb {
+    background: var(--gold-metal) !important;
+  }
+  html:root:not([data-theme="dark"]) .orbit-slider::-moz-range-thumb {
+    background: var(--gold-metal) !important;
+  }
+  html:root:not([data-theme="dark"]) .help-ring-canvas:focus-visible {
+    box-shadow: inset 0 0 0 2px var(--theme-focus) !important;
+  }
+  html:root:not([data-theme="dark"])
+    :is(
+      .agent-terminal-layer,
+      .ambient-toggle,
+      .software-install-dialog,
+      .msg-avatar,
+      .legal-contact,
+      .auth-card .toggle-password,
+      .mcp-open
+    ) {
+    background: var(--surface) !important;
+    border-color: var(--line) !important;
+    color: var(--accent) !important;
+  }
+  html:root:not([data-theme="dark"])
+    :is(
+      .msg-avatar,
+      .legal-contact,
+      #favorite-count,
+      .mcp-open:hover,
+      .tabs,
+      .random-button:hover,
+      #legal-nav a:hover,
+      .msg-actions button:hover,
+      .card-hover-actions button:hover,
+      .ambient-toggle:hover,
+      .glide-select__option:hover,
+      .site-actions a:hover,
+      .onboard-links button:hover
+    ) {
+    background: var(--theme-soft) !important;
+    color: var(--accent) !important;
+  }
+  html:root:not([data-theme="dark"])
+    :is(
+      .legal-reference-links a,
+      #legal-content > span,
+      .help-search span,
+      .auth-links a,
+      .resource-links a,
+      .cookie-choice summary,
+      .glide-select__option[aria-selected="true"],
+      .icon-button:hover,
+      .msg-actions button,
+      .category-button:hover b
+    ) {
+    color: var(--accent) !important;
+  }
+  html:root:not([data-theme="dark"])
+    :is(
+      .msg-time,
+      .legal-intro > p:last-child,
+      #legal-content p,
+      #legal-content small,
+      #legal-nav a,
+      .help-answer-copy,
+      .help-related button,
+      .software-install-dialog p,
+      .chat-head-actions button
+    ) {
+    color: var(--muted) !important;
+  }
+  html:root:not([data-theme="dark"]) :is(.receipt-head, .mobile-total) {
+    background: var(--gold-light) !important;
+    color: var(--ink) !important;
+  }
+  html:root:not([data-theme="dark"]) :is(.receipt-head h2, .receipt-head .progress) {
+    color: var(--gold-ink) !important;
+  }
+  html:root:not([data-theme="dark"]) .monaco-editor {
+    --vscode-editor-selectionBackground: #f6df99 !important;
+    --vscode-editor-inactiveSelectionBackground: #fbefcf !important;
+    --vscode-editor-selectionHighlightBackground: #f4d57155 !important;
+    --vscode-editorCursor-foreground: #946801 !important;
+    --vscode-editor-findMatchBackground: #eac24d99 !important;
+    --vscode-editor-findMatchHighlightBackground: #f5d67155 !important;
+    --vscode-list-activeSelectionBackground: #f6df99 !important;
+    --vscode-list-activeSelectionForeground: #332605 !important;
+    --vscode-focusBorder: #a5780c !important;
+  }
+  html:root:not([data-theme="dark"]) .landing {
+    background: var(--paper) !important;
+    overflow-x: clip;
+  }
+  html:root:not([data-theme="dark"]) .landing-dither {
+    background: radial-gradient(ellipse at 66% 44%, #f9eac24d, transparent 60%), #fffefa !important;
+  }
+  html:root:not([data-theme="dark"]) .landing-dither .dither-canvas {
+    opacity: 0.14 !important;
+  }
+  html:root:not([data-theme="dark"])
+    :is(.agent-terminal-layer .faulty-terminal-canvas, .create-body .letter-glitch-canvas) {
+    filter: grayscale(1) sepia(0.74) saturate(2) brightness(1.08) !important;
+    opacity: 0.46;
+  }
+  html:root:not([data-theme="dark"]) .agent-chat-page .hero-wordmark:before {
+    background: radial-gradient(ellipse, #fffefa, #fffefad9 58%, transparent 78%) !important;
+  }
+  html:root:not([data-theme="dark"]) .auth-orb::before {
+    background:
+      radial-gradient(ellipse at 32% 20%, white, transparent 42%),
+      radial-gradient(ellipse at 72% 85%, #e7bb4c, transparent 51%), var(--gold-satin) !important;
+  }
+  html:root:not([data-theme="dark"]) .auth-orb canvas {
+    filter: grayscale(1) sepia(0.85) saturate(2.4) !important;
+  }
+  html:root:not([data-theme="dark"]) .planet-tag {
+    background: #ffffffda !important;
+    border-color: #e6d5a7 !important;
+  }
+  html:root:not([data-theme="dark"]) .orbit-line {
+    border-color: #c69c3844 !important;
+  }
+  html:root:not([data-theme="dark"])
+    :is(.orbit-editorial, .orbit-editorial-top > span, .orbit-editorial-bottom) {
+    color: #937117 !important;
+  }
+  html:root:not([data-theme="dark"]) .gooey-navigation .nav-link.active {
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-theme="dark"])
+    :is(.start-button, .primary-button, .auth-submit, .btn.primary, .action, #share) {
+    transition:
+      background-position 0.75s cubic-bezier(0.2, 0.7, 0.2, 1),
+      box-shadow 0.25s,
+      transform 0.2s;
+  }
+}
+/* Standalone learning tools have their own layouts and no night palette. */
+.study-sheet .hero {
+  background: var(--gold-light);
+  color: var(--ink);
+}
+.study-sheet .hero::before,
+.study-sheet .hero::after {
+  background: none;
+  border-color: #d1a3294a;
+}
+.study-sheet :is(.logo, .shortcut.primary) {
+  background: var(--gold-metal);
+  color: var(--gold-ink);
+  border-color: var(--gold-edge);
+}
+.study-sheet :is(.stat, .unit, .hero h1 span, .shortcut, .hero p) {
+  color: var(--accent);
+}
+.study-sheet .stat strong {
+  color: var(--ink);
+}
+.study-sheet .stats {
+  background: #ffffffa8;
+  border-color: #fff;
+}
+.study-sheet .shortcut {
+  border-color: var(--gold-edge);
+}
+.study-sheet progress::-webkit-progress-value {
+  background: var(--gold-metal);
+}
+.study-sheet progress::-moz-progress-bar {
+  background: var(--gold-metal);
+}
