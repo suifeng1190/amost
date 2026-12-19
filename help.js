@@ -1,4 +1,4 @@
-import {chapters} from './help-data.js?v=huawei-play-1';
+import {chapters} from './help-data.js?v=huawei-guide-2';
 import {footerHTML} from './brand.js?v=20261202-workspace23';
 import {mountLineSidebar} from './help-motion.js?v=fast-1';
 void import('./shell.js?v=20261202-workspace23').then(({mountShell})=>mountShell('help')).catch(()=>{});document.body.insertAdjacentHTML('beforeend',footerHTML());
@@ -9,8 +9,28 @@ async function copy(text,button){try{await navigator.clipboard.writeText(text);b
 // Preserve published lesson URLs when a featured project is inserted above them.
 function routeKey(c,i){return c.items[i]?.route??(c.id==='game'?i-1:i);}
 function routeIndex(id,key){const c=chapters.find(it=>it.id===id);if(!c||key==null||key==='')return 0;const at=c.items.findIndex((_,i)=>String(routeKey(c,i))===String(key));return at<0?0:at;}
+function showGuide(r){
+  const frame=node('iframe');
+  frame.title=r.q;
+  frame.src=r.guide;
+  frame.allow='web-share; clipboard-write';
+  frame.style.cssText='display:block;width:100%;height:75vh;border:0;border-radius:16px';
+  frame.onload=()=>{
+    const main=frame.contentDocument?.querySelector('main');
+    if(!main)return;
+    const observer=new ResizeObserver(()=>{frame.style.height=main.offsetHeight+'px';});
+    observer.observe(main);
+    frame.contentWindow.addEventListener('pagehide',()=>observer.disconnect(),{once:true});
+  };
+  const links=node('div',null,'help-links'),link=node('a','在新窗口打开完整教程 ↗');
+  link.href=r.guide;
+  link.target='_blank';
+  link.rel='noopener noreferrer';
+  links.append(link);
+  content.append(links,frame);
+}
 function answer(c,index){
-  topic=c.id;question=index;$('help-topic-select').value=topic;const r=c.items[index];content.replaceChildren();content.append(node('p',c.title,'eyebrow'),node('h1',r.q),node('p',r.a,'help-answer-copy'));if(c.parent){const back=node('a','← 游戏制作路线');back.href='#'+c.parent+'/0';back.className='help-parent';back.onclick=e=>{e.preventDefault();query='';$('help-search').value='';navigate(c.parent,routeIndex(c.parent,0));};content.prepend(back);}
+  topic=c.id;question=index;$('help-topic-select').value=topic;const r=c.items[index];content.replaceChildren();if(r.guide)showGuide(r);else content.append(node('p',c.title,'eyebrow'),node('h1',r.q),node('p',r.a,'help-answer-copy'));if(c.parent){const back=node('a','← 游戏制作路线');back.href='#'+c.parent+'/0';back.className='help-parent';back.onclick=e=>{e.preventDefault();query='';$('help-search').value='';navigate(c.parent,routeIndex(c.parent,0));};content.prepend(back);}
   for(const demo of r.demos ?? (r.demo ? [r.demo] : [])){
     const card=node('a',null,'help-playable'),shot=node('img'),body=node('div',null,'help-playable-body');
     card.href=demo.href;card.target='_blank';card.rel='noopener noreferrer';card.setAttribute('aria-label','进入'+demo.title+'，在新标签页中游玩');
