@@ -1,6 +1,7 @@
 // Static deployments use the deployed authentication Worker.
 export const cloudAuth = !['localhost','127.0.0.1','[::1]'].includes(location.hostname);
-const API_ORIGIN = cloudAuth ? 'https://auth.withwind.cn' : '';
+const sameSite = location.origin === 'https://withwind.cn';
+const AUTH_BASE = sameSite ? '/_session/' : 'https://auth.withwind.cn/api/';
 const FILE_API_ORIGIN = 'https://files.withwind.cn';
 const SESSION_KEY = 'amost-cloud-session';
 let accountId = '';
@@ -19,10 +20,24 @@ function connectionError(service, cause) {
   return new Error(service + reason + '，请检查网络或代理设置后重试');
 }
 
+// Older browsers may support fetch but not AbortSignal.timeout or AbortSignal.any.
+function deadline(ms, parent) {
+  const controller = new AbortController();
+  const abort = () => controller.abort();
+  const timer = setTimeout(abort, ms);
+  if (parent?.aborted) abort();
+  else parent?.addEventListener('abort', abort, {once:true});
+  return {signal:controller.signal, close() {
+    clearTimeout(timer);
+    parent?.removeEventListener('abort', abort);
+  }};
+}
+
 async function workerRequest(route, payload, token) {
+  const timeout = deadline(15000);
   const options = {
     method: payload === undefined ? 'GET' : 'POST',
-    signal: AbortSignal.timeout(15000),
+    signal: timeout.signal,
     credentials:'include',
     cache:'no-store',
     headers:{
@@ -35,10 +50,13 @@ async function workerRequest(route, payload, token) {
   // A lost response does not mean a password, code or registration was not processed.
   let response, data;
   try {
-    response = await fetch(API_ORIGIN + '/api/' + route, options);
+    response = await fetch(AUTH_BASE + route, options);
     data = await response.json();
   } catch (error) {
+    if (timeout.signal.aborted) throw new Error('账号认证服务连接超时，请稍后重试');
     if (!response || error.name !== 'SyntaxError') throw connectionError('账号认证服务', error);
+  } finally {
+    timeout.close();
   }
   if (!data || (response.ok && typeof data.ok !== 'boolean')) {
     throw new Error('账号认证服务返回异常（HTTP ' + response.status + '），请稍后重试');
@@ -55,7 +73,10 @@ async function workerRequest(route, payload, token) {
 async function vaultRequest(route, {method='GET',body,headers={},binary=false,signal,keepalive=false}={},token) {
   let response;
   try {
-    response = await fetch(FILE_API_ORIGIN + '/api/' + route, {
+    const entry = ['me','status','files','public-files'].includes(route) ||
+      route.startsWith('member-catalog/') || route.startsWith('pref/');
+    const base = sameSite && entry ? '/_session/' : FILE_API_ORIGIN + '/api/';
+    response = await fetch(base + route, {
       method, body, signal, keepalive, credentials:'include', cache:'no-store',
       headers:{
         'X-Amost-Request':'1',
@@ -97,11 +118,9 @@ async function migratePreferences(identity,token) {
 async function readSession(route, options, token, afterAuth = false) {
   if (options.method && options.method !== 'GET') return vaultRequest(route, options, token);
   for (let attempt = 0; ; attempt++) {
-    const timeout = AbortSignal.timeout(8000);
-    const signal = options.signal && AbortSignal.any
-      ? AbortSignal.any([options.signal, timeout]) : options.signal || timeout;
+    const timeout = deadline(8000, options.signal);
     try {
-      return await vaultRequest(route, {...options, signal}, token);
+      return await vaultRequest(route, {...options, signal:timeout.signal}, token);
     } catch (error) {
       if (options.signal?.aborted) throw error;
       const transient = !error.status || error.status === 200 || error.status >= 500;
@@ -112,8 +131,10 @@ async function readSession(route, options, token, afterAuth = false) {
       if (afterAuth && (transient || error.status === 401)) {
         throw new Error('账号已验证，但未能确认登录状态。请检查网络、代理和 Cookie 设置后重新进入网站');
       }
-      if (timeout.aborted) throw connectionError('会话服务', timeout.reason);
+      if (timeout.signal.aborted) throw new Error('会话服务连接超时，请稍后重试');
       throw error;
+    } finally {
+      timeout.close();
     }
   }
 }
@@ -126,14 +147,15 @@ async function cloudRequest(route, options) {
   if(['login','register','register-code'].includes(route)){
     const result=await workerRequest(route,payload);
     if(route==='register-code')return {ok:true,retryAfter:60};
-    sessionStorage.removeItem(SESSION_KEY);
+    try { sessionStorage.removeItem(SESSION_KEY); } catch {}
     await readSession('status', {}, undefined, true);
     return result;
   }
   if(route==='logout'){
     await workerRequest('logout',{});
     if(session?.token)await workerRequest('logout',{},session?.token).catch(()=>{});
-    sessionStorage.removeItem(SESSION_KEY);return {ok:true};
+    try { sessionStorage.removeItem(SESSION_KEY); } catch {}
+    return {ok:true};
   }
   if(route === 'me' || route === 'status'){
     const identity=await readSession(route,options,session?.token);
@@ -177,4 +199,9 @@ export function uploadFile(file,name,kind='file',visibility='private'){
 }
 
 
-export async function publicFiles(){const r=await fetch(FILE_API_ORIGIN+'/api/public-files',{credentials:'include'});if(!r.ok)throw new Error('公开目录暂不可用');return (await r.json()).files;}
+export async function publicFiles(){
+  if(sameSite)return (await vaultRequest('public-files')).files;
+  const r=await fetch(FILE_API_ORIGIN+'/api/public-files',{credentials:'include'});
+  if(!r.ok)throw new Error('公开目录暂不可用');
+  return (await r.json()).files;
+}
