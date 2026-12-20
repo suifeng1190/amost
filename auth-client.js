@@ -14,9 +14,15 @@ function cloudSession() {
   return null;
 }
 
+function connectionError(service, cause) {
+  const reason = cause.name === 'TimeoutError' ? '连接超时' : '连接中断';
+  return new Error(service + reason + '，请检查网络或代理设置后重试');
+}
+
 async function workerRequest(route, payload, token) {
-  const response = await fetch(API_ORIGIN + '/api/' + route, {
+  const options = {
     method: payload === undefined ? 'GET' : 'POST',
+    signal: AbortSignal.timeout(15000),
     credentials:'include',
     cache:'no-store',
     headers:{
@@ -25,8 +31,18 @@ async function workerRequest(route, payload, token) {
       ...(token ? {Authorization:'Bearer ' + token} : {}),
     },
     body:payload === undefined ? undefined : JSON.stringify(payload),
-  });
-  const data = await response.json();
+  };
+  // A lost response does not mean a password, code or registration was not processed.
+  let response, data;
+  try {
+    response = await fetch(API_ORIGIN + '/api/' + route, options);
+    data = await response.json();
+  } catch (error) {
+    if (!response || error.name !== 'SyntaxError') throw connectionError('账号认证服务', error);
+  }
+  if (!data || (response.ok && typeof data.ok !== 'boolean')) {
+    throw new Error('账号认证服务返回异常（HTTP ' + response.status + '），请稍后重试');
+  }
   if(!response.ok || data.ok === false){
     const error = new Error(data.message || '认证服务暂不可用');
     error.status = response.status;
@@ -77,6 +93,31 @@ async function migratePreferences(identity,token) {
   }
 }
 
+// Only retry idempotent session reads. Never replay login or other writes.
+async function readSession(route, options, token, afterAuth = false) {
+  if (options.method && options.method !== 'GET') return vaultRequest(route, options, token);
+  for (let attempt = 0; ; attempt++) {
+    const timeout = AbortSignal.timeout(8000);
+    const signal = options.signal && AbortSignal.any
+      ? AbortSignal.any([options.signal, timeout]) : options.signal || timeout;
+    try {
+      return await vaultRequest(route, {...options, signal}, token);
+    } catch (error) {
+      if (options.signal?.aborted) throw error;
+      const transient = !error.status || error.status === 200 || error.status >= 500;
+      if (!attempt && (transient || (afterAuth && error.status === 401))) {
+        await new Promise(resolve => setTimeout(resolve, 500));
+        continue;
+      }
+      if (afterAuth && (transient || error.status === 401)) {
+        throw new Error('账号已验证，但未能确认登录状态。请检查网络、代理和 Cookie 设置后重新进入网站');
+      }
+      if (timeout.aborted) throw connectionError('会话服务', timeout.reason);
+      throw error;
+    }
+  }
+}
+
 async function cloudRequest(route, options) {
   const {body}=options;
   const payload = typeof body === 'string' ? JSON.parse(body) : undefined;
@@ -86,7 +127,7 @@ async function cloudRequest(route, options) {
     const result=await workerRequest(route,payload);
     if(route==='register-code')return {ok:true,retryAfter:60};
     sessionStorage.removeItem(SESSION_KEY);
-    await vaultRequest('status',{});
+    await readSession('status', {}, undefined, true);
     return result;
   }
   if(route==='logout'){
@@ -95,7 +136,7 @@ async function cloudRequest(route, options) {
     sessionStorage.removeItem(SESSION_KEY);return {ok:true};
   }
   if(route === 'me' || route === 'status'){
-    const identity=await vaultRequest(route,options,session?.token);
+    const identity=await readSession(route,options,session?.token);
     if(route==='me')await migratePreferences(identity,session?.token);
     return identity;
   }
