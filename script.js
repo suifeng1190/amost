@@ -5,7 +5,7 @@ const openMCP=()=>import('./mcp-connect.js?v=oauth-1').then(m=>m.openMCP()).catc
 
 import {bindAccountTheme} from './theme-account.js?v=20261202-workspace23';
 import {windLogo,footerHTML} from './brand.js?v=20261202-workspace23';
-import {mountLandingDither} from './landing-effects.js?v=gold1';
+import {mountLandingDither} from './landing-effects.js?v=fast-1';
 
 
 

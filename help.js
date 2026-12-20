@@ -58,7 +58,7 @@ function prepareRing(){
   const host=$('help-ring'), topics=chapters.filter(c=>!c.parent);
   if(!host.children.length){for(const c of topics){const b=node('button',c.title,'help-topic-shortcut');b.onclick=()=>navigate(c.id);host.append(b);}}
   if(ringTask||navigator.connection?.saveData)return;
-  const mount=()=>{if(topic||$('help-overview').hidden){ringTask=null;return;}ringTask=import('./help-carousel.js?v=gold1').then(({mountHelpRing})=>{if(!topic)mountHelpRing(host,topics,c=>navigate(c.id));else ringTask=null;}).catch(()=>{ringTask=null;});};
+  const mount=()=>{if(topic||$('help-overview').hidden){ringTask=null;return;}ringTask=import('./help-carousel.js?v=20261202-help26').then(({mountHelpRing})=>{if(!topic)mountHelpRing(host,topics,c=>navigate(c.id));else ringTask=null;}).catch(()=>{ringTask=null;});};
   ringTask=true;requestAnimationFrame(()=>requestAnimationFrame(mount));
 }
 window.addEventListener('popstate',route);route();

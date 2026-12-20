@@ -57,7 +57,7 @@ function mountCarousel(){
   carouselLoading=new Promise(resolve=>requestAnimationFrame(()=>setTimeout(resolve,0)))
     .then(()=>{
       if(document.querySelector('.resource-orbit').hidden){carouselLoading=null;host.replaceChildren();return;}
-      return import('./resource-carousel.js?v=gold1').then(()=>{
+      return import('./resource-carousel.js?v=20261201-gray10').then(()=>{
         const finish=()=>{
           if(host.querySelector('.flex-carousel')){
             host.classList.remove('carousel-fallback');
