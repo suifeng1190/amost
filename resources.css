@@ -89,3 +89,10 @@ html[data-theme=light] .resource-body .resource-links a:hover {
   background:var(--resource-color);
   color:#292534;
 }
+
+.resource-downloads{display:grid;gap:8px}
+.resource-downloads h4{font-size:12px;font-weight:600;line-height:1.5;margin:0}
+.resource-downloads .resource-links{margin:0;padding:0}
+.resource-downloads .resource-links a{min-height:36px;white-space:normal}
+.resource-card .resource-downloads p{font-size:11px;line-height:1.65}
+@media(pointer:coarse){.resource-downloads .resource-links a{min-height:44px}}

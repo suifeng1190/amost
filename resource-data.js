@@ -9,11 +9,41 @@ export const categories = [
 ];
 const all=['Windows','macOS','iOS','Android'];
 const link=(label,url,platform)=>({label,url,platform});
+// Shared third-party client. Never put an account's subscription URL in public data.
+const hiddifyRelease='https://github.com/hiddify/hiddify-app/releases/latest/download/';
+const hiddify={
+  name:'Hiddify · 第三方通用客户端',
+  hint:'仅适用于可导出兼容订阅的账号。安装后自行导入，兼容性请先向服务商确认。',
+  links:[
+    link('Windows x64',hiddifyRelease+'Hiddify-Windows-Setup-x64.exe','Windows'),
+    link('macOS DMG',hiddifyRelease+'Hiddify-MacOS.dmg','macOS'),
+    link('iOS App Store','https://apps.apple.com/us/app/hiddify-proxy-vpn/id6596777532','iOS'),
+    link('安卓 APK',hiddifyRelease+'Hiddify-Android-universal.apk','Android')
+  ]
+};
+const uuTestFlight='https://testflight.apple.com/join/tKf1GuGw';
 export const resources = [
-  {category:'magic',name:'UU Connect VPN',mark:'UU',description:'原 UCVPN，现已更名为 UU Connect VPN',tag:'最为推荐',platforms:all,links:[link('打开官网','https://uuvpn.com/'),link('大陆用户下载','https://uuvpn.cyou/')]},
-  {category:'magic',name:'MESL · 网络服务',mark:'ME',description:'MESL 的服务与客户端入口',tag:'最为推荐',platforms:['Windows'],links:[link('打开 MESL','https://mesl.cloud/')],note:'套餐、客户端平台与下载按服务页面指引选择'},
-  {category:'magic',name:'iKuuu',mark:'iK',description:'iKuuu 网络服务入口',tag:'服务入口',links:[link('打开 iKuuu','https://ikuuu.top/')],note:'量大管饱'},
-  {category:'magic',name:'二狗 · 邀请入口',mark:'ER',description:'保留你提供的注册链接与邀请码 BtbFPshb',tag:'邀请链接',links:[link('打开注册链接','https://www.ergou168.com/#/register?code=BtbFPshb')],note:'第三方入口 · 服务与套餐以对方页面为准'},
+  {category:'magic',name:'UU Connect VPN',mark:'UU',description:'原 UCVPN，现已更名为 UU Connect VPN',tag:'最为推荐',platforms:all,
+    downloads:[{name:'UU 官方客户端',links:[
+      link('Windows EXE','https://getex.uc-client.nmytb05.com/updata/2026/12/02/s6f45c4h.exe','Windows'),
+      link('macOS TestFlight',uuTestFlight,'macOS'),
+      link('iOS TestFlight',uuTestFlight,'iOS'),
+      link('安卓 APK','https://getap.uc-client.nmytb05.com/updata/2026/12/02/d8fgf52t.apk','Android'),
+      link('Google Play','https://play.google.com/store/apps/details?id=appjp.ucvpn.com','Android')
+    ]}],
+    links:[link('打开官网','https://uuvpn.com/'),link('官方下载页','https://uuvpn.com/zh/download.html#get-UC')],
+    note:'苹果设备通过 TestFlight 安装，邀请页显示 ucChronoHull，名额以苹果页面为准。'},
+  {category:'magic',name:'MESL · 网络服务',mark:'ME',description:'专用客户端支持四个平台，官网下载需完成人机验证。',tag:'最为推荐',platforms:all,
+    downloads:[{name:'MESL 官方客户端',links:[
+      link('iOS App Store','https://apps.apple.com/us/app/mesl/id6813092621','iOS'),
+      link('全平台官方下载页','https://mesl.cloud/download')
+    ]},{...hiddify,links:hiddify.links.filter(item=>item.platform!=='iOS')}],
+    links:[link('打开 MESL','https://mesl.cloud/')]},
+  {category:'magic',name:'iKuuu',mark:'iK',description:'登录 iKuuu 查看账号支持的客户端和订阅方式。',tag:'服务入口',platforms:all,
+    downloads:[hiddify],links:[link('打开 iKuuu','https://ikuuu.top/')],note:'量大管饱'},
+  {category:'magic',name:'二狗 · 邀请入口',mark:'ER',description:'通过二狗导航站进入官网，登录后查看订阅与安装说明。',tag:'邀请链接',platforms:all,
+    downloads:[hiddify],links:[link('打开注册链接','https://www.ergou168.com/#/register?code=BtbFPshb'),link('二狗导航站','https://www.ergou168.com/')],
+    note:'邀请码 BtbFPshb · 服务与套餐以对方页面为准。'},
   {category:'magic',name:'AdGuard VPN',mark:'AD',description:'独立的 VPN 应用，提供桌面与移动端版本',platforms:all,tag:'官方渠道',links:[link('Windows 安装包','https://github.com/AdguardTeam/AdGuardVPNForWindows/releases/download/v2.10.3/AdGuardVpn-2.10.3.2326.exe','Windows'),link('macOS 安装包','https://agrd.io/vpn_mac','macOS'),link('iOS','https://agrd.io/ios_vpn','iOS'),link('Android APK','https://agrd.io/android_vpn_apk','Android'),link('官方下载页','https://adguard-vpn.com/en/download.html')]},
   {category:'magic',name:'Steam++ / Watt Toolkit',mark:'W+',description:'Steam 等平台的网络工具，提供 Windows 与 macOS 客户端',platforms:['Windows','macOS','Linux'],tag:'官方开源',links:[link('Windows x64 安装包','https://github.com/BeyondDimension/SteamTools/releases/download/3.3.0/Steam%2B%2B_v3.3.0_win_x64_aot.exe','Windows'),link('Mac Apple 芯片','https://github.com/BeyondDimension/SteamTools/releases/download/3.3.0/Steam%2B%2B_v3.3.0_osx_arm64_aot.dmg','macOS'),link('Mac Intel','https://github.com/BeyondDimension/SteamTools/releases/download/3.3.0/Steam%2B%2B_v3.3.0_osx_x64_aot.dmg','macOS'),link('全部版本','https://github.com/BeyondDimension/SteamTools/releases/latest')],note:'收录版本 3.3.0 · 功能范围见项目说明'},
   {category:'magic',name:'Proton VPN',mark:'PR',description:'提供免费与付费方案，支持四个常用系统',platforms:all,tag:'官方渠道',links:[link('Windows x64 安装包','https://github.com/ProtonVPN/win-app/releases/download/v5.1.10/ProtonVPN_v5.1.10_x64.exe','Windows'),link('macOS 下载','https://protonvpn.com/download-macos','macOS'),link('iOS','https://protonvpn.com/download-ios','iOS'),link('Android','https://protonvpn.com/download-android','Android')],source:'https://protonvpn.com/support/download-protonvpn'},

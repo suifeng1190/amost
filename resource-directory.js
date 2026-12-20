@@ -1,12 +1,24 @@
 import {attachInstallControls} from './software-install.js?v=20261202-workspace23';
 import {shareLink} from './share.js?v=20261202-workspace23';
-import {categories,resources} from './resource-data.js?v=orbit-2';
+import {categories,resources} from './resource-data.js?v=clients-1';
 import {resourcePalette} from './resource-colors.js?v=orbit-2';
 let selected='magic',query='',platform='全部';
 let draftbox=null,draftboxLoading=null,carouselLoading=null;
 const el=id=>document.getElementById(id);
 function external(a,url){a.href=url;if(/^https:\/\//.test(url)){a.target='_blank';a.rel='noopener noreferrer';}}
 function button(text,handler){const b=document.createElement('button');b.type='button';b.textContent=text;b.onclick=handler;return b;}
+function linkRow(items){
+  const row=document.createElement('div');
+  row.className='resource-links';
+  for(const item of items){
+    if(platform!=='全部'&&item.platform&&item.platform!==platform)continue;
+    const a=document.createElement('a');
+    a.textContent=item.label+' ↗';
+    external(a,item.url);
+    row.append(a);
+  }
+  return row;
+}
 function render(){
   const category=categories.find(c=>c.id===selected);
   el('collection-title').textContent=query?'搜索结果':category.name;
@@ -20,9 +32,23 @@ function render(){
     const tag=document.createElement('span');tag.className='resource-tag';tag.textContent=r.tag;top.append(mark,tag);
     const h=document.createElement('h3');h.textContent=r.name;
     const p=document.createElement('p');p.textContent=r.description;card.append(top,h,p);
-    if(r.platforms){const os=document.createElement('div');os.className='resource-os';os.textContent=r.platforms.join(' / ');card.append(os);}
-    const links=document.createElement('div');links.className='resource-links';
-    for(const l of r.links.filter(l=>platform==='全部'||!l.platform||l.platform===platform)){const a=document.createElement('a');a.textContent=l.label+' ↗';external(a,l.url);links.append(a);}
+    if(r.platforms&&!r.downloads){const os=document.createElement('div');os.className='resource-os';os.textContent=r.platforms.join(' / ');card.append(os);}
+    for(const group of r.downloads||[]){
+      const row=linkRow(group.links);
+      if(!row.childElementCount)continue;
+      const block=document.createElement('section');
+      block.className='resource-downloads';
+      const heading=document.createElement('h4');
+      heading.textContent=group.name;
+      block.append(heading,row);
+      if(group.hint){
+        const hint=document.createElement('p');
+        hint.textContent=group.hint;
+        block.append(hint);
+      }
+      card.append(block);
+    }
+    const links=linkRow(r.links);
     const share=button('转发',async()=>{const result=await shareLink(r.name,new URL(r.links[0]?.url||location.href,location.href).href);const t=document.querySelector('#toast');if(t&&result){t.textContent=result;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500);}});share.className='text-button';links.append(share);card.append(links);
     if(r.note){const note=document.createElement('p');note.className='resource-note';note.textContent=r.note;card.append(note);}
     if(r.source){const a=document.createElement('a');a.className='resource-source';a.textContent='官方说明 ↗';external(a,r.source);card.append(a);}
@@ -57,7 +83,7 @@ function mountCarousel(){
   carouselLoading=new Promise(resolve=>requestAnimationFrame(()=>setTimeout(resolve,0)))
     .then(()=>{
       if(document.querySelector('.resource-orbit').hidden){carouselLoading=null;host.replaceChildren();return;}
-      return import('./resource-carousel.js?v=orbit-2').then(()=>{
+      return import('./resource-carousel.js?v=clients-1').then(()=>{
         const finish=()=>{
           if(host.querySelector('.flex-carousel')){
             host.classList.remove('carousel-fallback');
