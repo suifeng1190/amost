@@ -42,3 +42,50 @@
 @media(max-width:900px){.resource-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.resource-collection{padding:25px 20px 45px}.collection-heading{align-items:start;flex-direction:column;gap:22px}.collection-title-row h2{font-size:25px}.resource-search{width:100%}.resource-grid{grid-template-columns:1fr;gap:14px}.resource-card{padding:23px}.resource-tools{align-items:start}.resource-body .topbar{padding-top:max(16px,env(safe-area-inset-top))}}
 @media(prefers-reduced-motion:reduce){.resource-card{transition:none}.resource-card:hover{transform:none}}
+
+/* Keep light resource cards in the same palette as their category artwork. */
+html[data-theme=light] .resource-body {
+  --paper:#f5f5f8;
+  --ink:#34323e;
+  --theme-accent:#514c64;
+  --theme-focus:#8576a2;
+  background:var(--paper);
+  color:var(--ink);
+}
+html[data-theme=light] .resource-body #shell-header {
+  background:#f5f5f8ed!important;
+  border-color:#e3e1ea;
+}
+html[data-theme=light] .resource-body .top-nav {
+  background:#e9e7ef;
+  border-color:#dfdce9;
+}
+html[data-theme=light] .resource-body .nav-liquid-pill {background:#554d6c}
+html[data-theme=light] .resource-body :is(.resource-search,#resource-platforms button[aria-pressed=false]) {
+  background:#ecebf2;
+  color:#595568;
+}
+html[data-theme=light] .resource-body .resource-card {
+  background:#fff;
+  --tint:color-mix(in srgb,var(--resource-color) 30%,white);
+}
+html[data-theme=light] .resource-body .resource-card-top {
+  background:linear-gradient(115deg,var(--tint),transparent);
+  border-radius:15px;
+  padding-right:12px;
+}
+html[data-theme=light] .resource-body .resource-mark {
+  background:var(--resource-color);
+  color:#33313e;
+}
+html[data-theme=light] .resource-body :is(.resource-card p,.resource-tag,.resource-os,.resource-source,#resource-count) {
+  color:#605d70!important;
+}
+html[data-theme=light] .resource-body .resource-links a {
+  background:var(--tint);
+  color:#484358;
+}
+html[data-theme=light] .resource-body .resource-links a:hover {
+  background:var(--resource-color);
+  color:#292534;
+}
