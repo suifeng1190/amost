@@ -1,6 +1,6 @@
 import {attachInstallControls} from './software-install.js?v=20261202-workspace23';
 import {shareLink} from './share.js?v=20261202-workspace23';
-import {categories,resources} from './resource-data.js?v=clients-1';
+import {categories,resources} from './resource-data.js?v=clients-2';
 import {resourcePalette} from './resource-colors.js?v=orbit-2';
 let selected='magic',query='',platform='全部';
 let draftbox=null,draftboxLoading=null,carouselLoading=null;
@@ -83,7 +83,7 @@ function mountCarousel(){
   carouselLoading=new Promise(resolve=>requestAnimationFrame(()=>setTimeout(resolve,0)))
     .then(()=>{
       if(document.querySelector('.resource-orbit').hidden){carouselLoading=null;host.replaceChildren();return;}
-      return import('./resource-carousel.js?v=clients-1').then(()=>{
+      return import('./resource-carousel.js?v=clients-2').then(()=>{
         const finish=()=>{
           if(host.querySelector('.flex-carousel')){
             host.classList.remove('carousel-fallback');
