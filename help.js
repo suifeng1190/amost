@@ -1,4 +1,4 @@
-import {chapters} from './help-data.js?v=huawei-guide-2';
+import {chapters} from './help-data.js?v=play-region-1';
 import {footerHTML} from './brand.js?v=20261202-workspace23';
 import {mountLineSidebar} from './help-motion.js?v=fast-1';
 void import('./shell.js?v=20261202-workspace23').then(({mountShell})=>mountShell('help')).catch(()=>{});document.body.insertAdjacentHTML('beforeend',footerHTML());

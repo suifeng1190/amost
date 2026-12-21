@@ -82,6 +82,12 @@ export const chapters = [
         "q": "华为手机 Google Play 安装指南",
         "a": "鸿蒙 HarmonyOS EMUI 谷歌商店 GBox microG Aurora Store 卓易通 出境易",
         "guide": "./help/huawei-google-play/"
+      },
+      {
+        "route": "google-play-region",
+        "q": "Google Play 更改国家或地区",
+        "a": "Google Play 改区教程 更改国家/地区 谷歌商店 切换地区 账号关联地区 付款中心 付款资料 支付方式 绑卡失败 账单地址 英文申请理由 审核失败 余额 订阅 积分 家庭组 家人群组 90 天 48 小时 网络 IP 活动记录 清除缓存 重新登录 重新登入 Android 安卓",
+        "guide": "./help/google-play-region/"
       }
     ]
   },

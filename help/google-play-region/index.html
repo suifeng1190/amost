@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="搬家后怎样更新 Google Play 商店地区、核对付款资料和申请更正 Google 账号关联地区。附 Android 手机操作、英文说明模板与故障排查。">
+  <title>Google Play 更改国家或地区 · 隨風帮助</title>
+  <script src="../../theme.js?v=fast-1"></script>
+  <link rel="stylesheet" href="guide.css">
+  <script defer src="guide.js"></script>
+</head>
+<body>
+<main>
+  <a class="back" href="../../help.html#faq/google-play-region">← 隨風帮助中心</a>
+  <header>
+    <svg viewBox="0 0 160 160" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+      <g transform="rotate(24 80 80)"><circle cx="80" cy="80" r="60"/><ellipse cx="80" cy="80" rx="28" ry="60"/><path d="M20 80h120M29 49q51 14 102 0M29 111q51-14 102 0M80 20v120"/></g>
+      <ellipse cx="80" cy="80" rx="83" ry="24" transform="rotate(-33 80 80)"/><circle cx="143" cy="62" r="5" fill="currentColor"/>
+    </svg>
+    <div class="kicker">手机实用教程　/　02</div>
+    <h1>Google Play<br>更改国家或地区</h1>
+    <p>搬家后商店还显示原来的地区？先确认要改的是哪一项，再按对应步骤操作。</p>
+  </header>
+  <nav aria-label="按问题跳转">
+    <a href="#play"><b>商店地区</b><span>换区或找不到入口</span></a>
+    <a href="#payment"><b>付款资料</b><span>新地址、支付与绑卡</span></a>
+    <a href="#country"><b>账号关联地区</b><span>核对条款与申请更正</span></a>
+    <a href="#fix"><b>手机仍显示旧地区</b><span>刷新、清缓存与重新登录</span></a>
+  </nav>
+  <section id="check">
+    <h2><i>01</i>开始前，检查能否切换</h2>
+    <p>准备一台能打开 Google Play 商店的 Android 设备，点右上角头像，确认选中的是要修改的账号。手机里有多个账号时，先和付款中心右上角的邮箱对照。</p>
+    <fieldset>
+      <legend>切换条件自查</legend>
+      <label><input type="checkbox">我现在居住在要切换到的国家或地区</label>
+      <label><input type="checkbox">我有当地支持的付款方式和真实账单地址</label>
+      <label><input type="checkbox">距首次设置或上次更改 Play 地区已满 90 天</label>
+      <label><input type="checkbox">我目前没有加入 Google 家人群组</label>
+      <output aria-live="polite">0 / 4　逐项核对，勾选只在本页生效</output>
+    </fieldset>
+    <p>至少间隔 90 天，部分账号还会有额外限制。短期旅行时若出现购买地区不符的提示，可直接联系 Google Play 支持。若属于家人群组，请先了解退出对共享服务的影响，管理员还需要单独处理群组。</p>
+    <details><summary>改区前，余额、积分和订阅怎么处理？</summary>
+      <ul><li><b>余额</b>仍留在原地区，切换后不能转到新地区消费。以后切回原地区才可继续使用。</li>
+      <li><b>Play 积分</b>会失去，等级也不会随账号迁移。先考虑是否要兑换。</li>
+      <li><b>订阅</b>可能继续按原付款资料扣款。打开<a href="https://play.google.com/store/account/subscriptions">订阅管理</a>核对续费日、原支付方式及新地区的供应情况。需要迁移时，先确认能重新订阅，再决定是否取消。</li>
+      <li><b>应用和内容</b>的上架范围会变，部分游戏、图书或影视可能无法使用。先查开发者的地区支持说明。</li></ul>
+    </details>
+  </section>
+  <section id="play">
+    <h2><i>02</i>从 Android 商店切换</h2>
+    <ol>
+      <li>打开 <b>Google Play 商店</b>，点右上角头像，进入「设置」。</li>
+      <li>打开「常规」，找到「账号和设备偏好设置」，再点「国家/地区和个人资料」。不同版本的名称会略有不同。</li>
+      <li>已有多个地区资料时，点选实际居住地。首次添加该地区时，选中它，按页面指引添加当地付款方式并确认。</li>
+      <li>记录提交时间，给系统留出 <b>48 小时</b>更新。回到同一个账号的地区列表，核对当前选择。</li>
+    </ol>
+    <aside><b>怎样判断成功？</b>以商店里选中的地区为准。界面语言、商品币种和一条绑卡报错都不能单独证明改区成功。</aside>
+    <details><summary>列表里没有新地区，应该查什么？</summary>
+      <p>先回到<a href="#check">条件自查</a>。检查所在地、最近一次切换日期和家人群组，再核对付款资料。网络不稳定时可换用当地可信的家庭网络或手机流量。代理可能影响位置判断，第三方 IP 评分无法判定账号资格。</p>
+    </details>
+    <a href="https://support.google.com/googleplay/answer/7431675?hl=zh-Hans">Google Play 地区规则与操作说明 ↗</a>
+  </section>
+  <section id="payment">
+    <h2><i>03</i>核对付款资料和支付方式</h2>
+    <p>付款资料保存账单所属国家、姓名和地址。付款方式是具体用来扣款的银行卡等工具。搬到另一个国家时，需要为新地区创建对应的资料。</p>
+    <ol>
+      <li>进入<a href="https://payments.google.com/gp/w/home/settings">Google 付款中心设置</a>。如果有多份资料，先切换到要检查的那份，找到国家或地区。</li>
+      <li>仅在同一国家内搬家，可更新地址。跨国搬家时，点国家或地区旁的编辑按钮，按提示新建付款资料。若没有入口，回到 Play 商店按第 02 节添加。</li>
+      <li>按账单填写真实姓名、街道、城市、邮编和所在地区，按需提供可联系的电话。不要用随机生成的地址替代账单信息。</li>
+      <li>前往<a href="https://payments.google.com/gp/w/home/paymentmethods">付款方式</a>添加当地支持的方式，按提示完成银行验证。完成后回到商店检查。</li>
+    </ol>
+    <details><summary>必须先关闭旧付款资料吗？</summary><p>无需为了切换商店地区而先关旧资料。已有订阅、待处理款项或退款时尤其需要保留。付款中心设置底部如有关闭入口，只有确实要停用该资料并已了解对交易记录和服务的影响时才考虑。拿不准时先咨询 Google 支持。</p></details>
+    <details><summary>绑卡失败或提示付款被拒</summary><p>检查付款中心有没有验证提醒，再核对账单地址、邮编、卡片有效期和可用额度。确认银行允许这类线上交易。若仍被拒，保留错误代码，联系发卡行或查看<a href="https://support.google.com/googleplay/answer/1267137?hl=zh-Hans">付款问题排查</a>，避免连续提交。</p></details>
+  </section>
+  <section id="country">
+    <h2><i>04</i>更正 Google 账号关联地区</h2>
+    <p>Google 账号关联地区用于确定适用的条款和服务提供方。只有这项记录也和实际居住地不符时才需要申请。仅想更新商店地区，可以直接看第 02 节。</p>
+    <ol>
+      <li>用同一个账号打开<a href="https://policies.google.com/terms?hl=zh-CN">Google 服务条款</a>，核对国家或地区版本。需要进一步确认时查看<a href="https://policies.google.com/faq?hl=zh-CN">账号关联地区说明</a>。</li>
+      <li>如果记录有误，打开<a href="https://policies.google.com/country-association-form">关联地区更改申请</a>，选择实际居住地和符合事实的原因。只有其他选项都不适用时，才选「以上都不是」。</li>
+      <li>按需说明何时迁居、目前住在哪里及页面显示的错误地区。提交后检查账号邮箱和垃圾邮件，审核时间以 Google 的回复为准。</li>
+    </ol>
+    <details><summary>英文申请理由示例 · 迁居后仍显示旧地区</summary>
+      <p>仅适合已实际迁居的情况。把方括号里的内容改成自己的信息，再核对一遍。</p>
+      <blockquote id="example" lang="en">I moved from [previous country] to [current country] in [month and year]. My Google Account still lists [country shown]. Could you review the country associated with my account and update it to reflect where I now live?</blockquote>
+      <button type="button" id="copy">复制英文模板</button><span id="notice" role="status"></span>
+    </details>
+    <details><summary>申请被拒，要清空活动记录再试吗？</summary>
+      <p>先读拒绝邮件，检查是否选错账号、资料不一致，或把商店设置和条款地区混淆了。只有信息有误或有新情况时再按邮件指引补充。</p>
+      <p><a href="https://myactivity.google.com/myactivity">我的活动记录</a>用于管理隐私，可按日期或产品筛选。改区无需删除全部历史，也无需刻意制造搜索、观看、下载或地图活动。删除前请读<a href="https://support.google.com/accounts/answer/465?hl=zh-Hans">活动记录删除说明</a>。</p>
+    </details>
+  </section>
+  <section id="fix">
+    <h2><i>05</i>手机仍显示旧地区</h2>
+    <p>如果刚提交，先等待资料同步。超过 48 小时仍没变，再按以下顺序排查。每做完一步都重新打开商店确认，恢复后即可停止。</p>
+    <ol>
+      <li><b>检查账号并更新商店。</b>点头像，打开「设置 → 关于 → 更新 Play 商店」。更新完成后重启手机。</li>
+      <li><b>清除商店缓存。</b>长按 Play 商店图标，打开「应用信息」，强行停止应用，再进入「存储空间和缓存」清除缓存。</li>
+      <li><b>仍未恢复时再清除商店数据。</b>同一位置选择清除存储空间。重新打开后可能需要接受条款，并重新设置家长控制和购买验证。</li>
+    </ol>
+    <details><summary>为什么清完数据仍自动登录？如何重新登录？</summary>
+      <p>Android 仍保存系统账号时，商店可能直接沿用。先确认知道密码、能完成两步验证，且重要邮件、联系人等已经同步。</p>
+      <ol><li>打开手机「设置」，搜索「账号」或「密码和账号」，核对要操作的 Google 邮箱。</li><li>选择从此设备移除账号。该账号的邮件、联系人和相关设置会从手机移除，未同步的数据可能丢失。</li><li>重启设备，在系统账号设置里点「添加账号 → Google」，重新登录并同步，然后进入 Play 商店复查。</li></ol>
+      <a href="https://support.google.com/android/answer/7664951?hl=zh-Hans">Android 添加与移除账号说明 ↗</a>
+    </details>
+    <details><summary>Google Play 服务也要清除数据吗？</summary><p>这是系统服务，和商店应用分开。只有其他步骤都无效时才考虑。在「设置 → 应用 → Google Play 服务 → 存储空间和缓存」先尝试清缓存。清空存储可能移除设备上的密码、交通卡或支付卡，并要求重新验证。未确认备份和恢复方式前请停在这里。</p></details>
+    <aside><b>仍然无法更改？</b>记下设备型号、商店版本、提交时间、当前地区和完整报错，隐去邮箱、地址和卡号后向 <a href="https://support.google.com/googleplay/gethelp?hl=zh-Hans">Google Play 支持</a>求助。不要向他人发送密码或验证码。</aside>
+  </section>
+  <footer><a href="#check">回到条件自查 ↑</a><a href="../huawei-google-play/" target="_blank" rel="noopener">华为手机安装指南 ↗</a></footer>
+</main>
+</body>
+</html>
