@@ -1,6 +1,6 @@
 import {attachInstallControls} from './software-install.js?v=20261202-workspace23';
 import {shareLink} from './share.js?v=20261202-workspace23';
-import {categories,resources} from './resource-data.js?v=clients-2';
+import {categories,resources} from './resource-data.js?v=clients-3';
 import {resourcePalette} from './resource-colors.js?v=orbit-2';
 let selected='magic',query='',platform='全部';
 let draftbox=null,draftboxLoading=null,carouselLoading=null;

@@ -10,6 +10,7 @@ export const categories = [
 const all=['Windows','macOS','iOS','Android'];
 const link=(label,url,platform)=>({label,url,platform});
 const uuTestFlight='https://testflight.apple.com/join/tKf1GuGw';
+const flClash='https://github.com/concord-net/FlClash/releases/download/v0.9.7/FlClash-0.9.7-';
 export const resources = [
   {category:'magic',name:'UU Connect VPN',mark:'UU',description:'原 UCVPN，现已更名为 UU Connect VPN',tag:'最为推荐',platforms:all,
     downloads:[{name:'UU 官方客户端',links:[
@@ -23,6 +24,19 @@ export const resources = [
     note:'苹果设备通过 TestFlight 安装，邀请页显示 ucChronoHull，名额以苹果页面为准。'},
   {category:'magic',name:'MESL · 网络服务',mark:'ME',description:'在 MESL 官网完成验证后，选择对应系统的客户端。',tag:'最为推荐',platforms:all,
     links:[link('MESL 官网','https://mesl.cloud/'),link('官方下载页','https://mesl.cloud/download')]},
+  {category:'magic',name:'GW 树洞',mark:'GW',description:'登录树洞获取订阅，按账号内的使用说明选择客户端。',tag:'服务入口',platforms:all,
+    downloads:[{name:'Streisand · 第三方客户端',links:[
+      link('iOS 美区 App Store','https://apps.apple.com/us/app/streisand/id6450534064','iOS')
+    ]},{name:'FlClash 0.9.7 · 第三方客户端',links:[
+      link('Windows x64 EXE',flClash+'windows-amd64-setup.exe','Windows'),
+      link('Windows ARM64 EXE',flClash+'windows-arm64-setup.exe','Windows'),
+      link('macOS Apple 芯片 DMG',flClash+'macos-arm64.dmg','macOS'),
+      link('macOS Intel DMG',flClash+'macos-amd64.dmg','macOS'),
+      link('安卓 ARM64 APK',flClash+'android-arm64.apk','Android'),
+      link('安卓 ARMv7 APK',flClash+'android-armv7.apk','Android')
+    ]}],
+    links:[link('打开 GW 树洞','https://nihao.gwshudong.com/')],
+    note:'安装前请在树洞确认订阅格式与客户端兼容。'},
   {category:'magic',name:'iKuuu',mark:'iK',description:'登录 iKuuu 查看客户端和订阅方式。',tag:'服务入口',
     links:[link('登录 iKuuu','https://ikuuu.top/')],note:'量大管饱'},
   {category:'magic',name:'二狗 · 邀请入口',mark:'ER',description:'从二狗导航站进入官网，登录后查看安装说明。',tag:'邀请链接',
