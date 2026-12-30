@@ -1,6 +1,7 @@
 // Resource destinations checked against publisher pages on 2026-12-01
 export const categories = [
   {id:'magic',name:'魔法链接',en:'STAY CONNECTED',color:'#c4badf',mark:'↗',description:'连接世界，也连接下一次灵感'},
+  {id:'tutorials',name:'各类教程',en:'STEP BY STEP',color:'#b8c9ed',mark:'▷',description:'账号、网络与钱包、银行卡和水电账单的操作示意'},
   {id:'web',name:'通用网站',en:'OPEN THE WEB',color:'#c1d4c5',mark:'◎',description:'从设计灵感到代码发布的常用入口'},
   {id:'apps',name:'通用软件',en:'YOUR DAILY KIT',color:'#b8d0da',mark:'⌘',description:'把顺手的工具放在一起'},
   {id:'shop',name:'购买渠道',en:'FIND YOUR TOOLS',color:'#e4c7ab',mark:'◇',description:'订阅与工具的购买入口'},
