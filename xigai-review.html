@@ -71,8 +71,42 @@ main.wrap{padding-top:5px}
 @media(min-width:681px) and (max-width:845px){.bar nav{gap:7px}.bar nav button{font-size:13px}.bar .tools{gap:6px}.bar .tools a{font-size:12px}.bar .brand{font-size:16px}}
 @media(max-width:680px){.bar nav{gap:3px;justify-content:space-between}.bar nav button{gap:3px;font-size:13px}.count{padding:1px 4px}}
 @media(max-width:342px){.bar nav button{font-size:12px}.bar nav .count{display:none}}
+.reader-bar{position:sticky;top:0;z-index:2;background:var(--paper);padding:7px 0}
+.reader-side{top:78px;max-height:calc(100dvh - 98px);overflow:auto}
+.reader-side .frame-choice{padding:9px 0}
+.text-controls{justify-content:space-between;padding:0 4px 6px}
+.text-controls button{min-height:38px;font-size:14px}
+.text-controls #font-size{color:var(--muted);font-variant-numeric:tabular-nums}
+.transcript{padding:28px 32px;line-height:1.88;overflow-wrap:anywhere;line-break:strict;color:#263530;user-select:text}
+.transcript>p,.transcript .extra p{margin:0 0 .78em;line-height:inherit;font-size:inherit;color:inherit}
+.transcript h2,.transcript h3{font-size:1.12em;line-height:1.55;margin:1.42em 0 .65em;font-weight:700;color:#132e23}
+.transcript h2{font-size:1.27em;color:#20654b;padding-bottom:10px;border-bottom:1px solid #d8e7dc}
+.transcript>*:first-child{margin-top:0}
+.transcript>*:last-child{margin-bottom:0}
+.transcript strong{font-weight:600;color:#ae3820}
+.transcript .cue{border-left:3px solid #cc522d;border-radius:0 12px 12px 0;background:#fff3e9;padding:.65em .95em .85em;margin:.85em 0 1.16em;color:#922e16;font-weight:650;line-height:1.75}
+.cue .line{justify-content:space-between;font-size:13px;margin-bottom:.36em;gap:6px;flex-wrap:wrap}
+.cue .line button,.cue .line a{color:#923b29;font-size:13px;min-height:32px}
+.extra{border-left:3px solid #a6cbb9;padding-left:.84em;margin:1em 0}
+.extra>b{font-size:14px;color:var(--green)}.extra p{margin-top:.4em}
+[data-para].located{outline:2px solid #ebbd6d;outline-offset:3px;border-radius:6px}
+#dlg.proof{width:min(96vw,620px);padding:15px;max-height:95dvh}
+.proof-bar{display:flex;align-items:center;justify-content:space-between;margin:10px 0}
+#book-query{width:100%;margin:12px 0}#book-hits .ink-jump time{min-width:28px}
+@media(max-width:760px){
+ .reader-grid{gap:2px}.reader-modes{display:none}
+ .reader-top .reader-links{gap:5px;justify-content:space-between;width:100%}
+ .reader-top .reader-links>*{font-size:13px;padding:8px clamp(5px,2vw,12px)}
+ .transcript{padding:17px 15px;border-radius:13px;line-height:1.8}
+ .transcript .cue{padding:.6em .72em .7em}.cue .line .row{gap:10px}
+ .reader-pane{min-width:0}
+ #dlg{padding:18px}.reader-bar select{max-width:100%}
+}
+@media(max-width:350px){.reader-top .reader-links>*{padding:8px 5px;font-size:12px}.transcript{padding:15px 12px}.text-controls .row{gap:9px}}
+
+
 </style>
-<header><div class="wrap bar"><button class="brand" data-do="home"><span class="logo"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 6Q8 3 2 5V19Q8 17 12 20Q16 17 22 19V5Q16 3 12 6V20"/><path d="m14 11 2 2 4-5"/></svg></span>习概自习室</button><nav id="nav"></nav><div class="tools"><a class="back" href="./help.html?v=mobileink1#study/xigai-review">← 学习工具</a><a class="video" id="source" target="_blank" rel="noopener">回看原视频 ↗</a></div></div></header>
+<header><div class="wrap bar"><button class="brand" data-do="home"><span class="logo"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 6Q8 3 2 5V19Q8 17 12 20Q16 17 22 19V5Q16 3 12 6V20"/><path d="m14 11 2 2 4-5"/></svg></span>习概自习室</button><nav id="nav"></nav><div class="tools"><a class="back" href="./help.html?v=mobiletype2#study/xigai-review">← 学习工具</a><a class="video" id="source" target="_blank" rel="noopener">回看原视频 ↗</a></div></div></header>
 <div id="sync" class="wrap" role="status" aria-live="polite">检查登录状态…</div><main class="wrap" id="app"></main>
 <dialog id="dlg"></dialog><template id="illustration"><svg viewBox="0 0 450 280" class="art" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 <defs>
@@ -116,8 +150,8 @@ main.wrap{padding-top:5px}
 </g></g></svg>
 </template>
 <script type="module">
-const {connect}=await import('./xigai-sync.js?v=ink1')
-  .catch(()=>import('./xigai-sync.js?v=ink1-retry'))
+const {connect}=await import('./xigai-sync.js?v=type2')
+  .catch(()=>import('./xigai-sync.js?v=type2-retry'))
   .catch(error=>{
     document.querySelector('#sync').textContent='同步组件加载失败';
     document.querySelector('#app').innerHTML='<div class="box center"><h2>暂时无法连接学习工具</h2><p>已保存的进度不会被修改。</p><button class="btn primary">重新加载</button></div>';
@@ -184,7 +218,10 @@ case 'reader':reader();break;
 case 'guide':reader(i);break;
 case 'ink-index':inkIndex();break;
 case 'ink':{const [ch,f]=v.split('-').map(Number);dlg.close();reader(ch,f);break}
-case 'frame':reader(unit,i);break;
+case 'frame':openFrame(i);break;
+case 'font':resizeText(i);break;
+case 'jump-line':goLine(i);break;
+case 'find-text':findText();break;
 case 'zoom':zoomSheet();break;
 case 'home':home();break;case 'notes':notes();break;case 'compare':compare();break;case 'pair':{let arr=related[i].map(v=>Q[v]);again(arr,'易混辨析 · '+pairs[i][0]);break}case 'errors':errors();break;case 'resume':quiz();break;case 'expand':{let all=[...document.querySelectorAll('.notes details')],o=all.some(d=>!d.open);all.forEach(d=>d.open=o);el.textContent=o?'全部收起':'全部展开';break}
 case 'mix':choose();break;case 'ch':choose(i);break;case 'kind':choose(-1,i);break;case 'close':dlg.close();break;
@@ -208,67 +245,96 @@ function compare(){page('compare',`<section class="narrow notes"><div class="lin
 
 const guide=[{"title":"导论 · 两个结合与思想内涵","ch":[0],"t":2339,"img":"01.png","tips":[{"t":75,"label":"时代背景与两个结合","hand":false,"img":"t75.png"},
 {"t":115,"label":"时代课题","hand":false,"img":"t115.png"},
-{"t":165,"label":"思想内涵与基本方略","hand":true,"img":"t165.png"}]},
+{"t":165,"label":"思想内涵与基本方略","hand":true,"img":"t165.png"}],"lines":["#导论","##1. 习近平新时代中国特色社会主义思想创立的时代背景","1. 世界百年之未有之大变局加速演进","2. 中华民族复兴进入关键时期","##2. 习近平新时代中国特色社会主义思想是“两个结合”","马克思主义基本原理*同中国具体实际相结合，同中华优秀传统文化*相结合","1. 两个结合是对*坚持和发展马克思主义*作出的重大理论贡献","2. 坚持把马克思主义基本原理同*中国具体实际*相结合，用马克思主义之“矢”去射新时代中国之“的”。","3. 坚持把马克思主义基本原理同*中华优秀传统文化*相结合，不断夯实马克思主义中国化时代化的历史基础和群众基础。","##3. 时代课题","习思想，从理论和实际上科学回答了 新时代","坚持和发展 什么样的中国特色社会主义，怎样坚持和发展*中国特色社会主义*","建设 什么样的社会主义现代化强国，怎样建设*社会主义现代化强国*","建设 什么样的长期执政的马克思主义政党，怎样建设*长期执政的马克思主义政党*","等重大的时代课题","##4. 习近平新时代中国特色社会主义思想内涵","十个明确 十四个坚持 十三个方面成就","@165 主体内容　基本方略"]},
 {"title":"六个必须坚持、两个确立与四个自信","ch":[0,1],"t":2342,"img":"02.png","tips":[{"t":275,"label":"六个必须坚持","hand":true,"img":"t275.png"},
 {"t":305,"label":"两个确立","hand":false,"img":"t305.png"},
-{"t":465,"label":"四个自信","hand":false,"img":"t465.png"}]},
-{"title":"新时代的内涵与意义","ch":[1],"t":2345,"img":"03.png","tips":[{"t":645,"label":"新时代的五层内涵","hand":true,"img":"t645.png"}]},
+{"t":465,"label":"四个自信","hand":false,"img":"t465.png"}],"lines":["##5. 六个必须坚持（方法论）","*党的二十大*提出，是习思想的*世界观和方法论*","1. 必须坚持*人民至上*，是根本价值立场，体现了历史唯物主义群众史观","2. 必须坚持*自信自立*，是内在精神特质，体现了客观规律性和主观能动性的有机结合","3. 必须坚持*守正创新*，是鲜明理论品格，体现了变与不变，继承与发展的内在联系","4. 必须坚持*问题导向*，是重要实践要求，体现了矛盾的普遍性和客观性","5. 必须坚持*系统观念*，是基本思想和工作方法，体现了辩证唯物主义思想普遍联系的原理","6. 必须坚持*胸怀天下*，是中国共产党人的境界格局，体现了马克思主义追求人类进步和解放的崇高理想","@275 人民自信创新，问题系统天下","##6. 两个确立","十九届六中全会，党确立习近平同志*党中央的核心、全党的核心地位*，确立习近平新时代中国特色社会主义思想的*指导地位*","两个确立是党在新时代取得的*重大政治成果*，对新时代党和国家事业发展、对推进中华民族伟大复兴历史进程具有决定性意义","#第一章 新时代坚持和发展中国特色社会主义","##1. 四个自信","*道路自信，理论自信，制度自信，文化自信*（更基础，更广泛，更深厚的自信，是一个国家发展中最基本，最深沉，最持久的力量）"]},
+{"title":"新时代的内涵与意义","ch":[1],"t":2345,"img":"03.png","tips":[{"t":645,"label":"新时代的五层内涵","hand":true,"img":"t645.png"}],"lines":["改革开放以来我们取得一切成绩和进步的*根本原因*，归结起来就是开辟了中国特色社会主义道路，形成了中国特色社会主义理论体系，确立了中国特色社会主义制度，发展了中国特色社会主义文化。","坚定道路自信，就是坚信*中国特色社会主义道路*是我国实现社会主义现代化、创造人民美好生活的必由之路，是实现中华民族伟大复兴的*必由之路*。","坚定理论自信，就是坚信*中国特色社会主义理论体系*是指导党和人民实现中华民族伟大复兴的正确理论，是立足时代前沿、与时俱进的*科学理论*。","坚定制度自信，就是坚信*中国特色社会主义制度*是当代中国发展进步的*根本制度保障*，是具有明显制度优势，强化自我完善能力的先进制度。","坚持文化自信，就是坚信*中国特色社会主义文化*积淀着中华民族最深层的精神追求，代表着中华民族独特的*精神标识*，是激励全党全国各族人民奋勇前进的*强大精神力量*。","##2. 新的历史方位：中国特色社会主义新时代","##3. 中国特色社会主义进入新时代的内涵","中国特色社会主义新时代","1. 是承前启后、继往开来、在新的历史条件下夺取*中国特色社会主义伟大胜利*的时代","2. 是决胜*全面建成小康社会*，进而*全面建设社会主义现代化强国*的时代","3. 是全国各族人民团结奋斗、不断创造美好生活、逐步实现*全体人民共同富裕*的时代","4. 是全体中华儿女勠力同心、奋力实现*中华民族伟大复兴中国梦*的时代","5. 是我国不断*为人类作出更大贡献*的时代","@645 什么样的时代|夺胜利，建强国，享富裕，兴中华，献人类","中国特色社会主义进入新时代","1. 意味着近代以来久经磨难的中华民族迎来了*从站起来，富起来到强起来的伟大飞跃*，迎来了*实现中华民族伟大复习的光明前景*","2. 意味着科学*社会主义*在21世纪的中国焕发出强大生机活力，在世界上高高举起了*中国特色社会主义*伟大旗帜","3. 意味着中国特色社会主义*道路理论制度文化*不断发展，拓展了发展中国家走向现代化的途径，给世界上那些既希望加快发展有希望保持自身独立性的国家和民族提供了*全新选择*，为解决人类问题贡献了*中国智慧和中国方案*。"]},
 {"title":"社会主要矛盾与两个布局","ch":[1],"t":2348,"img":"04.png","tips":[{"t":725,"label":"社会主要矛盾","hand":false,"img":"t725.png"},
 {"t":765,"label":"五位一体与四个全面","hand":true,"img":"t765.png"},
-{"t":795,"label":"战略目标与战略举措","hand":true,"img":"t795.png"}]},
+{"t":795,"label":"战略目标与战略举措","hand":true,"img":"t795.png"}],"lines":["*党的十九大*作出中国特色社会主义进入新时代这个重大政治论断","##4. 社会主要矛盾","已经转化为*人民日益增长的美好生活需要*和*不平衡不充分的发展*之间的矛盾","我国仍处于并长期处于*社会主义初级阶段*的*基本国情没有变*，我国是*世界最大发展中国家*的*国际地位没有变*","##5. 五位一体","*经济*建设，*政治*建设，*文化*建设，*社会*建设，*生态文明*建设","关系：各方面*相互联系，相互促进，不可分割*，共同构筑起中国特色社会主义事业的全局","关系必须写!!!!","@765 总体布局","##6. 四个全面","全面深化改革，全面依法治国，全面从严治党，全面建设社会主义现代化国家","“四个全面”作为具有内在理论和实践逻辑关系的统一体来把握和推进，它们*相辅相成，相互促进，相得益彰*","全面建设社会主义现代化国家是*战略目标*，在四个全面中居于*引领地位*","全面深化改革，全面依法治国，全面从严治党是*三大战略举措*，为全面建设社会主义现代化国家提供*重要保障*","@765 战略布局","@795 战略目标"]},
 {"title":"中国梦、全面小康与现代化强国","ch":[2],"t":2351,"img":"05.png","tips":[{"t":865,"label":"中国梦与全面建成小康社会","hand":false,"img":"t865.png"},
-{"t":905,"label":"全面建成社会主义现代化强国","hand":false,"img":"t905.png"}]},
+{"t":905,"label":"全面建成社会主义现代化强国","hand":false,"img":"t905.png"}],"lines":["#第二章 以中国式现代化全面推进中华民族伟大复兴","##1. 中国梦的本质","实现中华民族伟大复兴的中国梦，本质是*国家富强，民族振兴，人民幸福*","##2. 全面建成小康社会","2021年7月1日 *中国共产党成立100周年*大会上 宣布","实现了第一个百年奋斗目标，在中华大地上*全面建成了小康社会*","我国脱贫攻坚取得全面胜利，现行标准下*9899万*农村*贫困人口*全部脱贫，*832个贫困县*全部摘帽，*128万个贫困村*全部出列，区域性整体贫困得到解决","重大意义","1. 全面建成小康社会，我国经济实力，科技实力，综合国力和人民生活水平跃上新的大台阶。","2. 全面建成小康社会，高质量完成了社会主义现代化建设“三步走”战略的第二步，使中华民族伟大复兴向前迈进新的一大步。","3. 全面建成小康社会，探索了人类解决贫困问题的新路径，为推进人类文明进步做出了重大贡献。","##3.全面建成社会主义现代化强国","党的二十大明确，全面建成社会主义现代化强国 总的战略安排分两步走：","第一步，*2020年到2035年基本实现社会主义现代化*","（2035年，我国发展的总体目标是：经济实力，科技实力，综合国力大幅跃升，人均国内生产总值迈上新的大台阶，达到中等发达国家水平）","第二步，*2035年到本世纪中叶*把我国建成*富强民主文明和谐美丽*的社会主义现代化强国"]},
 {"title":"中国式现代化的中国特色与本质要求","ch":[2],"t":2354,"img":"06.png","tips":[{"t":955,"label":"中国式现代化的五个中国特色","hand":true,"img":"t955.png"},
-{"t":1015,"label":"本质要求与人类文明新形态","hand":false,"img":"t1015.png"}]},
+{"t":1015,"label":"本质要求与人类文明新形态","hand":false,"img":"t1015.png"}],"lines":["##4. 中国式现代化的中国特色（必须背!!!）","1. 中国式现代化是*人口规模巨大*的现代化（显著特征）","2. 中国式现代化是*全体人民共同富裕*的现代化（本质特征）","3. 中国式现代化是*物质文明和精神文明相协调*的现代化（崇高追求）","4. 中国式现代化是*人与自然和谐共生*的现代化（鲜明特点）","5. 中国式现代化是*走和平发展道路*的现代化（突出特征）","@955 人共文|和平","##5.中国式现代化的本质要求","1.坚持中国共产党的领导","2.坚持中国特色社会主义","3.实现高质量发展","4.发展全过程人民民主","5.丰富人民精神世界","6.实现全体人民共同富裕","7.促进人与自然和谐共生","8.推动构建人类命运共同体","9.创造人类文明新形态","这一本质要求符合*人类现代化的一般规律*，阐明了中国式现代化的*内在规定性*","##6. 为什么中国式现代化创造了人类文明新形态？","1. 中国式现代化提供了一种*全新的现代化模式*","2. 中国式现代化是对西方现代化理论和实践的*重大超越*","3. 中国式现代化为广大发展中国家提供了*全新选择*"]},
 {"title":"重大原则、重大关系与党的领导","ch":[2,3],"t":2357,"img":"07.png","tips":[{"t":1085,"label":"重大原则与重大关系","hand":false,"img":"t1085.png"},
-{"t":1105,"label":"党的全面领导","hand":false,"img":"t1105.png"}]},
+{"t":1105,"label":"党的全面领导","hand":false,"img":"t1105.png"}],"lines":["##7. 推进中国式现代化需要牢牢把握的重大原则","1. 坚持和加强党的全面领导","2. 坚持中国特色社会主义道路","3. 坚持以人民为中心的发展思想","4. 坚持深化改革开放","5. 坚持发扬斗争精神","##8. 推进中国式现代化需要正确处理的重大关系","1. 正确处理顶层设计与实践探索的关系","2. 正确处理战略与策略的关系","3. 正确处理守正与创新的关系","4. 正确处理效率与公平的关系","5. 正确处理活力与秩序的关系","6. 正确处理自立自强与对外开放的关系","#第三章 坚持党的全面领导","1.中国特色社会主义*最本质的特征*是中国共产党领导，中国特色社会主义*制度的最大优势*是中国共产党领导，中国共产党是*最高政治领导力量*，坚持党中央集中统一领导是*最高政治原则*。","##2.为什么中国共产党领导是中国特色社会主义制度的最大优势？","1.中国共产党以马克思主义作为行动指南，在实践中不断推进马克思主义中国化现代化，为坚持和完善马克思主义制度*提供强大理论优势*。"]},
 {"title":"党的全面领导与以人民为中心","ch":[3,4],"t":2360,"img":"08.png","tips":[{"t":1145,"label":"党的领导","hand":false,"img":"t1145.png"},
-{"t":1205,"label":"人民立场","hand":false,"img":"t1205.png"}]},
+{"t":1205,"label":"人民立场","hand":false,"img":"t1205.png"}],"lines":["2.中国共产党的*自身优势*是中国特色社会主义制度优势的主要来源。","3.中国共产党能够集中全党全国力量、凝聚全民族共同意识，在各项事业中发挥*总览全局、协调各方*的作用，确保中国特色社会主义制度的显著优势充分彰显。","##3.党的领导是*全面的、系统的、整体的*（看一下即可）","1.党的领导是全面的。在领导对象、领导内容、领导过程、领导方式上。","2.党的领导是系统的。党在推进各项事业发展中发挥着把方向，谋大局，定政策，促改革的作用，通过总揽全局，协调各方，把党的领导落实到国家治理各领域各方面各环节。","3.党的领导是整体的。党要完整发挥领导功能，无论是党的中央组织还是地方组织，基层组织，都要按照党章的规定发挥各自作用。","#第四章 坚持以人民为中心","##1. 为什么*人民立场*是中国共产党的*根本政治立场*？","政治立场是一个政党观察、认识、处理政治问题的*立足点*，反应了这个政党的世界观、方法论和执政理念，体现了这个政党的根本属性。","人民立场是中国共产党的根本政治立场，是我们党区别于其他政党的显著标志。","坚持这一根本立场，就要坚持以人民为中心的执政理念，将其贯穿于党和国家事业发展各方面。","1. 坚持人民立场，就要始终牢记党的*初心和使命*（为中国人民谋幸福，为中华民族谋复兴）。","2. 坚持人民立场，就要始终保持*党同人民群众的血肉联系*。","3. 坚持人民立场，就要*热爱*人民、*尊重*人民、*敬畏*人民。"]},
 {"title":"共同富裕与全面深化改革开放","ch":[4,5],"t":2363,"img":"09.png","tips":[{"t":1305,"label":"共同富裕的原则","hand":true,"img":"t1305.png"},
 {"t":1415,"label":"全面深化改革总目标","hand":true,"img":"t1415.png"},
-{"t":1435,"label":"改革开放的方法论","hand":false,"img":"t1435.png"}]},
+{"t":1435,"label":"改革开放的方法论","hand":false,"img":"t1435.png"}],"lines":["##2. 怎么样使推动全体人民共同富裕取得更为明显的实质性进展？","1. 共同富裕是中国特色社会主义的*本质要求*，是中国式现代化的*重要特征*。","2. 共同富裕是全体人民共同富裕，是人民群众物质生活和精神生活都富裕。","3. 扎实推进共同富裕，必须坚持正确的原则和科学的思路。促进共同富裕，要把握好*鼓励创新致富、坚持基本经济制度、尽力而为量力而行、坚持循序渐进的原则*。","@1305 正确原则|创富守制度，尽力循序","4. 推进全体人民共同富裕与促进人的全面发展是高度统一的。","#第五章 全面深化改革开放","1.*2013年11月*，党的*十八届三中全会*通过《*中共中央关于全面深化改革若干重大问题的决定*》，对全面深化改革进行了总体擘画。","##2.全面深化改革总目标：","*完善和发展*中国特色社会主义制度（*根本方向*），推进国家*治理体系*和*治理能力*现代化（*鲜明指向和时代要求*）。","这一总目标是一个内涵丰富的有机整体，两句话都讲，才是完整的、全面的。","@1415 制度完善和发展，治理体系能力现代化","##3. 全面深化改革开放要坚持正确方法论","1. 增强全面深化改革的*系统性、整体性、协同性*。","2. 加强*顶层设计*和*摸着石头过河*相结合。","3. 统筹*改革发展稳定*。改革发展稳定是我国社会主义现代化建设的*三个重要支点*。改革是经济社会发展的*强大动力*，发展是解决一切经济社会问题的*关键*，稳定是改革发展的*前提*。","4. 胆子要大，步子要稳。"]},
 {"title":"新发展理念与基本经济制度","ch":[6],"t":2366,"img":"10.png","tips":[{"t":1495,"label":"新发展理念与基本经济制度","hand":false,"img":"t1495.png"},
-{"t":1535,"label":"公有制经济与非公有制经济","hand":false,"img":"t1535.png"}]},
+{"t":1535,"label":"公有制经济与非公有制经济","hand":false,"img":"t1535.png"}],"lines":["5. 坚持重大改革于法有据。","#第六章 推动高质量发展","##1. 新发展理念：创新，协调，绿色，开放，共享","科学内涵：","*创新*是引领发展的*第一动力*，创新发展注重的是*解决发展动力问题*。","*协调*是持续健康发展的*内在要求*，协调发展注重的是*解决发展不平衡问题*。","*绿色*是永续发展的*必要条件*和人民对美好生活追求的重要体现，绿色发展注重的是*解决人与自然和谐共生问题*。","*开放*是国家繁荣发展的*必由之路*，开放发展注重的是*解决发展内外联动问题*。","*共享*是中国特色社会主义的*本质要求*，共享发展注重的是*解决社会公平正义问题*。","##2. 社会主义基本经济制度：","公有制为主体，多种所有制经济共同发展，","按劳分配为主，多种分配方式并存，","社会主义市场经济体制等。","这一新概括，包括所有制、分配制度、资源配置体制机制等方面，是*相互联系、相互支持、相互促进*的内在统一整体。","##3. 公有制经济，非公有制经济","“两个毫不动摇”：毫不动摇*巩固和发展*公有制经济，毫不动摇*鼓励、支持、引导*非公有制经济发展","公有制经济：*国有*经济，*集体*经济，混合所有制经济中的国有成分和集体成分。","非公有制经济：*个体*经济，*私营*经济，*港澳台投资*经济，*外商投资*经济，混合所有制经济中的非国有成分和非集体成分。"]},
 {"title":"市场经济、新发展格局与教育科技人才","ch":[6,7,8],"t":2369,"img":"11.png","tips":[{"t":1555,"label":"市场和政府的作用与新发展格局","hand":false,"img":"t1555.png"},
-{"t":1615,"label":"教育、科技、人才与政治发展道路","hand":false,"img":"t1615.png"}]},
+{"t":1615,"label":"教育、科技、人才与政治发展道路","hand":false,"img":"t1615.png"}],"lines":["##4. 社会主义市场经济体制","处理好*政府*和*市场*的关系：*市场*在资源配置中起*决定性*作用","##5. 新发展格局：","以国内大循环为主体，国内国际双循环相互促进","#第七章 社会主义现代化建设的教育、科技、人才战略","实施*科教兴国*战略、*人才强国*战略、*创新驱动发展*战略","1. 科教兴国战略，就是要全面落实*科学技术是第一生产力*的思想","2. 人才强国战略，就是要牢固树立*人才资源是第一资源*的理念。","3. 创新驱动战略，就是要坚持*创新是第一动力*。","#第八章 发展全过程人民民主","##1. 中国特色社会主义政治发展道路","必须坚持*党的领导*（最根本），*人民当家做主*，*依法治国有机统一*。","党的领导是人民当家做主和依法治国的*根本保证*，人民当家做主是社会主义民主政治的*本质特征*，依法治国是党领导人民治理国家的*基本方式*。","三者统一于我国*社会主义民主政治*伟大实践。"]},
 {"title":"全过程人民民主与全面依法治国","ch":[8,9],"t":2372,"img":"12.png","tips":[{"t":1665,"label":"全过程人民民主","hand":false,"img":"t1665.png"},
-{"t":1705,"label":"根本政治制度与法治道路核心要义","hand":false,"img":"t1705.png"}]},
+{"t":1705,"label":"根本政治制度与法治道路核心要义","hand":false,"img":"t1705.png"}],"lines":["##2. 全过程人民民主","1. 全过程人民民主是*过程*民主和*成果*民主的统一。","2. 全过程人民民主是*程序*民主和*实质*民主的统一。","3. 全过程人民民主是*直接*民主和*间接*民主的统一。","4. 全过程人民民主是*人民*民主和*国家意志*的统一。","全过程人民民主是*全链条、全方位、全覆盖*的民主（特点）","全过程人民民主是社会主义民主政治的本质属性，是*最广泛、最真实、最管用*的民主","##3.根本政治制度和基本政治制度","根本政治制度：*人民代表大会*制度","基本政治制度：中国共产党领导的*多党合作和政治协商*制度、*民族区域自治*制度、*基层群众自治*制度","#第九章 全面依法治国","##1. 中国特色社会主义法治道路的核心要义","坚持*党的领导*，坚持中国特色社会主义*制度*，贯彻中国特色社会主义*法治理论*。","这三个方面规定和确保了中国特色社会主义法治体系的*制度属性和前进方向*。","党的领导是中国特色社会主义最本质的特征，是社会主义法治最根本的保证。","中国特色社会主义制度是中国特色社会主义法治体系的根本制度基础，是全面推进依法治国的根本制度保障。","中国特色社会主义法治理论是中国特色社会主义法治体系的理论指导和学理支撑，是全面推进依法治国的行动指南。"]},
 {"title":"法治体系建设与文化强国","ch":[9,10],"t":2375,"img":"13.png","tips":[{"t":1755,"label":"法治体系建设","hand":true,"img":"t1755.png"},
 {"t":1773.4,"label":"法治体系建设的圈记","hand":true,"img":"t1773.png"},
-{"t":1805,"label":"文化繁荣兴盛","hand":false,"img":"t1805.png"}]},
+{"t":1805,"label":"文化繁荣兴盛","hand":false,"img":"t1805.png"}],"lines":["##2. 更好推进中国特色社会主义法治体系建设","1. 加快形成*完备*的法律*规范*体系","2. 加快形成*高效*的法治*实施*体系","3. 加快形成*严密*的法治*监督*体系","4. 加快形成*有力*的法治*保障*体系","5. 加快形成*完善*的党内*法规*体系","@1773.4 完规高效施|严密监有力保|完善党内规","##3. 法治中国建设的总体目标","2025年，党领导*全面依法治国机制体制更加健全*，以宪法为核心的中国特色社会主义法律体系更加完备，职责明确、依法行政的政府治理体系日益健全，相互配合、相互制约的司法权运行机制更加科学有限，法治社会建设取得重大进展，党内法规体系更加完善，中国特色社会主义法治体系初步形成。","到2035年，法治国家、法治政府、政府社会基本建成，*中国特色社会主义法治体系基本形成*，人民平等参与、平等发展权利得到充分保障，国家治理体系和治理能力现代化基本实现。","#第十章 建设社会主义文化强国","##1. 为什么文化繁荣兴盛是实现中华民族伟大复兴的必然要求？","1. 文化繁荣兴盛是实现中华民族伟大复兴的*精神支撑*。","2. 文化繁荣兴盛是建设社会主义现代化强国的*应有之义*。","3. 文化繁荣兴盛是满足人民日益增长的美好生活需要的*内在要求*。","4. 文化繁荣兴盛是在世界文化激荡中站稳脚跟的*前提基础*。"]},
 {"title":"文化自信、中华文明与民生","ch":[10,11],"t":2378,"img":"14.png","tips":[{"t":1875,"label":"中华文明的突出特性","hand":true,"img":"t1875.png"},
-{"t":1905,"label":"民生与发展","hand":false,"img":"t1905.png"}]},
+{"t":1905,"label":"民生与发展","hand":false,"img":"t1905.png"}],"lines":["##2. 如何坚定中国特色社会主义文化自信？","1. *中华优秀传统文化*是我们坚定文化自信的*深厚基础*。","2. 党领导人民在伟大斗争中孕育的*革命文化和社会主义先进文化*是我们坚定文化自信的*坚强基石*。","3. 中国特色社会主义*伟大实践*是我们坚定文化自信的*现实基础*。","##3.中国共产党人精神谱系的源头：伟大的建党精神","##4.中华优秀传统文化，中华文明的突出特征","*连续性、创新性、统一性、包容性、和平性*","@1875 连创统包和","连续性从根本上决定了中华民族必然走自己的路。","创新性从根本上决定了中华民族守正不守旧、尊古不复古的进取精神，决定了中华民族不惧新挑战、勇于接受新事物的无畏品格。","统一性从根本上决定了中华民族各民族文化融为一体、即使遭遇重大挫折也牢固凝聚，决定了国土不可分、国家不可乱、民族不可散、文明不可断的共同信念，决定了国家统一永远是中国核心利益的核心，决定了一个坚强统一的国家是各族人民的命运所系。","包容性从根本上决定了中华民族交往交流交融的历史取向，决定了中国各宗教信仰多元并存的和谐格局，决定了中华文化对世界文明兼收并蓄的开放胸怀。","和平性从根本上决定了中国始终是世界和平的建设者、全球发展的贡献者、国际秩序的维护者，决定了中国不断追求文明交流互鉴而不搞文化霸权，决定了中国不会把自己的价值观念与政治体制强加于人，决定了中国坚持合作、不搞对抗，决不搞“党同伐异”的小圈子。","#第十一章 以保障和改善民生为重点加强社会建设","##1. 民生和发展的关系","发展是*改善民生*的*物质基础*，离开发展谈改善民生是无水之源、无本之木。","民生连着内需、连着发展。*抓民生也是抓发展*，持续不断改善民生，能够有效解决群众后顾之忧，调动人们发展生产的积极性，增进社会消费预期，立于扩大内需，催生新的增长点。"]},
 {"title":"社会治理、生态文明与国家安全","ch":[11,12,13],"t":2381,"img":"15.png","tips":[{"t":1955,"label":"社会治理与生态文明","hand":false,"img":"t1955.png"},
 {"t":1975,"label":"双碳目标的时间","hand":true,"img":"t1975.png"},
 {"t":2035,"label":"总体国家安全观","hand":true,"img":"t2035.png"},
-{"t":2055,"label":"统筹发展和安全","hand":false,"img":"t2055.png"}]},
-{"title":"国防和军队建设与一国两制","ch":[14,15],"t":2384,"img":"16.png","tips":[{"t":2075,"label":"强军目标与一国两制","hand":false,"img":"t2075.png"}]},
+{"t":2055,"label":"统筹发展和安全","hand":false,"img":"t2055.png"}],"lines":["要全面把握民生和发展*相互牵动、互为条件*的关系。","##2. 社会治理体系","党的十九届四中全会提出，完善*党委领导、政府负责、民主协商、社会协同、公众参与、法治保障、科技支撑*的社会治理体系。","#第十二章 建设社会主义生态文明","##1.绿水青山就是金山银山","生态环境保护和经济发展是*辩证统一、相辅相成*的关系。发展经济不能对资源和生态环境竭泽而渔，生态环境保护也不是舍弃经济发展而缘木求鱼，而是要坚持在发展中保护、在保护中发展。","党的*十九大*把“增强绿水青山就是金山银山的意识”等*写入党章*","*2018*年3月*十三届全国人大*一次会议通过的宪法修正案把生态文明*写入宪法*。","##2. 推进碳达峰碳中和，实现“双碳”目标","@1975 2030　2060","#第十三章 维护和塑造国家安全","##1. 总体国家安全观","以人民安全为宗旨、以政治安全为根本、以经济安全为基础、以军事、科技、文化、社会安全为保障，以促进国际安全为依托。","@2035 人宗政本经基础，四军科文社保障|国际安全为依托","##2. 统筹发展和安全","1.发展和安全是两件大事。","发展解决的是动力问题，是推动国家和民族赓续绵延的根本支撑。"]},
+{"title":"国防和军队建设与一国两制","ch":[14,15],"t":2384,"img":"16.png","tips":[{"t":2075,"label":"强军目标与一国两制","hand":false,"img":"t2075.png"}],"lines":["安全解决的是保障问题，是确保国家和民族行稳致远的坚强柱石。","2.发展是安全的基础，安全是发展的条件和保障。","3.发展和安全是一体之两翼、驱动之双轮、必须同步推进。","#第十四章 建设巩固国防和强大人民军队","##1.新时代的强军目标：建设一支听党指挥、能打胜仗、作风优良的人民军队。","听党指挥是灵魂，决定军队建设的政治方向。","能打胜仗是核心，反应军队的根本职能和军队建设的根本指向。","作风优良是保证，关系军队的性质、宗旨、本色。","#第十五章 坚持“一国两制”和推进祖国完全统一","##1. 把握一国和两制的关系","一国是实行两制的前提和基础，两制从属和派生于一国，并统一于一国之内。"]},
 {"title":"中国特色大国外交与全面从严治党","ch":[16,17],"t":2387,"img":"17.png","tips":[{"t":2095,"label":"人类命运共同体","hand":false,"img":"t2095.png"},
 {"t":2125,"label":"全球倡议","hand":true,"img":"t2125.png"},
 {"t":2155,"label":"全面从严治党","hand":false,"img":"t2155.png"},
-{"t":2315,"label":"新时代党的建设总要求","hand":true,"img":"t2315.png"}]}];
+{"t":2315,"label":"新时代党的建设总要求","hand":true,"img":"t2315.png"}],"lines":["#第十六章 中国特色大国外交和推动构建人类命运共同体","##1. 构建人类命运共同体","携手世界各国人民共同建设*持久和平、普遍安全、共同繁荣、开放包容、清洁美丽*的世界","##2.全人类共同价值","和平、发展、公平、正义、民主、自由","##3. 全球治理倡议","2023年3月，习近平在中国共产党与世界政党高层对话会上提出全球文明倡议","倡导尊重世界*文明多样性*，倡导弘扬全人类*共同价值*，倡导重视文明*传承*和*创新*，倡导加强*国际人文交流合作*。","@2125 发展、安全、文明","#第十七章 全面从严治党","全面从严治党，核心是加强党的领导，基础在全面，关键在严，要害在治。","##1. 新时代党的建设总要求：","根本方针：坚持党要管党，全面从严治党","建设目标：把党建设成为始终走在时代前列、人民衷心拥护、用于自我革命、经得起各种风浪考验、朝气蓬勃的马克思主义政党。",">新时代党的建设总要求：坚持和加强党的全面领导，坚持党要管党、全面从严治党，以加强党的长期执政能力建设、先进性和纯洁性建设为主线，以党的政治建设为统领，以坚定理想信念宗旨为根基，以调动全党积极性、主动性、创造性为着力点，全面推进党的政治建设、思想建设、组织建设、作风建设、纪律建设，把制度建设贯穿其中，深入推进反腐败斗争，不断提高党的建设质量，把党建设成为始终走在时代前列、人民衷心拥护、勇于自我革命、经得起各种风浪考验、朝气蓬勃的马克思主义执政党。","@2315 全面领导严治党|长期执政先纯主|党政统领，信念根基|调积主创着力点|政组想作纪制","##2. 把党的政治建设摆在首位","党的政治建设是党的*根本性建设*。把政治建设纳入党的建设*总体布局*并摆在*首位*，是新时代我们党对马克思主义党建理论的*重大创新*。"]}];
 const srcFor=x=>'./assets/xigai/'+x.img;
-let unit=0,frame=0,readTimer,restoring=false,restoreId=0;
+const unmark=x=>x.replace(/^#+|^>|^@[\d.]+ |\*/g,'').replaceAll('|',' ');
+const paint=x=>esc(x).replace(/\*([^*]+)\*/g,'<strong>$1</strong>');
+const written=s=>s.startsWith('@');
+const inkTime=s=>Number(s.slice(1,s.indexOf(' ')));
+const headFor=(p,n)=>unmark(p.lines.slice(0,n+1).reverse().find(s=>s.startsWith('#'))||p.title);
+let unit=0,readTimer,restoring=false,restoreId=0,font=18;
+try{const n=Number(localStorage.getItem('xigai-font'));if(n>=16&&n<=26)font=n}catch{}
 function readLabel(r){
-  const row=guide[r.ch], tip=row.tips[r.frame-1];
-  return tip?(tip.hand?'手写 · ':'圈画 · ')+tip.label:row.title;
+  const p=guide[r.ch];
+  if(r.para>=0&&written(p.lines[r.para]||''))return '手写 · '+unmark(p.lines[r.para]).slice(0,18);
+  return r.para>=0?headFor(p,r.para):p.title;
 }
+const jumpBtn=(i,n,prefix,label)=>btn('ink:'+i+'-'+n,`<time>${prefix}</time><span>${esc(label)}</span>`,'ink-jump');
 function inkIndex(){
-  const items=guide.map((p,i)=>p.tips.map((x,j)=>x.hand?
-    btn('ink:'+i+'-'+(j+1),`<time>${stamp(x.t)}</time><span>${x.label}</span>`,'ink-jump'):'').join('')).join('');
-  modal('手写口诀与批注',items);
+  modal('手写口诀与批注',guide.map((p,i)=>p.lines.map((s,n)=>written(s)?
+    jumpBtn(i,n,stamp(inkTime(s)),headFor(p,n).replace(/^\d+\.\s*/,'')+' · '+unmark(s).slice(0,20)):'').join('')).join(''));
 }
-function rememberReading(){
+function findText(){
+  modal('查找讲义','<input class="search" id="book-query" type="search" aria-label="查找讲义" placeholder="搜索正文、章节或口诀"><div id="book-hits"></div>');
+  const input=$('#book-query');
+  input.oninput=()=>{
+    const q=input.value.trim().replace(/\s+/g,'');
+    $('#book-hits').innerHTML=guide.map((p,i)=>p.lines.map((s,n)=>{
+      const text=unmark(s),j=text.replace(/\s+/g,'').indexOf(q);
+      if(q?j===-1:!/^#[^#]/.test(s))return '';
+      return jumpBtn(i,n,'P'+(i+1),text.length>52?text.slice(Math.max(0,j-14),j+36)+'…':text);
+    }).join('')).join('')||'<p>未找到匹配内容</p>';
+  };
+  input.oninput();input.focus();
+}
+function cursor(){
+  const rows=document.querySelectorAll('[data-para]');
+  const y=$('.reader-bar').getBoundingClientRect().height+16;
+  let para=-1,offset=0;
+  rows.forEach((row,n)=>{
+    const r=row.getBoundingClientRect();
+    if(r.top<=y){para=n;offset=Math.round(Math.min(1,(y-r.top)/r.height)*1000)}
+  });
+  return {ch:unit,frame:0,para,offset};
+}
+function rememberReading(next){
   clearTimeout(readTimer);readTimer=null;
   if(view!=='reader'||restoring)return;
-  const rect=$('.slide-window').getBoundingClientRect();
-  const offset=rect.top>=0?0:Math.round(Math.min(1,-rect.top/rect.height)*1000);
-  if(st.reading?.ch===unit&&st.reading.frame===frame&&st.reading.offset===offset)return;
-  st.reading={ch:unit,frame,offset};save('reading');
+  next=next||cursor();
+  if(Object.keys(next).every(k=>st.reading?.[k]===next[k]))return;
+  st.reading=next;save('reading');
 }
 function flushReading(){if(readTimer)rememberReading()}
 window.addEventListener('scroll',()=>{
-  if(view!=='reader'||restoring)return;
+  if(view!=='reader'||restoring||dlg.open)return;
   if(!readTimer)readTimer=setTimeout(rememberReading,160);
 },{passive:true});
 window.addEventListener('pagehide',flushReading);
@@ -276,47 +342,78 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)flushReadin
 document.addEventListener('click',e=>{
   if(view==='reader'&&e.target.closest('[data-do],a'))flushReading();
 },true);
+function goLine(para,offset=0,saveNow=true){
+  const target=$('[data-para="'+para+'"]');
+  clearTimeout(readTimer);readTimer=null;
+  if(saveNow)rememberReading({ch:unit,frame:0,para,offset});
+  const ticket=++restoreId;
+  restoring=true;
+  if(target){
+    const r=target.getBoundingClientRect();
+    scrollTo(0,scrollY+r.top+offset*r.height/1000-$('.reader-bar').offsetHeight-12);
+    if(saveNow){target.classList.add('located');setTimeout(()=>target.classList.remove('located'),1900)}
+  }else scrollTo(0,0);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{if(ticket===restoreId)restoring=false}));
+}
+function resizeText(d){
+  const pos=cursor();
+  font=Math.max(16,Math.min(26,font+d));
+  try{localStorage.setItem('xigai-font',String(font))}catch{}
+  $('.transcript').style.fontSize=font+'px';
+  $('#font-size').textContent=font;
+  goLine(pos.para,pos.offset,false);
+}
 function zoomSheet(){
   const el=$('.slide-window'), large=el.classList.toggle('zoom');
-  $('#zoom-sheet').textContent=large?'还原':'放大';
   el.scrollLeft=large?(el.scrollWidth-el.clientWidth)/2:0;
-  if(el.getBoundingClientRect().top<0)el.scrollIntoView({block:'start'});
 }
-function reader(ch,n=0){
-  const restore=ch===undefined,i=ch??st.reading?.ch??0,p=guide[i];
-  const k=restore?Math.min(st.reading?.frame||0,p.tips.length):n,x=k?p.tips[k-1]:p;
-  const ticket=++restoreId;
-  clearTimeout(readTimer);readTimer=null;restoring=false;
-  unit=i;frame=k;
+function openFrame(j){
+  const p=guide[unit],x=j?p.tips[j-1]:p;
+  const title=j?x.label:'第 '+(unit+1)+' 页原图';
+  dlg.classList.add('proof');
+  dlg.addEventListener('close',()=>dlg.classList.remove('proof'),{once:true});
+  modal(title,`<div class="proof-bar">${btn('frame:'+(j-1),'上一张','text',!j?'disabled':'')}${video(x.t)}${btn('frame:'+(j+1),'下一张','text',j===p.tips.length?'disabled':'')}</div><div class="slide-window"><button data-do="zoom" aria-label="切换图片大小"><img width="480" height="640" src="${srcFor(x)}" alt="${title}"></button></div>`);
+  dlg.scrollTop=0;
+}
+function rowHtml(s,n){
+  const a='data-para="'+n+'"';
+  if(written(s)){
+    const t=inkTime(s),f=guide[unit].tips.findIndex(x=>x.t===t)+1;
+    return `<aside ${a} class="cue"><div class="line"><b>手写笔记</b><div class="row">${btn('frame:'+f,'看原笔迹')}<a href="${url+t}" target="_blank" rel="noopener">${stamp(t)} ↗</a></div></div>${s.slice(s.indexOf(' ')+1).split('|').map(w=>'<div>'+esc(w)+'</div>').join('')}</aside>`;
+  }
+  if(s.startsWith('##'))return `<h3 ${a}>${paint(s.slice(2))}</h3>`;
+  if(s.startsWith('#'))return `<h2 ${a}>${paint(s.slice(1))}</h2>`;
+  if(s.startsWith('>'))return `<div ${a} class="extra"><b>视频中的教材原文</b><p>${paint(s.slice(1))}</p></div>`;
+  return `<p ${a}>${paint(s)}</p>`;
+}
+function reader(ch,n=-1){
+  const restore=ch===undefined,r=st.reading,i=ch??r?.ch??0,p=guide[i];
+  clearTimeout(readTimer);readTimer=null;restoring=false;++restoreId;
+  if(dlg.open)dlg.close();
+  unit=i;
   if(location.hash!=='#reader')history.replaceState(null,'','#reader');
-  const label=k?x.label:'讲义原页';
-  const mode=(j,tag,name,hand=false)=>btn('frame:'+j,`<small class="${hand?'written':''}">${tag}</small><span class="frame-name">${name}</span>`,'frame-choice',`aria-label="${tag} ${name}" aria-pressed="${k===j}"`);
   const turn=d=>btn('guide:'+(i+d),d<0?'<span>←</span> 上一页':'下一页 <span>→</span>','text',guide[i+d]?'':'disabled');
   page('reader',`<article class="reader">
-  <div class="reader-top"><div><h2>复习资料</h2><a class="entry-source" href="${url+p.t}" target="_blank" rel="noopener">小发宝耶 · 视频原页 ↗</a></div>
-  <div class="reader-links">${btn('ink-index','手写口诀目录','ink-index')}
-  <a download="习概视频原页与口诀.pptx" href="./xigai-review.pptx?v=ink1">PPT ↓</a>
-  <a download="习概期末复习资料.pdf" href="./xigai-review-guide.pdf?v=ink1">PDF ↓</a></div></div>
-  <div class="reader-bar">${turn(-1)}<select id="guide-ch" aria-label="选择讲义原页">${guide.map((row,j)=>`<option value="${j}" ${j===i?'selected':''}>${j+1} / ${guide.length}　${row.title}</option>`).join('')}</select>${turn(1)}</div>
+  <div class="reader-top"><div><h2>复习资料</h2><a class="entry-source" href="${url+p.t}" target="_blank" rel="noopener">小发宝耶 · 视频讲义 ↗</a></div>
+  <div class="reader-links">${btn('find-text','目录与搜索')}${btn('ink-index','手写口诀','ink-index')}
+  <a download="习概视频讲义与口诀.pptx" href="./xigai-review.pptx?v=type2">PPT ↓</a>
+  <a download="习概期末复习资料.pdf" href="./xigai-review-guide.pdf?v=type2">PDF ↓</a></div></div>
+  <div class="reader-bar">${turn(-1)}<select id="guide-ch" aria-label="选择讲义页">${guide.map((row,j)=>`<option value="${j}" ${j===i?'selected':''}>${j+1} / ${guide.length}　${row.title}</option>`).join('')}</select>${turn(1)}</div>
   <div class="reader-grid"><aside class="box reader-side"><div class="over">第 ${i+1} 页 / 共 ${guide.length} 页</div><h3>${p.title}</h3>
-  <div class="reader-modes" aria-label="本页视频画面">${mode(0,'原页','完整讲义')}
-  ${p.tips.map((a,j)=>mode(j+1,(a.hand?'手写':'圈画')+' '+(j+1),a.label,a.hand)).join('')}</div>
+  <div class="reader-modes">${p.lines.map((s,k)=>s.startsWith('##')?btn('jump-line:'+k,esc(unmark(s)),'frame-choice'):'').join('')}</div>
   <div class="reader-practice">${p.ch.map(id=>btn('ch:'+id,'练'+cn[id]+' '+icon(0,14))).join('')}</div></aside>
-  <section class="reader-pane"><div class="reader-action"><strong aria-live="polite">${label}</strong><a href="${url+x.t}" target="_blank" rel="noopener">回看 ${stamp(x.t)} ↗</a>${btn('zoom','放大','text','id="zoom-sheet"')}</div>
-  <div class="slide-window"><button data-do="zoom" aria-label="切换图片大小"><img width="480" height="640" src="${srcFor(x)}" alt="第 ${i+1} 页　${p.title} · ${label}"></button></div>
-  <div class="reader-nav">${k?btn('frame:'+(k-1),'← 上一张'):turn(-1)}<span>本页 ${k+1} / ${p.tips.length+1} 张</span>${k<p.tips.length?btn('frame:'+(k+1),'下一张 →'):turn(1)}</div>
+  <section class="reader-pane">
+  <div class="line text-controls"><div class="row">${btn('frame:0','讲义原图')}${btn('frame:1','视频圈画')}</div><div class="row">${btn('font:-2','A−','text','aria-label="减小字号"')}<small id="font-size">${font}</small>${btn('font:2','A+','text','aria-label="增大字号"')}</div></div>
+  <article class="transcript box" style="font-size:${font}px">${p.lines.map(rowHtml).join('')}</article>
+  <div class="reader-nav">${turn(-1)}<span>${i+1} / ${guide.length}</span>${turn(1)}</div>
   </section></div></article>`);
   $('#guide-ch').onchange=e=>reader(+e.target.value);
-  const img=$('.slide-window img');
-  img.onerror=()=>{img.parentNode.outerHTML=btn('frame:'+k,'图片未加载，点此重试','reader-retry')};
-  if(restore&&st.reading?.offset){
-    restoring=true;
-    const box=$('.slide-window').getBoundingClientRect();
-    scrollTo(0,scrollY+box.top+box.height*st.reading.offset/1000);
-    requestAnimationFrame(()=>requestAnimationFrame(()=>{if(ticket===restoreId)restoring=false}));
-  }else if(!restore)rememberReading();
+  if(restore){
+    const old=p.tips[r?.frame-1];
+    const para=r?.para??(old?p.lines.findIndex(s=>written(s)&&(inkTime(s)===old.t||old.t===1755&&inkTime(s)===1773.4)):-1);
+    goLine(para,r?.para==null?0:r.offset,false);
+  }else goLine(n);
 }
-
 const save=connect({
   questions:Q,host:$('#sync'),get:()=>st,
   set(next){

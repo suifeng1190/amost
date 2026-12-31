@@ -30,6 +30,7 @@ function clean(raw,legacy=false){
   const r=raw.reading;
   if(Number.isInteger(r?.ch)&&r.ch>=0&&r.ch<17){
     state.reading={ch:r.ch,frame:Number.isInteger(r.frame)&&r.frame>=0&&r.frame<=4?r.frame:0,
+      ...(Number.isInteger(r.para)&&r.para>=-1&&r.para<80?{para:r.para}:{}),
       offset:Number.isInteger(r.offset)?Math.max(0,Math.min(1000,r.offset)):0,at:stamp(r.at)};
   }
   const s=raw.session;
