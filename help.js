@@ -1,4 +1,4 @@
-import {chapters} from './help-data.js?v=study-xigai-sync1';
+import {chapters} from './help-data.js?v=study-xigai-sync2';
 import {footerHTML} from './brand.js?v=20261202-workspace23';
 import {mountLineSidebar} from './help-motion.js?v=fast-1';
 void import('./shell.js?v=20261202-workspace23').then(({mountShell})=>mountShell('help')).catch(()=>{});document.body.insertAdjacentHTML('beforeend',footerHTML());
