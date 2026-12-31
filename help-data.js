@@ -119,11 +119,12 @@ export const chapters = [
       {
         "route": "xigai-review",
         "q": "习概期末自查 · 章节练习与易混辨析",
-        "a": "覆盖导论和 17 章，共 110 道单选、多选和填空题。可以按章节练习，也可以先看考点笔记和 10 组易混对照，再集中重练错题。",
+        "a": "覆盖导论和 17 章，共 110 道单选、多选和填空题。复习资料含 36 道简答与材料辨析练习，可下载 PDF。登录同一账号后，可在手机和电脑间接着答题，错题本也会同步。",
         "links": [
-          ["开始自查", "./xigai-review.html"],
-          ["考点笔记", "./xigai-review.html#notes"],
-          ["易混对照", "./xigai-review.html#compare"]
+          ["开始自查", "./xigai-review.html?v=sync1"],
+          ["复习资料", "./xigai-review.html?v=sync1#reader"],
+          ["考点笔记", "./xigai-review.html?v=sync1#notes"],
+          ["易混对照", "./xigai-review.html?v=sync1#compare"]
         ]
       }
     ]
