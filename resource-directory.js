@@ -27,6 +27,8 @@ function renderFilters(){
   filters.classList.toggle('lesson-filters',guides);
   filters.setAttribute('aria-label',guides?'按教程主题筛选':'按系统筛选');
   el('resource-search').placeholder=guides?'搜索教程':'搜索';
+  filters.hidden=!guides&&selected!=='magic';
+  if(filters.hidden)return;
   for(const label of tutorialFilters(guides)){
     const b=button(label,()=>{
       platform=label;
@@ -38,6 +40,7 @@ function renderFilters(){
   }
 }
 function render(){
+  const controls=[];
   const guides=selected==='tutorials';
   const lessons=(guides||(query&&platform==='全部'))?findLessons(query,platform):[];
   const category=categories.find(c=>c.id===selected);
@@ -72,57 +75,149 @@ function render(){
     const share=button('转发',async()=>{const result=await shareLink(r.name,new URL(r.links[0]?.url||location.href,location.href).href);const t=document.querySelector('#toast');if(t&&result){t.textContent=result;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500);}});share.className='text-button';links.append(share);card.append(links);
     if(r.note){const note=document.createElement('p');note.className='resource-note';note.textContent=r.note;card.append(note);}
     if(r.source){const a=document.createElement('a');a.className='resource-source';a.textContent='官方说明 ↗';external(a,r.source);card.append(a);}
-    el('resource-grid').append(card);attachInstallControls(card,r,platform);
+    el('resource-grid').append(card);controls.push(attachInstallControls(card,r,platform));
   }
-  if(!rows.length&&!lessons.length){const empty=document.createElement('p');empty.className='resource-empty';empty.textContent=guides?'没有匹配的教程，试试其他主题或关键词':'还没有匹配项，试试其他关键词或系统';el('resource-grid').append(empty);}
+  if(!rows.length&&!lessons.length){const empty=document.createElement('p');empty.className='resource-empty';empty.textContent=guides?'没有匹配的教程，试试其他主题或关键词':'没有匹配的资源，试试其他关键词';el('resource-grid').append(empty);}
+  return Promise.all(controls);
 }
-function show(id,push=false){
+const compact=matchMedia('(max-width:820px)');
+const main=document.querySelector('.resource-main');
+const orbit=document.querySelector('.resource-orbit');
+const host=el('resource-carousel');
+const topics=document.createElement('div');
+topics.className='resource-topics';
+orbit.append(topics);
+const icons={
+  magic:'M10 14a4 4 0 0 0 6 0l4-4a4.2 4.2 0 0 0-6-6l-2 2M14 10a4 4 0 0 0-6 0l-4 4a4.2 4.2 0 0 0 6 6l2-2',
+  tutorials:'M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14',
+  web:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M2 12h20M12 2C6 6 6 18 12 22 18 18 18 6 12 2',
+  apps:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+  shop:'M4 7h16l1 14H3zM8 10V6a4 4 0 1 1 8 0v4',
+  mods:'M7 6h10c3 0 4 6 5 12q-1 4-6-2H8q-5 6-6 2C3 12 4 6 7 6ZM6 11h4m-2-2v4m7-1h.2m2-2h.2',
+  drafts:'M2 7V5a1 1 0 0 1 1-1h6l3 3h9a1 1 0 0 1 1 1v11H2zM2 10h20'
+};
+function buildTopics(){
+  if(topics.childElementCount)return;
+  for(const c of categories){
+    const item=button('',()=>show(c.id,true));
+    item.dataset.topic=c.id;
+    const dark=resourcePalette(c.color,true);
+    item.style.setProperty('--tile',c.color);
+    item.style.setProperty('--tile-night',dark.surface);
+    item.innerHTML=`<svg class="topic-glyph" aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><path d="${icons[c.id]||icons.web}"/></svg><strong></strong><svg class="topic-go" aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 12h17m-6-6 6 6-6 6"/></svg>`;
+    item.querySelector('strong').textContent=c.name;
+    topics.append(item);
+  }
+}
+let useList=false;
+function loadCarousel(){
+  if(carouselLoading)return carouselLoading;
+  carouselLoading=new Promise(resolve=>{
+    const done=success=>{
+      clearTimeout(timeout);
+      host.removeEventListener('resource-painted',paint);
+      resolve(success);
+    };
+    const paint=()=>done(true);
+    const timeout=setTimeout(()=>done(false),6500);
+    host.addEventListener('resource-painted',paint);
+    import('./resource-carousel.js?v=paint1').then(()=>{
+      if(host.classList.contains('carousel-fallback'))done(false);
+    }).catch(()=>done(false));
+  });
+  return carouselLoading;
+}
+async function mountCarousel(){
+  const list=compact.matches||useList;
+  orbit.classList.toggle('uses-topics',list);
+  if(list){buildTopics();return}
+  if(!await loadCarousel()){
+    useList=true;
+    buildTopics();
+    orbit.classList.add('uses-topics');
+  }
+}
+const frame=()=>new Promise(resolve=>requestAnimationFrame(resolve));
+let route=0;
+async function completeImages(container){
+  await Promise.all([...container.querySelectorAll('img')].map(async img=>{
+    img.loading='eager';
+    try{await img.decode()}catch{
+      if(img.closest('.lesson-cover'))img.closest('.lesson-cover').classList.add('cover-unavailable');
+      img.hidden=true;
+    }
+  }));
+}
+function waitForDraftStyle(){
+  const css=document.querySelector('link[href*="draftbox.css"]');
+  if(!css||css.sheet)return;
+  return new Promise((yes,no)=>{
+    css.addEventListener('load',yes,{once:true});
+    css.addEventListener('error',no,{once:true});
+  });
+}
+async function show(id,push=false){
+  const seq=++route;
   closeLesson();
   const valid=categories.some(c=>c.id===id);
   const drafts=id==='drafts';
-  document.querySelector('.resource-orbit').hidden=valid;
+  const page=main.closest('.app-page');
+  page.inert=true;
+  document.body.removeAttribute('data-resource-ready');
+  document.body.setAttribute('aria-busy','true');
+  window.startResourceWait();
+  orbit.hidden=valid;
   document.querySelector('.resource-collection').hidden=!valid||drafts;
-  const box=document.querySelector('#resource-draftbox');if(box)box.hidden=!drafts;
+  const box=el('resource-draftbox');
+  box.hidden=!drafts;
   if(!drafts)draftbox?.suspend();
   document.body.classList.toggle('resource-inside',valid);
   document.body.classList.toggle('draftbox-inside',drafts);
-  if(drafts){if(!draftboxLoading)draftboxLoading=import('./draftbox.js?v=20261202-workspace23').then(async({mountDraftbox})=>{draftbox=await mountDraftbox(box);}).catch(error=>{box.textContent='草稿箱读取失败：'+error.message;draftboxLoading=null;});else draftbox?.refresh();}
-  else if(valid){selected=id;query='';platform='全部';el('resource-search').value='';renderFilters();render();}
   if(push)history.pushState({resource:true},'',id?'#'+id:location.pathname);
-  if(valid){document.querySelector('.resource-main').scrollTop=0;if(!drafts)el('resource-back').focus({preventScroll:true});}
-  else {
-    mountCarousel();
-    document.querySelector('.flex-carousel, .carousel-fallback button')?.focus({preventScroll:true});
+  try{
+    const styles=document.querySelectorAll('link[href^="./resources.css"],link[href="./resource-carousel.css"],link[href="./app.css"],link[href^="./theme.css"],link[href^="./style.css"],link[href^="./tutorials.css"],link[href^="./software-install.css"]');
+    if([...styles].some(style=>!style.sheet))throw Error('资源页样式未加载完成');
+    if(drafts){
+      if(!draftboxLoading)draftboxLoading=import('./draftbox.js?v=20261202-workspace23')
+        .then(async({mountDraftbox})=>{draftbox=await mountDraftbox(box)});
+      if(draftbox)await draftbox.refresh();
+      else await draftboxLoading;
+      await waitForDraftStyle();
+    }else if(valid){
+      selected=id;query='';platform='全部';el('resource-search').value='';
+      renderFilters();
+      await render();
+      if(seq!==route)return;
+      await completeImages(el('resource-grid'));
+    }else await mountCarousel();
+    if(seq!==route)return;
+    main.scrollTop=0;
+    await document.fonts.ready;
+    await frame();
+    if(seq!==route)return;
+    page.inert=false;
+    document.body.dataset.resourceReady='true';
+    document.body.setAttribute('aria-busy','false');
+    window.finishResourceWait();
+    window.WithwindLoader?.ready();
+    if(!document.querySelector('dialog[open]')){
+      const target=drafts?el('db-back'):valid?el('resource-back'):orbit.classList.contains('uses-topics')?topics.querySelector('button'):host.querySelector('.flex-carousel');
+      if(push||history.state?.resource)target?.focus({preventScroll:true});
+    }
+  }catch(error){
+    if(seq===route)window.resourceFailed();
+    console.error(error);
   }
 }
-function mountCarousel(){
-  if(carouselLoading)return;
-  const host=el('resource-carousel');
-  host.classList.add('carousel-fallback');
-  for(const category of categories)host.append(button(category.name,()=>show(category.id,true)));
-  // Render usable categories before loading the enhanced carousel.
-  carouselLoading=new Promise(resolve=>requestAnimationFrame(()=>setTimeout(resolve,0)))
-    .then(()=>{
-      if(document.querySelector('.resource-orbit').hidden){carouselLoading=null;host.replaceChildren();return;}
-      return import('./resource-carousel.js?v=lessons-1').then(()=>{
-        const finish=()=>{
-          if(host.querySelector('.flex-carousel')){
-            host.classList.remove('carousel-fallback');
-            observer.disconnect();
-          }else if(host.querySelector('button img'))observer.disconnect();
-        };
-        const observer=new MutationObserver(finish);
-        observer.observe(host,{childList:true,subtree:true});
-        finish();
-      });
-    })
-    .catch(()=>{});
-}
+compact.addEventListener('change',()=>{if(!orbit.hidden)show('')});
+
+
+
 function followLocation(){
   const id=location.hash.slice(1);
   if(id.startsWith('tutorials/')){
-    if(!history.state?.lesson||document.querySelector('.resource-collection').hidden)show('tutorials');
-    openLesson(id.slice('tutorials/'.length));
+    const ready=(!history.state?.lesson||document.querySelector('.resource-collection').hidden||!document.body.dataset.resourceReady)?show('tutorials'):Promise.resolve();
+    ready.then(()=>{if(location.hash.slice(1)===id&&document.body.dataset.resourceReady)openLesson(id.slice('tutorials/'.length))});
   }else show(id);
 }
 export function mountDirectory(){

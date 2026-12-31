@@ -20,8 +20,31 @@ html[data-theme=dark] #withwind-loader{background:#101012;color:#c2afd4}
 @keyframes ww-logo-jolt{0%,15%,57%{transform:none}11%,55%{transform:translateX(-2px)}13%{transform:translateX(2px)}}
 @keyframes ww-logo-slices{0%,15%,57%{opacity:0;transform:none}11%,55%{opacity:.9;transform:translateX(var(--shift))}13%{opacity:.72;transform:translateX(calc(var(--shift) * -0.65))}}
 @media(prefers-reduced-motion:reduce){#withwind-loader :is(.loader-ring,.loader-logo,.loader-logo-slice){animation:none}}
+
+.resource-body:not([data-resource-ready]) .app-page{visibility:hidden;pointer-events:none}
+html .resource-body:not([data-resource-ready]) #withwind-loader{display:grid;animation:none;pointer-events:auto}
+#resource-error{position:fixed;inset:0;z-index:2147483001;place-content:center;text-align:center;background:var(--paper,#f5f5f8);color:var(--ink,#34323e)}
+#resource-error:not([hidden]){display:grid}#resource-error a{color:inherit;margin:8px;padding:10px}
 </style>
-<script>document.documentElement.classList.add('withwind-loading');setTimeout(function(){if(!window.WithwindLoader)document.documentElement.classList.remove('withwind-loading')},7500);</script>
+<script>
+document.documentElement.classList.add('withwind-loading');
+let resourceTimer;
+window.resourceFailed=()=>{
+  clearTimeout(resourceTimer);
+  const error=document.getElementById('resource-error');
+  if(error&&!document.body.dataset.resourceReady)error.hidden=false;
+};
+window.startResourceWait=()=>{
+  clearTimeout(resourceTimer);
+  const error=document.getElementById('resource-error');
+  if(error)error.hidden=true;
+  resourceTimer=setTimeout(window.resourceFailed,20000);
+};
+window.finishResourceWait=()=>{
+  clearTimeout(resourceTimer);
+  document.getElementById('resource-error').hidden=true;
+};
+</script>
 <link rel="preconnect" href="https://files.withwind.cn" crossorigin>
 <script async src="./page-loader.js?v=20261210-load31"></script>
 
@@ -34,10 +57,10 @@ html[data-theme=dark] #withwind-loader{background:#101012;color:#c2afd4}
   <link rel="stylesheet" href="./magnetic-button.css">
   <link rel="stylesheet" href="./app.css">
   <link rel="stylesheet" href="./resource-carousel.css">
-  <link rel="stylesheet" href="./resources.css?v=clients-1">
+  <link rel="stylesheet" href="./resources.css?v=paint1">
   <link rel="stylesheet" href="./ios.css?v=20261201-bugs1">
 <link rel="stylesheet" href="./brand-experience.css?v=brand7"><link rel="icon" type="image/png" sizes="48x48" href="./assets/brand/favicon-48.png?v=c3ui11"><link rel="apple-touch-icon" sizes="180x180" href="./assets/brand/apple-touch-icon.png?v=c3ui11"><link rel="manifest" href="./manifest.json?v=c3ui11"><link rel="canonical" href="https://withwind.cn/resources.html"><meta property="og:site_name" content="隨風 Withwind"><meta property="og:type" content="website"><meta property="og:url" content="https://withwind.cn/resources.html"><meta property="og:image" content="https://withwind.cn/assets/brand/icon-512.png"><meta property="og:image:alt" content="隨風 C3 流线字印"><meta name="robots" content="noindex,follow"><link rel="stylesheet" media="print" onload="this.media='all'" href="./theme-picker.css?v=20261201-c3ui11"><noscript><link rel="stylesheet" href="./theme-picker.css?v=20261201-c3ui11"></noscript><link rel="stylesheet" href="./theme.css?v=20261201-rea18"><link rel="stylesheet" href="./site-consent.css"><link rel="stylesheet" href="./software-install.css?v=20261201-install17"><link rel="stylesheet" href="./tutorials.css?v=lessons-1"></head>
-<body class="app-body resource-body" data-loading-ready="#resource-grid .resource-card, #resource-carousel button, #resource-draftbox:not([hidden])">
+<body class="app-body resource-body" aria-busy="true" data-loading-ready="body[data-resource-ready]">
 <div id="withwind-loader" role="status" aria-label="页面加载中">
   <svg viewBox="0 0 220 220" aria-hidden="true" fill="currentColor">
     <defs><path id="ww-loading-ring" d="M110 26a84 84 0 1 1 0 168a84 84 0 1 1 0-168"/></defs>
@@ -48,15 +71,17 @@ html[data-theme=dark] #withwind-loader{background:#101012;color:#c2afd4}
     <g clip-path="url(#ww-loading-logo-b)"><use class="loader-logo-slice loader-logo-slice-b" href="#ww-loading-logo"/></g>
   </svg>
 </div>
-  <div class="app-page">
+  <div id="resource-error" role="alert" hidden><p>资源暂时没有加载完成</p><div><a href="resources.html">返回分类</a><a href="" onclick="location.reload();return false">重新加载</a></div></div>
+  <script>window.startResourceWait()</script>
+  <div class="app-page" inert>
     <header class="topbar" id="shell-header"></header>
     <main class="resource-main">
       <h1 class="sr-only">资源</h1>
-      <section class="resource-orbit" aria-label="资源分类转盘"><div id="resource-carousel"></div></section>
-      <section class="resource-collection" aria-labelledby="collection-title" hidden><div class="collection-heading"><div class="collection-title-row"><button id="resource-back" class="icon-button" aria-label="返回资源转盘">←</button><h2 id="collection-title">魔法链接</h2></div><label class="resource-search"><span aria-hidden="true">⌕</span><input id="resource-search" type="search" aria-label="搜索资源" placeholder="搜索"></label></div><div class="resource-tools"><div id="resource-platforms" role="group" aria-label="按系统筛选"></div><span id="resource-count" role="status" aria-live="polite"></span></div><div id="resource-grid" class="resource-grid"></div></section>
+      <section class="resource-orbit" aria-label="资源分类"><div id="resource-carousel"></div></section>
+      <section class="resource-collection" aria-labelledby="collection-title" hidden><div class="collection-heading"><div class="collection-title-row"><button id="resource-back" class="icon-button" aria-label="返回资源分类">←</button><h2 id="collection-title">魔法链接</h2></div><label class="resource-search"><span aria-hidden="true">⌕</span><input id="resource-search" type="search" aria-label="搜索资源" placeholder="搜索"></label></div><div class="resource-tools"><div id="resource-platforms" role="group" aria-label="按系统筛选"></div><span id="resource-count" role="status" aria-live="polite"></span></div><div id="resource-grid" class="resource-grid"></div></section>
     </main>
   </div>
   <div id="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="./resources.js?v=lessons-1"></script>
+  <script type="module" src="./resources.js?v=paint1" onerror="window.resourceFailed()"></script>
 </body>
 </html>
