@@ -116,7 +116,7 @@ brand.js 统一用户选定的 C3 流线字印和公共条款入口；SVG 与 48
 首页、登录与注册验证页底部提供服务条款、隐私政策、社区规范、AI 使用声明、开源版权与浏览器存储六份说明。legal-data.js 集中维护内容、版本日期与真实联系邮箱；新增服务、第三方接收方或数据处理范围时同步修订并履行必要告知与同意流程。注册验证页要求主动确认条款，默认不勾选；该确认不替代依法需要的特定处理单独同意。条款披露当前云端、模型和文件机制，不虚构公司登记、第三方认证、端到端加密、无限配额或专业杀毒承诺。
 ## 资源收录维护
 
-资源卡片现含 GPT／Gemini 订阅（AIIA）、KiteSIM 国外号码入口与明确标记的第三方 Claude 订阅协助（时差商店，商家自述，未核验授权与履约）；不保存商家价格或承诺固定库存。MESL 按用户确认使用 https://mesl.cloud/。新软件使用官方或作者发布入口，包括 YouTube、Unity 编辑器及 Hub、3ds Max、DesignDoll、Blender、Godot、LocalSend、WorkBuddy、UU 远程、Overstrike、Photoshop、Illustrator 与 CC Switch。YouTube 在 Windows／macOS 使用官方网页版，没有伪装为独立安装包；商业软件的许可仍按各自官方规则。不将本机来历不明的安装包公开镜像。资源数量以 resource-data.js 为准，卡片支持中文与英文用途检索及转发。
+资源卡片现含 GPT／Gemini 订阅（AIIA）、KiteSIM 国外号码入口与明确标记的第三方 Claude 订阅协助（时差商店，商家自述，未核验授权与履约）；不保存商家价格或承诺固定库存。MESL 按用户确认使用 https://mesl.cloud/。新软件使用官方或作者发布入口，包括 YouTube、Unity 编辑器及 Hub、3ds Max、DesignDoll、Blender、Godot、LocalSend、WorkBuddy、UU 远程、Overstrike、Illustrator 与 CC Switch。YouTube 在 Windows／macOS 使用官方网页版，没有伪装为独立安装包；商业软件的许可仍按各自官方规则。PS 2019 单独提供站长确认有权分发的 Windows 64 位第三方 RAR 包，存储在 GitHub Releases，与 Adobe 官网入口分开。资源数量以 resource-data.js 为准，卡片支持中文与英文用途检索及转发。
 
 
 ## 浅色、深色与跟随系统

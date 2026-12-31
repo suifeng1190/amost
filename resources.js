@@ -1,5 +1,5 @@
 import {requireSession,mountShell} from './shell.js?v=20261202-workspace23';
-import {mountDirectory} from './resource-directory.js?v=paint1';
+import {mountDirectory} from './resource-directory.js?v=ps19a';
 
 // Login returns to resources.html without the fragment.
 const resumeKey='withwind.tutorial-return';

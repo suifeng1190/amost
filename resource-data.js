@@ -1,4 +1,4 @@
-// Resource destinations checked against publisher pages on 2026-12-01
+// Publisher links and explicitly identified third-party downloads.
 export const categories = [
   {id:'magic',name:'魔法链接',en:'STAY CONNECTED',color:'#c4badf',mark:'↗',description:'连接世界，也连接下一次灵感'},
   {id:'tutorials',name:'各类教程',en:'STEP BY STEP',color:'#b8c9ed',mark:'▷',description:'账号、网络与钱包、银行卡和水电账单的操作示意'},
@@ -73,7 +73,10 @@ export const resources = [
   {category:'apps',name:'WorkBuddy · AI 工作助手',mark:'WB',description:'腾讯的 AI 工作台，用于处理文件、代码与日常任务',tag:'AI 工具',platforms:['Windows','macOS'],links:[link('WorkBuddy 官方下载','https://www.workbuddy.cn/')],note:'下载时按 Windows、Mac Intel 或 Apple 芯片选择版本'},
   {category:'apps',name:'UU 远程 · 远程控制',mark:'UU',description:'网易的远程桌面工具，连接并操作已授权的设备',tag:'远程工具',platforms:all,links:[link('官方客户端下载','https://uuyc.163.com/download/'),link('UU 远程官网','https://uuyc.163.com/')],note:'系统要求、主控与被控端支持范围以官方页面为准'},
   {category:'apps',name:'Overstrike · 游戏模组管理器',mark:'OS',description:'管理受支持的 Insomniac 游戏 PC 版模组，兼容搜索名 overstike',tag:'模组工具',platforms:['Windows'],links:[link('作者发布页下载','https://github.com/Tkachov/Overstrike/releases/latest'),link('作者说明与支持游戏','https://github.com/Tkachov/Overstrike')],note:'安装模组前核对游戏、工具和模组的版本'},
-  {category:'apps',name:'Photoshop / PS · 图像编辑',mark:'PS',description:'Adobe 的图像编辑、合成、绘画与设计软件',tag:'图像设计',platforms:['Windows','macOS'],links:[link('Adobe 官方下载与试用','https://www.adobe.com/products/photoshop.html'),link('Creative Cloud 安装器','https://www.adobe.com/creativecloud/desktop-app.html')],note:'正版许可、试用及可用版本以 Adobe 页面为准'},
+  {category:'apps',name:'Photoshop / PS 2019',mark:'PS',description:'用于照片修饰、图像合成、绘画与平面设计。',tag:'图像设计',platforms:['Windows'],
+    packageInfo:'Windows 64 位 · RAR · 1.65 GiB',icon:'./assets/software/photoshop.ico',
+    links:[link('下载 PS 2019 · 64 位','https://github.com/suifeng1190/amost/releases/download/resources-ps2019-win64/PS2019-Win64.rar'),link('Adobe 官网','https://www.adobe.com/products/photoshop.html')],
+    note:'第三方安装包 · macOS 及其他版本请前往 Adobe 官网'},
   {category:'apps',name:'Adobe Illustrator / AI · 矢量设计',mark:'Ai',description:'制作标志、插画、字体排版与可缩放矢量图形',tag:'矢量设计',platforms:['Windows','macOS'],links:[link('Adobe 官方下载与试用','https://www.adobe.com/products/illustrator.html'),link('Creative Cloud 安装器','https://www.adobe.com/creativecloud/desktop-app.html')]},
   {category:'apps',name:'CC Switch · AI 编程配置管理',mark:'CC',description:'统一管理 Claude Code、Codex、Gemini CLI 等工具的连接配置',tag:'官方开源',platforms:['Windows','macOS','Linux'],links:[link('官方客户端下载','https://github.com/farion1231/cc-switch/releases/latest'),link('官方项目网站','https://ccswitch.io/zh/')],note:'配置管理工具本身不包含模型订阅或 API 额度'},
   {category:'mods',name:'Steam 创意工坊',mark:'ST',description:'浏览支持工坊的游戏内容，通过 Steam 订阅模组',tag:'游戏模组',links:[link('探索创意工坊','https://steamcommunity.com/workshop/')]},

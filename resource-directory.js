@@ -1,6 +1,6 @@
 import {attachInstallControls} from './software-install.js?v=20261202-workspace23';
 import {shareLink} from './share.js?v=20261202-workspace23';
-import {categories,resources} from './resource-data.js?v=lessons-1';
+import {categories,resources} from './resource-data.js?v=ps19a';
 import {resourcePalette} from './resource-colors.js?v=orbit-2';
 import {tutorialFilters,findLessons,lessonCard,openLesson,closeLesson} from './tutorials.js?v=lessons-1';
 let selected='magic',query='',platform='全部';
@@ -52,10 +52,14 @@ function render(){
     const card=document.createElement('article');card.className='resource-card';const sourceColor=categories.find(c=>c.id===r.category).color;card.style.setProperty('--resource-color',sourceColor);const night=resourcePalette(sourceColor,true);for(const key of ['surface','top','deep','mark','line','ink'])card.style.setProperty('--resource-night-'+key,night[key]);
     const top=document.createElement('div');top.className='resource-card-top';
     const mark=document.createElement('span');mark.className='resource-mark';mark.textContent=r.mark;mark.setAttribute('aria-hidden','true');
+    if(r.icon){
+      const img=new Image(32,32);
+      img.src=r.icon;img.alt='';mark.replaceChildren(img);
+    }
     const tag=document.createElement('span');tag.className='resource-tag';tag.textContent=r.tag;top.append(mark,tag);
     const h=document.createElement('h3');h.textContent=r.name;
     const p=document.createElement('p');p.textContent=r.description;card.append(top,h,p);
-    if(r.platforms&&!r.downloads){const os=document.createElement('div');os.className='resource-os';os.textContent=r.platforms.join(' / ');card.append(os);}
+    if(r.platforms&&!r.downloads){const os=document.createElement('div');os.className='resource-os';os.textContent=r.packageInfo||r.platforms.join(' / ');card.append(os);}
     for(const group of r.downloads||[]){
       const row=linkRow(group.links);
       if(!row.childElementCount)continue;
@@ -75,7 +79,8 @@ function render(){
     const share=button('转发',async()=>{const result=await shareLink(r.name,new URL(r.links[0]?.url||location.href,location.href).href);const t=document.querySelector('#toast');if(t&&result){t.textContent=result;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500);}});share.className='text-button';links.append(share);card.append(links);
     if(r.note){const note=document.createElement('p');note.className='resource-note';note.textContent=r.note;card.append(note);}
     if(r.source){const a=document.createElement('a');a.className='resource-source';a.textContent='官方说明 ↗';external(a,r.source);card.append(a);}
-    el('resource-grid').append(card);controls.push(attachInstallControls(card,r,platform));
+    el('resource-grid').append(card);
+    if(!r.packageInfo)controls.push(attachInstallControls(card,r,platform));
   }
   if(!rows.length&&!lessons.length){const empty=document.createElement('p');empty.className='resource-empty';empty.textContent=guides?'没有匹配的教程，试试其他主题或关键词':'没有匹配的资源，试试其他关键词';el('resource-grid').append(empty);}
   return Promise.all(controls);
@@ -121,7 +126,7 @@ function loadCarousel(){
     const paint=()=>done(true);
     const timeout=setTimeout(()=>done(false),6500);
     host.addEventListener('resource-painted',paint);
-    import('./resource-carousel.js?v=paint1').then(()=>{
+    import('./resource-carousel.js?v=ps19a').then(()=>{
       if(host.classList.contains('carousel-fallback'))done(false);
     }).catch(()=>done(false));
   });
