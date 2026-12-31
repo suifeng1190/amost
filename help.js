@@ -1,4 +1,4 @@
-import {chapters} from './help-data.js?v=play-region-1';
+import {chapters} from './help-data.js?v=study-xigai-1';
 import {footerHTML} from './brand.js?v=20261202-workspace23';
 import {mountLineSidebar} from './help-motion.js?v=fast-1';
 void import('./shell.js?v=20261202-workspace23').then(({mountShell})=>mountShell('help')).catch(()=>{});document.body.insertAdjacentHTML('beforeend',footerHTML());
@@ -8,7 +8,7 @@ function node(tag,text,cls){const n=document.createElement(tag);if(text)n.textCo
 async function copy(text,button){try{await navigator.clipboard.writeText(text);button.textContent='已复制';setTimeout(()=>button.textContent='复制',1800);}catch{const area=node('textarea');area.value=text;area.readOnly=true;button.after(area);area.select();button.textContent='请选中后手动复制';}}
 // Preserve published lesson URLs when a featured project is inserted above them.
 function routeKey(c,i){return c.items[i]?.route??(c.id==='game'?i-1:i);}
-function routeIndex(id,key){const c=chapters.find(it=>it.id===id);if(!c||key==null||key==='')return 0;const at=c.items.findIndex((_,i)=>String(routeKey(c,i))===String(key));return at<0?0:at;}
+function routeIndex(id,key){const c=chapters.find(it=>it.id===id);if(!c||key==null||key==='')return 0;if(id==='study'&&/^\d+$/.test(key)&&c.items[Number(key)])return Number(key);const at=c.items.findIndex((_,i)=>String(routeKey(c,i))===String(key));return at<0?0:at;}
 function showGuide(r){
   const frame=node('iframe');
   frame.title=r.q;

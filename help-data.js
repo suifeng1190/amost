@@ -95,7 +95,7 @@ export const chapters = [
     "id": "study",
     "title": "学习工具",
     "en": "STUDY TOOLS",
-    "intro": "背词与代码练习：大学英语词汇按四、六级大纲或教材单元复习，Python 按实验章节过一遍课后练习",
+    "intro": "复习大学英语词汇、练习 Python 程序设计，或按章节自测习概考点。",
     "items": [
       {
         "route": "english-vocab",
@@ -115,7 +115,18 @@ export const chapters = [
         "links": [
           ["打开复习工具", "./python-review.html"]
         ]
-      }]
+      },
+      {
+        "route": "xigai-review",
+        "q": "习概期末自查 · 章节练习与易混辨析",
+        "a": "覆盖导论和 17 章，共 110 道单选、多选和填空题。可以按章节练习，也可以先看考点笔记和 10 组易混对照，再集中重练错题。",
+        "links": [
+          ["开始自查", "./xigai-review.html"],
+          ["考点笔记", "./xigai-review.html#notes"],
+          ["易混对照", "./xigai-review.html#compare"]
+        ]
+      }
+    ]
   },
   {
     "id": "bugs",
