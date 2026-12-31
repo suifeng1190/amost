@@ -4,7 +4,7 @@ import {api} from './auth-client.js?v=20261220-session2';
 // answers saved on the computer while the phone was disconnected.
 const prefix='study.xigai.v1.';
 const legacyKey='xg-review-bv1jy-v1';
-const blank=()=>({rec:{},session:null});
+const blank=()=>({rec:{},session:null,reading:null});
 const stamp=v=>Number.isSafeInteger(v)&&v>0&&v<Date.now()+86400000?v:1;
 function read(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}}
 function write(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}
@@ -12,7 +12,7 @@ function remove(k){try{localStorage.removeItem(k)}catch{}}
 const uuid=()=>crypto.randomUUID();
 const deadline=()=>typeof AbortSignal.timeout==='function'?AbortSignal.timeout(12000):undefined;
 const pack=state=>({
-  v:1,rec:state.rec,
+  v:1,rec:state.rec,reading:state.reading||null,
   session:state.session?{...state.session,items:state.session.items.map(x=>({
     id:x.id,at:stamp(x.at),done:!!x.done,ok:!!x.ok,pass:!!x.pass,
     o:x.o.map(v=>bank[x.id].o.indexOf(v)),
@@ -26,6 +26,11 @@ function clean(raw,legacy=false){
   for(const q of bank){
     const v=raw.rec?.[q.id];
     if(typeof v?.ok==='boolean')state.rec[q.id]={ok:v.ok,at:stamp(v.at)};
+  }
+  const r=raw.reading;
+  if(Number.isInteger(r?.ch)&&r.ch>=0&&r.ch<17){
+    state.reading={ch:r.ch,frame:Number.isInteger(r.frame)&&r.frame>=0&&r.frame<=4?r.frame:0,
+      offset:Number.isInteger(r.offset)?Math.max(0,Math.min(1000,r.offset)):0,at:stamp(r.at)};
   }
   const s=raw.session;
   if(!Array.isArray(s?.items)||!s.items.length||s.items.length>bank.length)return state;
@@ -53,11 +58,13 @@ function newer(a,b){
 function merge(a,b){
   const rec={...a.rec};
   for(const [id,r] of Object.entries(b.rec))if(!rec[id]||newer(r,rec[id])>0)rec[id]=r;
+  // Reading moves independently from the quiz, even on different devices.
+  const reading=!a.reading||!b.reading?a.reading||b.reading:newer(a.reading,b.reading)>=0?a.reading:b.reading;
   const x=a.session,y=b.session;
-  if(!x||!y)return {rec,session:x||y};
+  if(!x||!y)return {rec,reading,session:x||y};
   if(x.run!==y.run){
     const order=x.created-y.created||x.run.localeCompare(y.run);
-    return {rec,session:order>=0?x:y};
+    return {rec,reading,session:order>=0?x:y};
   }
   const latest=x.at>y.at||x.at===y.at&&x.i>=y.i?x:y;
   const others=new Map((latest===x?y:x).items.map(i=>[i.id,i]));
@@ -67,11 +74,11 @@ function merge(a,b){
     if(l.done!==r.done)return l.done?l:r;
     return newer(l,r)>=0?l:r;
   });
-  return {rec,session:{...latest,done:(x.done||y.done)&&items.every(i=>i.done),items}};
+  return {rec,reading,session:{...latest,done:(x.done||y.done)&&items.every(i=>i.done),items}};
 }
 const same=(a,b)=>JSON.stringify(pack(a))===JSON.stringify(pack(b));
-const latestTime=s=>Math.max(1,s.session?.at||0,s.session?.created||0,...Object.values(s.rec).map(r=>stamp(r.at)));
-const nonempty=s=>s.session||Object.keys(s.rec).length;
+const latestTime=s=>Math.max(1,s.reading?.at||0,s.session?.at||0,s.session?.created||0,...Object.values(s.rec).map(r=>stamp(r.at)));
+const nonempty=s=>s.reading||s.session||Object.keys(s.rec).length;
 
 export function connect({questions,get,set,host}){
   bank=questions;
@@ -171,7 +178,8 @@ export function connect({questions,get,set,host}){
   function save(action){
     if(stopped)return;
     const s=get().session;
-    if(s){
+    if(action==='reading')get().reading.at=tick();
+    else if(s){
       const now=tick();s.at=now;
       if(!s.run){s.run=uuid();s.created=now;for(const x of s.items)x.at=now}
       const current=s.items[s.i];

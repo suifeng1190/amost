@@ -19,19 +19,60 @@ body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.65 "Microsoft
 #sync .sync-error{color:var(--r)}
 main.wrap{padding-top:5px}
 @media(max-width:680px){#sync{font-size:12px}}
-.tools-guide{margin-top:20px}.tools-guide select{width:0;flex:1;padding:11px 8px;background:white;border:1px solid var(--bd);border-radius:10px;text-overflow:ellipsis}
-.reader .chapter-name{margin-top:6px}.guide-part{border-top:1px solid var(--bd);margin-top:22px;padding-top:18px}
-.guide-part>b{color:var(--green);font-size:13px}.guide-part h3{margin:6px 0 10px}.reader p{line-height:1.9}
-.reader .notice{background:#fff2db;color:#734025;line-height:1.85}
-.reader summary{color:var(--green);cursor:pointer;font-weight:700}.reader details p{margin:10px 0}
-.covered .guide-part p,.covered aside,.covered details{display:none}
-.covered .guide-part:after{content:'答案已遮住';display:block;color:#7b8078;font-size:13px;padding:15px 0}
+.reader{max-width:990px;margin:0 auto}
+.reader-top,.reader-bar,.reader-action,.reader-modes,.reader-links,.reader-nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.reader-top,.reader-action,.reader-nav{justify-content:space-between}
+.reader-top{margin:7px 0 16px}.reader-top h2{font-size:23px}
+.reader-links a,.reader-links button{font-size:13px;padding:7px 12px;border-radius:9px;border:1px solid #d6dfd8;color:var(--green);background:white}
+.reader-links .ink-index{color:#9e3027;background:#fff1ea;border-color:#efd1bf}
+.reader-bar{flex-wrap:nowrap;padding:10px 0 14px}
+.reader-bar select{min-width:0;flex:1;height:45px;background:white;border:1px solid #d5dcd4;border-radius:10px;padding:0 10px;text-overflow:ellipsis}
+.reader-bar button,.reader-nav button{min-height:42px;padding:0 12px;border-radius:10px;color:var(--green);background:#e8f0e9;font-size:14px}
+.reader-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(290px,33%);align-items:start;gap:24px}
+.reader-side{grid-column:2;grid-row:1;position:sticky;top:20px;padding:20px}
+.reader-side h3{line-height:1.5;margin:8px 0 18px}
+.reader-modes{flex-direction:column;align-items:stretch;gap:6px}
+.frame-choice,.ink-jump{font-size:14px;justify-content:flex-start;text-align:left;padding:11px 9px;gap:9px;border-radius:10px;color:#43504b;line-height:1.55}
+.frame-choice small{font-weight:bold;font-size:12px;color:var(--green);white-space:nowrap}
+.frame-choice .written,.ink-jump time{color:#b63220}
+.frame-choice:hover,.ink-jump:hover{background:#f3f3ef}
+.frame-choice[aria-pressed=true]{background:#e7efe8;color:#154d39;box-shadow:inset 3px 0 #307259}
+.frame-choice[aria-pressed=true]:has(.written){background:#fff1e7;color:#8d301c;box-shadow:inset 3px 0 #bf4027}
+.ink-jump{width:100%;border-bottom:1px solid var(--bd);border-radius:0}.ink-jump time{font-variant-numeric:tabular-nums}
+.reader-practice{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;padding-top:14px;border-top:1px solid var(--bd)}
+.reader-practice button{font-size:13px;min-height:34px}
+.reader-pane{grid-column:1;grid-row:1;min-width:0}
+.reader-action{margin-bottom:10px;font-size:14px}
+.reader-action a{color:var(--green);white-space:nowrap;font-size:13px}
+.reader-action strong{flex:1}
+.reader-nav{margin-top:12px}.reader-nav span{font-size:13px;color:var(--muted)}
+.slide-window{overflow:auto;border-radius:9px;background:white;border:1px solid var(--bd);box-shadow:0 3px 17px #283d2910}
+.slide-window button{display:block;width:100%;cursor:zoom-in}
+.slide-window img{display:block;width:100%;height:auto;aspect-ratio:3/4}
+.slide-window.zoom button{width:175%;cursor:zoom-out}
+.reader .entry-source{font-size:13px;color:var(--muted);font-weight:500}
+.reader-retry{display:block;text-align:center;padding:40px 12px;color:var(--r)}
+@media(max-width:760px){
+ .reader-top{margin:0 0 6px;gap:7px}.reader-top h2{font-size:20px}
+ .reader-top>div:first-child{display:flex;align-items:center;gap:12px}
+ .reader-links{gap:6px}.reader-links button,.reader-links a{padding:7px 10px}
+ .reader-grid{display:flex;flex-direction:column;gap:12px}
+ .reader-side{display:contents}.reader-side h3,.reader-side>.over{display:none}
+ .reader-modes{width:100%;flex-direction:row;flex-wrap:wrap;gap:7px}
+ .frame-choice{font-size:13px;padding:8px 12px;min-height:38px;background:white;border:1px solid var(--bd)}
+ .frame-choice .frame-name{display:none}.frame-choice small{font-size:13px}
+ .reader-practice{order:3;width:100%;margin:4px 0 0;padding:8px 0}
+ .reader-pane{width:100%}.reader-bar{gap:6px;padding:7px 0 10px}
+ .reader-bar button,.reader-nav button{font-size:13px;padding:0 9px}.reader-bar select{padding:0 6px;font-size:14px}
+ .reader-bar button span{display:none}.reader-action{gap:7px;font-size:13px}.reader-action a{font-size:12px}
+ .reader-action .text{font-size:13px;min-height:34px}.slide-window.zoom button{width:210%}
+}
 .bar nav{gap:20px}@media(max-width:1040px){.bar nav{gap:12px}.bar nav button svg{display:none}}
 @media(min-width:681px) and (max-width:845px){.bar nav{gap:7px}.bar nav button{font-size:13px}.bar .tools{gap:6px}.bar .tools a{font-size:12px}.bar .brand{font-size:16px}}
 @media(max-width:680px){.bar nav{gap:3px;justify-content:space-between}.bar nav button{gap:3px;font-size:13px}.count{padding:1px 4px}}
 @media(max-width:342px){.bar nav button{font-size:12px}.bar nav .count{display:none}}
 </style>
-<header><div class="wrap bar"><button class="brand" data-do="home"><span class="logo"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 6Q8 3 2 5V19Q8 17 12 20Q16 17 22 19V5Q16 3 12 6V20"/><path d="m14 11 2 2 4-5"/></svg></span>习概自习室</button><nav id="nav"></nav><div class="tools"><a class="back" href="./help.html?v=d1d8a84#study/xigai-review">← 学习工具</a><a class="video" id="source" target="_blank" rel="noopener">回看原视频 ↗</a></div></div></header>
+<header><div class="wrap bar"><button class="brand" data-do="home"><span class="logo"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 6Q8 3 2 5V19Q8 17 12 20Q16 17 22 19V5Q16 3 12 6V20"/><path d="m14 11 2 2 4-5"/></svg></span>习概自习室</button><nav id="nav"></nav><div class="tools"><a class="back" href="./help.html?v=mobileink1#study/xigai-review">← 学习工具</a><a class="video" id="source" target="_blank" rel="noopener">回看原视频 ↗</a></div></div></header>
 <div id="sync" class="wrap" role="status" aria-live="polite">检查登录状态…</div><main class="wrap" id="app"></main>
 <dialog id="dlg"></dialog><template id="illustration"><svg viewBox="0 0 450 280" class="art" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 <defs>
@@ -75,8 +116,8 @@ main.wrap{padding-top:5px}
 </g></g></svg>
 </template>
 <script type="module">
-const {connect}=await import('./xigai-sync.js?v=d1d8a84')
-  .catch(()=>import('./xigai-sync.js?v=d1d8a84-retry'))
+const {connect}=await import('./xigai-sync.js?v=ink1')
+  .catch(()=>import('./xigai-sync.js?v=ink1-retry'))
   .catch(error=>{
     document.querySelector('#sync').textContent='同步组件加载失败';
     document.querySelector('#app').innerHTML='<div class="box center"><h2>暂时无法连接学习工具</h2><p>已保存的进度不会被修改。</p><button class="btn primary">重新加载</button></div>';
@@ -95,11 +136,13 @@ let st={rec:{},session:null},view='home',setup={ch:-1,k:-1};
 const wrong=()=>Q.filter(q=>st.rec[q.id]?.ok===false),by=(ch=-1,k=-1)=>Q.filter(q=>(ch<0||q.ch===ch)&&(k<0||q.kind===k));
 function nav(){$('#nav').innerHTML=['练习首页','复习资料','考点笔记','易混对照','错题本'].map((v,i)=>{let a=['home','reader','notes','compare','errors'][i];return btn(a,icon([3,4,2,6,11][i],17)+v+(i==4&&wrong().length?' <span class="count">'+wrong().length+'</span>':''),(a===view||i===0&&['quiz','result'].includes(view))?'active':'')}).join('')}
 function page(v,html,top=true){
+  if(view==='reader'&&v!=='reader')flushReading();
   if(view==='reader'&&v!=='reader'&&location.hash==='#reader')history.replaceState(null,'',location.pathname+location.search);
   view=v;nav();app.innerHTML=html;if(top)window.scrollTo(0,0)}
 function home(){const s=st.session,n=Object.keys(st.rec).length,ok=Object.values(st.rec).filter(v=>v.ok).length;
 page('home',`<div class="hero"><div><div class="over">${icon(2,17)} 导论 ＋ 17 章</div><h1>习概期末<span>自查</span></h1><p>${Q.length} 道练习题　逐题解析　视频回看</p><div class="actions">${pr('mix','综合练习 '+icon(0,19))}${lt('ch:9','第九章专项')}</div></div>${$('#illustration').innerHTML}</div>
 ${s&&!s.done?`<div class="notice line"><span>未完成 · ${esc(s.name)}　已答 ${s.items.filter(x=>x.done).length} / ${s.items.length}</span>${btn('resume','继续练习 '+icon(0,16))}</div>`:''}
+${st.reading?`<div class="notice line resume-reading"><span>复习资料　第 ${st.reading.ch+1} 页 · ${readLabel(st.reading)}</span>${btn('reader','继续阅读 '+icon(0,16))}</div>`:''}
 <div class="modes">${types.map((v,i)=>btn('kind:'+i,symbol(i)+`<span><b>${v}</b><small class="small">${by(-1,i).length} 题<span> · ${['辨析关键概念','区分相近选项','默写固定搭配'][i]}</span></small></span><span class="end">${icon(1,18)}</span>`,'box mode')).join('')}</div>
 <div class="line section"><h2>按章节练习</h2><div class="row small">${n?'已答 '+n+' / '+Q.length+' · 正确 '+ok:'已答 0 / '+Q.length}${prog(n,Q.length)}</div></div>
 <div class="chapters">${C.map((c,i)=>{let a=by(i),m=a.filter(q=>st.rec[q.id]?.ok).length;return btn('ch:'+i,`<span class="num">${i?String(i).padStart(2,'0'):'导'}</span><span>${c.name}${i===9?'<mark>分享位置</mark>':''}<small class="small">${stamp(c.t)}　${m?'答对 '+m+' / ':''}${a.length} 题</small></span><span class="end">${icon(1,16)}</span>`,'box chapter '+(m===a.length?'done':''))}).join('')}</div>`)}
@@ -139,7 +182,10 @@ document.addEventListener('click',e=>{let el=e.target.closest('[data-do]');if(!e
 switch(a){
 case 'reader':reader();break;
 case 'guide':reader(i);break;
-case 'hide-guide':el.textContent=$('.reader').classList.toggle('covered')?'显示答案':'遮住答案';break;
+case 'ink-index':inkIndex();break;
+case 'ink':{const [ch,f]=v.split('-').map(Number);dlg.close();reader(ch,f);break}
+case 'frame':reader(unit,i);break;
+case 'zoom':zoomSheet();break;
 case 'home':home();break;case 'notes':notes();break;case 'compare':compare();break;case 'pair':{let arr=related[i].map(v=>Q[v]);again(arr,'易混辨析 · '+pairs[i][0]);break}case 'errors':errors();break;case 'resume':quiz();break;case 'expand':{let all=[...document.querySelectorAll('.notes details')],o=all.some(d=>!d.open);all.forEach(d=>d.open=o);el.textContent=o?'全部收起':'全部展开';break}
 case 'mix':choose();break;case 'ch':choose(i);break;case 'kind':choose(-1,i);break;case 'close':dlg.close();break;
 case 'pick':{let x=s.items[s.i],q=Q[x.id],op=x.o[i];if(x.done)return;x.ans=q.kind==0?[op]:x.ans.includes(op)?x.ans.filter(b=>b!==op):x.ans.concat(op);save('draft');quiz(false);$('[data-do="pick:'+i+'"]').focus({preventScroll:true});break}
@@ -160,158 +206,123 @@ const related=[[45,55,57],[27,32,55,60,61,103,108],[12,14,16,17],[19,20,21,22],[
 ];
 function compare(){page('compare',`<section class="narrow notes"><div class="line"><h2>易混对照</h2>${btn('expand','全部展开')}</div><p class="small">10 组辨析，先读标题回忆，再展开核对。每组都可单独练习。</p>${pairs.map(([name,chs,...rows],i)=>`<details class="box" ${i===0?'open':''}><summary>${i+1}. ${name}</summary>${rows.map(([a,b])=>`<p><b>${a}</b>${b}</p>`).join('')}<div class="line"><span class="small">${chs.map(ch=>cn[ch]).join('、')}</span>${btn('pair:'+i,'练这组 '+related[i].length+' 题 '+icon(0,15))}</div></details>`).join('')}</section>`)}
 
-const guide=[
- [
-  "为什么要坚持“两个结合”？",
-  "理论只有回应具体国情和实际问题，才能指导实践。中华优秀传统文化又为理论创新提供了历史文化根基。把两者结合起来，才能在解决中国问题的过程中继续推进理论创新。",
-  "怎样用“六个必须坚持”分析老旧小区改造？",
-  "先问居民最需要解决什么，体现人民至上和问题导向。再统筹交通、养老与安全，体现系统观念。立足本地经验、改进原有办法，同时借鉴有益经验，可以联系自信自立、守正创新和胸怀天下。",
-  "题干问基本方略时答十四个坚持。问世界观和方法论时答六个必须坚持。"
- ],
- [
-  "为什么主要矛盾变了，基本国情却没有变？",
-  "主要矛盾反映现阶段最突出的需求与发展之间的关系。人民需要的范围扩大了，发展仍有不平衡不充分的问题。发展阶段是更长时期的判断，因此仍处于并将长期处于社会主义初级阶段。",
-  "如何从公共服务差距识别不平衡与不充分？",
-  "城乡之间医疗资源差距明显，侧重不平衡。某地整体服务能力还不能满足群众需要，侧重不充分。作答时写明具体差距和需求，再联系主要矛盾。",
-  "基本国情与国际地位是两个没有改变的判断，不能用其中一项代替另一项。"
- ],
- [
-  "如何概括中国式现代化的中国特色？",
-  "先从人口规模说明国情，再从共同富裕说明发展成果由谁共享。随后说明物质文明与精神文明要协调，人与自然要和谐共生，最后说明对外走和平发展道路。",
-  "一地发展制造业，为什么还要投入教育、文化与环保？",
-  "工业发展能提高物质生活水平，教育文化丰富精神生活，污染治理关系可持续发展。把产业升级、公共文化和环境保护放在一起，就能说明两种文明相协调和人与自然和谐共生。",
-  "五个中国特色、九项本质要求、五项重大原则分别回答特色、要求和推进原则。"
- ],
- [
-  "为什么说党的领导是中国特色社会主义制度的最大优势？",
-  "可从理论指导、自身组织优势和领导作用三层展开。党的领导能够把各领域、各层级组织起来，统一方向、协调各方，让制度安排转化为共同推进事业发展的能力。",
-  "跨地区防汛如何体现党的领导是全面、系统、整体的？",
-  "全面看组织动员覆盖的领域，系统看监测、预警、救援如何衔接，整体看不同层级、不同地区如何统一行动。材料题要把三个判断各自落到一个行动上。",
-  "最高政治领导力量问的是谁。最高政治原则问的是坚持什么。"
- ],
- [
-  "怎样理解共同富裕的范围和推进过程？",
-  "共同富裕面向全体人民，既包括物质生活，也包括精神生活。实现过程需要鼓励勤劳创新致富，坚持基本经济制度，在尽力而为、量力而行的同时循序渐进。",
-  "改善民生是否意味着所有福利都应一次到位？",
-  "先说明目标是提高人民生活品质。再结合财力、需求轻重和政策可持续性安排实施顺序，优先解决急难愁盼问题。这体现尽力而为与量力而行相统一。",
-  "共同富裕不要求所有人同一时间达到完全相同的收入水平。"
- ],
- [
-  "全面深化改革总目标的两句话有什么联系？",
-  "完善和发展中国特色社会主义制度明确根本方向，推进国家治理体系和治理能力现代化明确改革的指向和时代要求。制度要通过治理发挥作用，治理能力的提高又能促进制度完善。",
-  "如何理解顶层设计和基层探索的关系？",
-  "以政务服务改革为例，统一目标、数据标准和权责边界属于顶层设计。不同地方先行试点、发现问题、总结经验属于实践探索，成熟经验再反馈到制度设计。",
-  "改革是动力，发展是关键，稳定是前提。答题时把每个名词和作用对应起来。"
- ],
- [
-  "如何用新发展理念分析高质量发展？",
-  "先看发展的动力、结构、生态、内外联系和成果分配。对应创新、协调、绿色、开放、共享五个维度。材料题只展开有证据的维度，并写清具体措施如何解决问题。",
-  "某地引进新工艺、降低能耗，并向周边县共享技术，体现哪些理念？",
-  "新工艺提高效率，体现创新。降低能耗体现绿色。缩小地区间技术差距体现协调。如果材料还强调普通群众普遍受益，才进一步展开共享。",
-  "看到“共享技术”不能只凭字面就选共享。先判断材料要解决的主要问题。"
- ],
- [
-  "教育、科技、人才怎样相互支撑？",
-  "教育培养人才，人才推动科技创新，科技发展又为教育和人才培养提出新的需求、提供新的手段。三者相互支撑，为现代化建设提供持续动力。",
-  "高校与企业联合建设实验室，可以从哪些角度作答？",
-  "联合培养学生体现教育与人才培养相结合，围绕真实生产难题开展研究体现科技创新，推动研究成果进入生产过程体现创新驱动发展。",
-  "科技是第一生产力，人才是第一资源，创新是第一动力。三处“第一”各有所指。"
- ],
- [
-  "如何理解党的领导、人民当家作主、依法治国的有机统一？",
-  "党的领导提供根本保证，人民当家作主体现社会主义民主政治的本质特征，依法治国提供党领导人民治理国家的基本方式。三者统一于我国社会主义民主政治实践。",
-  "社区改造前征求意见，完工后接受居民评价，体现什么？",
-  "改造前听取意见体现民主参与，实施中监督、完工后评价体现参与贯穿全过程。若意见真正转化为方案，便能进一步说明过程民主与成果民主相统一。",
-  "过程对应成果，程序对应实质。人民代表大会制度是根本政治制度。"
- ],
- [
-  "如何记住中国特色社会主义法治体系的五个组成部分？",
-  "沿着规则从制定到落实的过程记忆。法律规范要完备，法治实施要高效，法治监督要严密，法治保障要有力，党内法规要完善。作答时补全每一项的“体系”。",
-  "如何区分法治实施、监督和保障？",
-  "执法部门依法办理事项，侧重实施。对权力行使开展检查、纠正偏差，侧重监督。为履职提供专业人员、经费和设施，侧重保障。先识别行为，再选修饰词。",
-  "完备配法律规范，完善配党内法规。法治道路的核心要义则从领导、制度、理论三个方面回答。"
- ],
- [
-  "坚定文化自信有哪些支撑？",
-  "从历史传统、革命和建设实践、当代发展三个层次回答。中华优秀传统文化提供深厚基础，革命文化和社会主义先进文化构成坚强基石，中国特色社会主义伟大实践提供现实基础。",
-  "博物馆用数字技术展示古代文物，怎样体现中华文明突出特性？",
-  "让历史记忆代代相传，体现连续性。用新技术创新展示和传播方式，体现创新性。如果展览还展现中外文化交流与互鉴，可以联系包容性。",
-  "精神谱系的源头是伟大建党精神。不要把这一问答成文化自信的深厚基础。"
- ],
- [
-  "如何理解发展与民生相互促进？",
-  "生产发展为保障和改善民生提供物质条件。改善教育、医疗、养老等公共服务又能提高劳动者素质，稳定预期，释放需求，为发展创造新的条件。",
-  "一个社区如何让不同主体共同参与治理？",
-  "党组织把握方向，政府履行职责，居民、社会组织通过协商参与。用法治明确各方权责，用技术提高信息传递和办理效率。回答时写清谁做了什么。",
-  "党委领导、政府负责、社会协同、公众参与。技术提供支撑，法治提供保障。"
- ],
- [
-  "为什么绿水青山和金山银山可以统一？",
-  "良好的生态环境是生活品质和可持续发展的条件。通过节约资源、绿色生产与产业转型，可以把生态优势转化为发展优势，经济发展又能为保护修复提供条件。",
-  "资源型城市转型应如何安排短期和长期任务？",
-  "短期可通过技术改造降低能耗和排放，并妥善安置受影响的劳动者。长期培育绿色产业、优化能源结构，把经济发展、生态保护和民生保障统筹起来。",
-  "碳达峰关注排放量达到峰值，碳中和关注排放与吸收相抵。时间顺序是先达峰后中和。"
- ],
- [
-  "为什么要统筹发展和安全？",
-  "发展解决动力问题，为安全提供物质和技术基础。安全解决保障问题，为发展提供稳定环境。制定发展政策时要同步研判风险，在防范风险时也要保留发展活力。",
-  "如何用总体国家安全观看待粮食供应问题？",
-  "从保障群众基本生活说明人民安全的宗旨，从农业生产和流通能力理解经济安全的基础作用。再结合储备、预警和国际合作，说明不同环节要协调。",
-  "宗旨是人民安全，根本是政治安全，基础是经济安全。依托要写促进国际安全。"
- ],
- [
-  "如何理解新时代强军目标的三个要求？",
-  "听党指挥体现政治方向，是灵魂。能打胜仗体现军队的根本职能，是核心。作风优良关系军队的性质、宗旨和本色，是保证。三方面共同构成目标要求。",
-  "题干分别强调政治方向、履行职能和纪律作风，应如何定位？",
-  "政治方向对应听党指挥，履行根本职能对应能打胜仗，纪律作风对应作风优良。简答题先写完整目标，再说明各项在整体中的作用。",
-  "读到“核心”时选能打胜仗。问“灵魂”时再选听党指挥。"
- ],
- [
-  "怎样理解“一国”与“两制”的关系？",
-  "先写前提和基础，再写从属关系，最后写统一关系。“一国”是实行“两制”的前提和基础，“两制”从属和派生于“一国”，并统一于“一国”之内。",
-  "如何辨析“既然实行两种制度，就可以把两者的关系并列处理”？",
-  "这一说法混淆了前提和具体制度安排。国家统一是前提，在这一前提下保留制度差异。承认制度差异不能推导出两个层次互不关联。",
-  "容易误把“两制”写成“一国”的前提。动笔前先确定句子的主语。"
- ],
- [
-  "构建人类命运共同体的愿景包括哪些方面？",
-  "从和平、安全、经济、文明和生态五个角度回答。对应持久和平、普遍安全、共同繁荣、开放包容、清洁美丽。展开时可为每个维度补充一个合作领域。",
-  "跨国文化遗产保护项目更适合联系哪项倡议？",
-  "如果材料侧重文明多样性、文化传承和人文交流，应联系全球文明倡议。若问全人类共同价值，则改从和平、发展、公平、正义、民主、自由六个词作答。",
-  "愿景是五组词，共同价值是六个词。看清题目问的是愿景、价值还是倡议。"
- ],
- [
-  "全面从严治党的核心、基础、关键、要害是什么？",
-  "核心是加强党的领导。基础在全面，强调各领域各环节都要覆盖。关键在严，强调标准和要求。要害在治，强调落实责任、解决实际问题。",
-  "怎样区分新时代党的建设总要求中的主线、统领、根基与着力点？",
-  "主线是加强党的长期执政能力建设、先进性和纯洁性建设。统领是政治建设，根基是坚定理想信念宗旨，着力点是调动全党积极性、主动性、创造性。",
-  "制度建设贯穿其中。题目问并列推进的五项建设时，写政治、思想、组织、作风、纪律建设。"
- ]
-];
-let unit=0;
-function reader(i=unit){
-  unit=i;
+const guide=[{"title":"导论 · 两个结合与思想内涵","ch":[0],"t":2339,"img":"01.png","tips":[{"t":75,"label":"时代背景与两个结合","hand":false,"img":"t75.png"},
+{"t":115,"label":"时代课题","hand":false,"img":"t115.png"},
+{"t":165,"label":"思想内涵与基本方略","hand":true,"img":"t165.png"}]},
+{"title":"六个必须坚持、两个确立与四个自信","ch":[0,1],"t":2342,"img":"02.png","tips":[{"t":275,"label":"六个必须坚持","hand":true,"img":"t275.png"},
+{"t":305,"label":"两个确立","hand":false,"img":"t305.png"},
+{"t":465,"label":"四个自信","hand":false,"img":"t465.png"}]},
+{"title":"新时代的内涵与意义","ch":[1],"t":2345,"img":"03.png","tips":[{"t":645,"label":"新时代的五层内涵","hand":true,"img":"t645.png"}]},
+{"title":"社会主要矛盾与两个布局","ch":[1],"t":2348,"img":"04.png","tips":[{"t":725,"label":"社会主要矛盾","hand":false,"img":"t725.png"},
+{"t":765,"label":"五位一体与四个全面","hand":true,"img":"t765.png"},
+{"t":795,"label":"战略目标与战略举措","hand":true,"img":"t795.png"}]},
+{"title":"中国梦、全面小康与现代化强国","ch":[2],"t":2351,"img":"05.png","tips":[{"t":865,"label":"中国梦与全面建成小康社会","hand":false,"img":"t865.png"},
+{"t":905,"label":"全面建成社会主义现代化强国","hand":false,"img":"t905.png"}]},
+{"title":"中国式现代化的中国特色与本质要求","ch":[2],"t":2354,"img":"06.png","tips":[{"t":955,"label":"中国式现代化的五个中国特色","hand":true,"img":"t955.png"},
+{"t":1015,"label":"本质要求与人类文明新形态","hand":false,"img":"t1015.png"}]},
+{"title":"重大原则、重大关系与党的领导","ch":[2,3],"t":2357,"img":"07.png","tips":[{"t":1085,"label":"重大原则与重大关系","hand":false,"img":"t1085.png"},
+{"t":1105,"label":"党的全面领导","hand":false,"img":"t1105.png"}]},
+{"title":"党的全面领导与以人民为中心","ch":[3,4],"t":2360,"img":"08.png","tips":[{"t":1145,"label":"党的领导","hand":false,"img":"t1145.png"},
+{"t":1205,"label":"人民立场","hand":false,"img":"t1205.png"}]},
+{"title":"共同富裕与全面深化改革开放","ch":[4,5],"t":2363,"img":"09.png","tips":[{"t":1305,"label":"共同富裕的原则","hand":true,"img":"t1305.png"},
+{"t":1415,"label":"全面深化改革总目标","hand":true,"img":"t1415.png"},
+{"t":1435,"label":"改革开放的方法论","hand":false,"img":"t1435.png"}]},
+{"title":"新发展理念与基本经济制度","ch":[6],"t":2366,"img":"10.png","tips":[{"t":1495,"label":"新发展理念与基本经济制度","hand":false,"img":"t1495.png"},
+{"t":1535,"label":"公有制经济与非公有制经济","hand":false,"img":"t1535.png"}]},
+{"title":"市场经济、新发展格局与教育科技人才","ch":[6,7,8],"t":2369,"img":"11.png","tips":[{"t":1555,"label":"市场和政府的作用与新发展格局","hand":false,"img":"t1555.png"},
+{"t":1615,"label":"教育、科技、人才与政治发展道路","hand":false,"img":"t1615.png"}]},
+{"title":"全过程人民民主与全面依法治国","ch":[8,9],"t":2372,"img":"12.png","tips":[{"t":1665,"label":"全过程人民民主","hand":false,"img":"t1665.png"},
+{"t":1705,"label":"根本政治制度与法治道路核心要义","hand":false,"img":"t1705.png"}]},
+{"title":"法治体系建设与文化强国","ch":[9,10],"t":2375,"img":"13.png","tips":[{"t":1755,"label":"法治体系建设","hand":true,"img":"t1755.png"},
+{"t":1773.4,"label":"法治体系建设的圈记","hand":true,"img":"t1773.png"},
+{"t":1805,"label":"文化繁荣兴盛","hand":false,"img":"t1805.png"}]},
+{"title":"文化自信、中华文明与民生","ch":[10,11],"t":2378,"img":"14.png","tips":[{"t":1875,"label":"中华文明的突出特性","hand":true,"img":"t1875.png"},
+{"t":1905,"label":"民生与发展","hand":false,"img":"t1905.png"}]},
+{"title":"社会治理、生态文明与国家安全","ch":[11,12,13],"t":2381,"img":"15.png","tips":[{"t":1955,"label":"社会治理与生态文明","hand":false,"img":"t1955.png"},
+{"t":1975,"label":"双碳目标的时间","hand":true,"img":"t1975.png"},
+{"t":2035,"label":"总体国家安全观","hand":true,"img":"t2035.png"},
+{"t":2055,"label":"统筹发展和安全","hand":false,"img":"t2055.png"}]},
+{"title":"国防和军队建设与一国两制","ch":[14,15],"t":2384,"img":"16.png","tips":[{"t":2075,"label":"强军目标与一国两制","hand":false,"img":"t2075.png"}]},
+{"title":"中国特色大国外交与全面从严治党","ch":[16,17],"t":2387,"img":"17.png","tips":[{"t":2095,"label":"人类命运共同体","hand":false,"img":"t2095.png"},
+{"t":2125,"label":"全球倡议","hand":true,"img":"t2125.png"},
+{"t":2155,"label":"全面从严治党","hand":false,"img":"t2155.png"},
+{"t":2315,"label":"新时代党的建设总要求","hand":true,"img":"t2315.png"}]}];
+const srcFor=x=>'./assets/xigai/'+x.img;
+let unit=0,frame=0,readTimer,restoring=false,restoreId=0;
+function readLabel(r){
+  const row=guide[r.ch], tip=row.tips[r.frame-1];
+  return tip?(tip.hand?'手写 · ':'圈画 · ')+tip.label:row.title;
+}
+function inkIndex(){
+  const items=guide.map((p,i)=>p.tips.map((x,j)=>x.hand?
+    btn('ink:'+i+'-'+(j+1),`<time>${stamp(x.t)}</time><span>${x.label}</span>`,'ink-jump'):'').join('')).join('');
+  modal('手写口诀与批注',items);
+}
+function rememberReading(){
+  clearTimeout(readTimer);readTimer=null;
+  if(view!=='reader'||restoring)return;
+  const rect=$('.slide-window').getBoundingClientRect();
+  const offset=rect.top>=0?0:Math.round(Math.min(1,-rect.top/rect.height)*1000);
+  if(st.reading?.ch===unit&&st.reading.frame===frame&&st.reading.offset===offset)return;
+  st.reading={ch:unit,frame,offset};save('reading');
+}
+function flushReading(){if(readTimer)rememberReading()}
+window.addEventListener('scroll',()=>{
+  if(view!=='reader'||restoring)return;
+  if(!readTimer)readTimer=setTimeout(rememberReading,160);
+},{passive:true});
+window.addEventListener('pagehide',flushReading);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)flushReading()});
+document.addEventListener('click',e=>{
+  if(view==='reader'&&e.target.closest('[data-do],a'))flushReading();
+},true);
+function zoomSheet(){
+  const el=$('.slide-window'), large=el.classList.toggle('zoom');
+  $('#zoom-sheet').textContent=large?'还原':'放大';
+  el.scrollLeft=large?(el.scrollWidth-el.clientWidth)/2:0;
+  if(el.getBoundingClientRect().top<0)el.scrollIntoView({block:'start'});
+}
+function reader(ch,n=0){
+  const restore=ch===undefined,i=ch??st.reading?.ch??0,p=guide[i];
+  const k=restore?Math.min(st.reading?.frame||0,p.tips.length):n,x=k?p.tips[k-1]:p;
+  const ticket=++restoreId;
+  clearTimeout(readTimer);readTimer=null;restoring=false;
+  unit=i;frame=k;
   if(location.hash!=='#reader')history.replaceState(null,'','#reader');
-  const c=C[i], [q1,a1,q2,a2,tip]=guide[i];
-  const section=(k,q,a)=>`<section class="guide-part"><b>${k}</b><h3>${q}</h3><p>${a}</p></section>`;
-  page('reader',`<article class="narrow reader">
-  <div class="line section"><h2>复习资料</h2><a class="video" download="习概期末复习资料.pdf" href="./xigai-review-guide.pdf">下载整册 PDF ↓</a></div>
-  <p class="small">导论和 17 章，含 36 道简答与材料分析练习。先试着口述，再核对参考要点。</p>
-  <div class="line tools-guide"><select aria-label="选择复习章节" id="guide-ch">${C.map((v,j)=>`<option value="${j}" ${j===i?'selected':''}>${cn[j]}　${v.name}</option>`).join('')}</select>${btn('hide-guide','遮住答案','text')}</div>
-  <div class="panel box"><div class="over">${cn[i]}</div><h2 class="chapter-name">${c.name}</h2>
-  ${section('简答题',q1,a1)}${section('材料与辨析',q2,a2)}
-  <aside class="notice"><b>易错提醒　</b>${tip}</aside>
-  <details><summary>本章知识清单</summary>${c.notes.map(([k,t])=>`<p><b>${k}　</b>${t}</p>`).join('')}</details>
-  <div class="line bottom">${video(c.t)}${pr('ch:'+i,'练本章 '+by(i).length+' 题')}</div></div>
-  <div class="line">${btn('guide:'+Math.max(0,i-1),'← 上一章','text',i===0?'disabled':'')}<span class="small">${i+1} / 18</span>${btn('guide:'+Math.min(17,i+1),'下一章 →','text',i===17?'disabled':'')}</div></article>`);
+  const label=k?x.label:'讲义原页';
+  const mode=(j,tag,name,hand=false)=>btn('frame:'+j,`<small class="${hand?'written':''}">${tag}</small><span class="frame-name">${name}</span>`,'frame-choice',`aria-label="${tag} ${name}" aria-pressed="${k===j}"`);
+  const turn=d=>btn('guide:'+(i+d),d<0?'<span>←</span> 上一页':'下一页 <span>→</span>','text',guide[i+d]?'':'disabled');
+  page('reader',`<article class="reader">
+  <div class="reader-top"><div><h2>复习资料</h2><a class="entry-source" href="${url+p.t}" target="_blank" rel="noopener">小发宝耶 · 视频原页 ↗</a></div>
+  <div class="reader-links">${btn('ink-index','手写口诀目录','ink-index')}
+  <a download="习概视频原页与口诀.pptx" href="./xigai-review.pptx?v=ink1">PPT ↓</a>
+  <a download="习概期末复习资料.pdf" href="./xigai-review-guide.pdf?v=ink1">PDF ↓</a></div></div>
+  <div class="reader-bar">${turn(-1)}<select id="guide-ch" aria-label="选择讲义原页">${guide.map((row,j)=>`<option value="${j}" ${j===i?'selected':''}>${j+1} / ${guide.length}　${row.title}</option>`).join('')}</select>${turn(1)}</div>
+  <div class="reader-grid"><aside class="box reader-side"><div class="over">第 ${i+1} 页 / 共 ${guide.length} 页</div><h3>${p.title}</h3>
+  <div class="reader-modes" aria-label="本页视频画面">${mode(0,'原页','完整讲义')}
+  ${p.tips.map((a,j)=>mode(j+1,(a.hand?'手写':'圈画')+' '+(j+1),a.label,a.hand)).join('')}</div>
+  <div class="reader-practice">${p.ch.map(id=>btn('ch:'+id,'练'+cn[id]+' '+icon(0,14))).join('')}</div></aside>
+  <section class="reader-pane"><div class="reader-action"><strong aria-live="polite">${label}</strong><a href="${url+x.t}" target="_blank" rel="noopener">回看 ${stamp(x.t)} ↗</a>${btn('zoom','放大','text','id="zoom-sheet"')}</div>
+  <div class="slide-window"><button data-do="zoom" aria-label="切换图片大小"><img width="480" height="640" src="${srcFor(x)}" alt="第 ${i+1} 页　${p.title} · ${label}"></button></div>
+  <div class="reader-nav">${k?btn('frame:'+(k-1),'← 上一张'):turn(-1)}<span>本页 ${k+1} / ${p.tips.length+1} 张</span>${k<p.tips.length?btn('frame:'+(k+1),'下一张 →'):turn(1)}</div>
+  </section></div></article>`);
   $('#guide-ch').onchange=e=>reader(+e.target.value);
+  const img=$('.slide-window img');
+  img.onerror=()=>{img.parentNode.outerHTML=btn('frame:'+k,'图片未加载，点此重试','reader-retry')};
+  if(restore&&st.reading?.offset){
+    restoring=true;
+    const box=$('.slide-window').getBoundingClientRect();
+    scrollTo(0,scrollY+box.top+box.height*st.reading.offset/1000);
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{if(ticket===restoreId)restoring=false}));
+  }else if(!restore)rememberReading();
 }
 
 const save=connect({
   questions:Q,host:$('#sync'),get:()=>st,
   set(next){
-    const old=st.session;
+    const old=st.session,priorReading=st.reading;
     st=next;
+    if(view==='reader'&&JSON.stringify(priorReading)!==JSON.stringify(st.reading)){reader();return}
     if(view==='reader'||view==='notes'||view==='compare'){nav();return}
     if(view==='errors'){errors();return}
     if(view==='quiz'&&next.session&&!next.session.done&&old?.run===next.session.run){
