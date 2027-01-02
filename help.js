@@ -108,7 +108,7 @@ async function revealHelp(){
     await document.fonts.ready;
     if(ticket!==revision)return;
     if(overview&&!release){
-      const {mountHelpRing}=await import('./help-carousel.js?v=cylinder4');
+      const {mountHelpRing}=await import('./help-carousel.js?v=47c395f');
       if(ticket!==revision)return;
       release=mountHelpRing(host,chapters.filter(c=>!c.parent),c=>navigate(c.id));
     }
