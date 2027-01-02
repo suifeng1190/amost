@@ -1,4 +1,4 @@
-// Native GPU adaptation of the installed CircularCarousel skill. Seven curved surfaces,
+// Native GPU adaptation of the installed CircularCarousel skill. Curved surfaces,
 // one canvas, no per-frame DOM styling. Textures are generated only on theme/size changes.
 import * as THREE from './vendor/three.module.js';
 const colors=['#d8e0ca','#ded7eb','#d0dfe3','#e8ddca','#d0dbc6','#d7dcea','#dfd5cf'];
@@ -11,10 +11,13 @@ function picture(chapter,index,dark=false,mobile=false){
 }
 
 const TAU=Math.PI*2;
-const vertex=`varying vec2 vUv; uniform float bend; void main(){vUv=uv;vec3 p=position;float a=p.x/bend;p.x=sin(a)*bend;p.z=(cos(a)-1.0)*bend;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.0);}`;
-const fragment=`precision highp float;varying vec2 vUv;uniform sampler2D image;uniform vec2 size;uniform float corner;void main(){vec2 q=abs((vUv-.5)*size)-size*.5+corner;float edge=length(max(q,0.0))+min(max(q.x,q.y),0.0)-corner;if(edge>0.0)discard;vec4 c=texture2D(image,gl_FrontFacing?vUv:vec2(1.0-vUv.x,vUv.y));gl_FragColor=vec4(c.rgb*(gl_FrontFacing?1.0:.94),1.0);}`;
+const vertex='varying vec2 vUv; void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}';
+const fragment=`precision highp float;varying vec2 vUv;uniform sampler2D image;uniform vec2 size;uniform float corner;void main(){vec2 q=abs((vUv-.5)*size)-size*.5+corner;float edge=length(max(q,0.0))+min(max(q.x,q.y),0.0)-corner;if(edge>0.0)discard;// Keep the inner surface, without repeating titles through the gaps.
+ vec2 uv=gl_FrontFacing?vUv:vec2(.02+.025*vUv.x,vUv.y);
+ vec4 c=texture2D(image,uv);
+ gl_FragColor=vec4(c.rgb*(gl_FrontFacing?1.0:.94),1.0);}`;
 export function mountHelpRing(host,chapters,open){
- let renderer;try{renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,powerPreference:'high-performance'});}catch{host.replaceChildren();for(const c of chapters){const b=document.createElement('button');b.textContent=c.title;b.onclick=()=>open(c);host.append(b);}return()=>{};}
+ const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,powerPreference:'high-performance'});
  host.replaceChildren();host.classList.add('help-gpu-ring');host.dataset.renderer='webgl';host.dataset.current=chapters[0].id;
  const canvas=renderer.domElement;canvas.className='help-ring-canvas';canvas.tabIndex=0;canvas.setAttribute('role','group');canvas.setAttribute('aria-label','帮助主题三维转盘，方向键选择，Enter 打开；也可滚轮或拖动');host.append(canvas);
  const access=document.createElement('nav');access.className='help-ring-access';access.setAttribute('aria-label','帮助主题');for(const c of chapters){const b=document.createElement('button');b.textContent=c.title;b.onclick=()=>open(c);access.append(b);}host.append(access);
@@ -28,17 +31,54 @@ export function mountHelpRing(host,chapters,open){
  function scrollBounds(){bounds=host.getBoundingClientRect();}
  function motionChanged(){reduced=motionQuery.matches;autoVelocity=0;if(reduced){aimYaw=aimPitch=hoverYaw=hoverPitch=0;target=angle;group.rotation.set(baseTilt,0,0);}wake();}
  let frames=0,idleWakeups=0,drawCalls=0;
- for(let i=0;i<chapters.length;i++){const material=new THREE.ShaderMaterial({vertexShader:vertex,fragmentShader:fragment,side:THREE.DoubleSide,uniforms:{image:{value:null},bend:{value:1000},size:{value:new THREE.Vector2(1,1)},corner:{value:28}}});const mesh=new THREE.Mesh(new THREE.PlaneGeometry(1,1,32,1),material);mesh.frustumCulled=false;group.add(mesh);meshes.push(mesh);}
+ for(let i=0;i<chapters.length;i++){const material=new THREE.ShaderMaterial({vertexShader:vertex,fragmentShader:fragment,side:THREE.DoubleSide,uniforms:{image:{value:null},size:{value:new THREE.Vector2(1,1)},corner:{value:28}}});const mesh=new THREE.Mesh(new THREE.PlaneGeometry(1,1,32,1),material);mesh.frustumCulled=false;group.add(mesh);meshes.push(mesh);}
  function current(){return ((Math.round(-angle/step)%chapters.length)+chapters.length)%chapters.length;}
+ // CircularCarousel cylinder pitch = card width + gap. On an ellipse
+ // convert distance to angle before bending each column of the card.
+ const segments=64, samplesPerTurn=2048, arc=new Float64Array(samplesPerTurn+1);
+ let perimeter=0;
+ function measureRing(){
+  for(let j=1;j<=samplesPerTurn;j++){
+   const a=(j-.5)*TAU/samplesPerTurn;
+   arc[j]=arc[j-1]+radius*Math.hypot(Math.cos(a),ratio*Math.sin(a))*TAU/samplesPerTurn;
+  }
+  perimeter=arc[samplesPerTurn];
+ }
+ function parameter(distance){
+  const d=distance-Math.floor(distance/perimeter)*perimeter;
+  let lo=0,hi=samplesPerTurn;
+  while(hi-lo>1){
+   const mid=(lo+hi)>>1;
+   if(arc[mid]<=d)lo=mid;else hi=mid;
+  }
+  return (lo+(d-arc[lo])/(arc[hi]-arc[lo]))*TAU/samplesPerTurn;
+ }
  function geometry(){
-  const rect=host.getBoundingClientRect();bounds=rect;width=Math.max(1,rect.width);height=Math.max(1,rect.height);mobile=width<=700;ratio=mobile?1:.32;radius=mobile?(340+74)/(2*Math.sin(Math.PI/chapters.length)):width*.47;cardW=mobile?340:Math.max(320,Math.min(440,width*.26));cardH=cardW/(mobile?.78:1.08);
+  const rect=host.getBoundingClientRect();if(rect.width<2||rect.height<2)return;bounds=rect;width=Math.max(1,rect.width);height=Math.max(1,rect.height);mobile=width<=700;ratio=mobile?1:.32;radius=mobile?(340+74)/(2*Math.sin(Math.PI/chapters.length)):width*.47;
+  measureRing();
+  const pitch=perimeter/chapters.length;
+  cardW=Math.min(mobile?340:440,pitch-Math.min(32,pitch*.09));
+  cardH=cardW/(mobile?.78:1.08);
   const key=[width,height,mobile,devicePixelRatio].join(':');if(key===geometryKey)return;geometryKey=key;
   renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.setSize(width,height,false);camera.aspect=width/height;const perspective=mobile?1900:3200;camera.position.set(0,0,perspective);camera.fov=2*Math.atan(height/(2*perspective))*180/Math.PI;camera.updateProjectionMatrix();baseTilt=(mobile?-22:12)*Math.PI/180;group.rotation.x=baseTilt;
-  for(const mesh of meshes){mesh.geometry.dispose();mesh.geometry=new THREE.PlaneGeometry(cardW,cardH,32,1);mesh.material.uniforms.size.value.set(cardW,cardH);}
-  host.dataset.layout=mobile?'circle':'ellipse';host.dataset.depthRatio=ratio;refreshTextures();wake();
+  for(const mesh of meshes){mesh.geometry.dispose();mesh.geometry=new THREE.PlaneGeometry(cardW,cardH,segments,1);mesh.material.uniforms.size.value.set(cardW,cardH);}
+  host.dataset.layout=mobile?'circle':'ellipse';host.dataset.depthRatio=ratio;refreshTextures();render();wake();
  }
- function refreshTextures(){const dark=document.documentElement.dataset.theme==='dark',key=dark+':'+mobile;if(key===themeKey)return;themeKey=key;for(const texture of textures)texture.dispose();textures.length=0;chapters.forEach((c,i)=>{const texture=new THREE.CanvasTexture(picture(c,i,dark,mobile));texture.minFilter=THREE.LinearFilter;texture.magFilter=THREE.LinearFilter;texture.generateMipmaps=false;textures.push(texture);meshes[i].material.uniforms.image.value=texture;});wake();}
- function render(){const begin=performance.now();for(let i=0;i<meshes.length;i++){const mesh=meshes[i],a=angle+i*step,s=Math.sin(a),c=Math.cos(a);mesh.position.set(radius*s,0,radius*ratio*c);mesh.rotation.y=Math.atan2(ratio*s,c);mesh.material.uniforms.bend.value=Math.max(cardW/1.9,radius*Math.pow(c*c+ratio*ratio*s*s,1.5)/ratio);}
+ function refreshTextures(){const dark=document.documentElement.dataset.theme==='dark',key=dark+':'+mobile;if(key===themeKey)return;themeKey=key;for(const texture of textures)texture.dispose();textures.length=0;chapters.forEach((c,i)=>{const texture=new THREE.CanvasTexture(picture(c,i,dark,mobile));texture.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());textures.push(texture);meshes[i].material.uniforms.image.value=texture;});wake();}
+ function render(){
+  const begin=performance.now();
+  for(let i=0;i<meshes.length;i++){
+   const geometry=meshes[i].geometry,positions=geometry.attributes.position;
+   const center=(angle+i*step)*perimeter/TAU;
+   for(let j=0;j<=segments;j++){
+    const a=parameter(center+(j/segments-.5)*cardW);
+    const x=radius*Math.sin(a),z=radius*ratio*Math.cos(a);
+    positions.setXYZ(j,x,cardH/2,z);
+    positions.setXYZ(j+segments+1,x,-cardH/2,z);
+   }
+   positions.needsUpdate=true;
+   geometry.boundingSphere=null;
+  }
   renderer.render(scene,camera);drawCalls=renderer.info.render.calls;frames++;samples.push(performance.now()-begin);if(samples.length>256)samples.shift();const index=current();if(host.dataset.current!==chapters[index].id)host.dataset.current=chapters[index].id;
  }
  function tick(time){
@@ -59,8 +99,16 @@ export function mountHelpRing(host,chapters,open){
  function wheel(e){e.preventDefault();pause();clearTimeout(wheelTimer);clearTimeout(snapTimer);if(!wheelSum)gestureStart=target;let delta=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;delta*=e.deltaMode===1?16:e.deltaMode===2?height:1;wheelSum+=delta;target-=Math.max(-180,Math.min(180,delta))*.0017;wake();wheelTimer=setTimeout(()=>{const a=Math.round(gestureStart/step)*step,b=Math.round(target/step)*step;if(Math.abs(wheelSum)>=12&&a===b)target=a-Math.sign(wheelSum)*step;else target=b;wheelSum=0;wake();},145);}
  function down(e){if(e.button!==0)return;pause();clearTimeout(wheelTimer);wheelSum=0;clearTimeout(snapTimer);drag={x:e.clientX,lastX:e.clientX,lastT:performance.now(),velocity:0};moved=false;target=angle;canvas.setPointerCapture(e.pointerId);canvas.classList.add('dragging');}
  function move(e){if(!drag)return;const now=performance.now(),dx=e.clientX-drag.lastX,dt=Math.max(1,now-drag.lastT);if(Math.abs(e.clientX-drag.x)>5)moved=true;target+=dx*.0035;drag.velocity=.6*drag.velocity+.4*dx/dt;drag.lastX=e.clientX;drag.lastT=now;wake();}
- function pick(e){scene.updateMatrixWorld(true);camera.updateMatrixWorld(true);const rect=canvas.getBoundingClientRect(),raycaster=new THREE.Raycaster();raycaster.setFromCamera(new THREE.Vector2((e.clientX-rect.left)/rect.width*2-1,-(e.clientY-rect.top)/rect.height*2+1),camera);let hit=null;
-  meshes.forEach((mesh,index)=>{const ray=raycaster.ray.clone().applyMatrix4(mesh.matrixWorld.clone().invert()),r=mesh.material.uniforms.bend.value,o=ray.origin,d=ray.direction,A=d.x*d.x+d.z*d.z,B=2*(o.x*d.x+(o.z+r)*d.z),C=o.x*o.x+(o.z+r)*(o.z+r)-r*r,disc=B*B-4*A*C;if(disc<0||A<1e-10)return;for(const t of [(-B-Math.sqrt(disc))/(2*A),(-B+Math.sqrt(disc))/(2*A)]){if(t<0)continue;const p=ray.at(t,new THREE.Vector3()),x=Math.atan2(p.x,p.z+r)*r,y=p.y;if(Math.abs(x)>cardW/2||Math.abs(y)>cardH/2)continue;const qx=Math.abs(x)-cardW/2+28,qy=Math.abs(y)-cardH/2+28;if(Math.hypot(Math.max(qx,0),Math.max(qy,0))+Math.min(Math.max(qx,qy),0)>28)continue;const dist=p.applyMatrix4(mesh.matrixWorld).distanceTo(raycaster.ray.origin);if(!hit||dist<hit.dist)hit={index,dist};}});if(hit)open(chapters[hit.index]);
+ function pick(e){scene.updateMatrixWorld(true);camera.updateMatrixWorld(true);const rect=canvas.getBoundingClientRect(),raycaster=new THREE.Raycaster();raycaster.setFromCamera(new THREE.Vector2((e.clientX-rect.left)/rect.width*2-1,-(e.clientY-rect.top)/rect.height*2+1),camera);
+  // Hit-test the same curved surface and rounded corners as the shader.
+  for(const hit of raycaster.intersectObjects(meshes,false)){
+   const x=Math.abs(hit.uv.x-.5)*cardW-cardW/2+28;
+   const y=Math.abs(hit.uv.y-.5)*cardH-cardH/2+28;
+   if(Math.hypot(Math.max(x,0),Math.max(y,0))<=28){
+    open(chapters[meshes.indexOf(hit.object)]);return;
+   }
+  }
+
  }
  function up(e){if(!drag)return;pause();const velocity=performance.now()-drag.lastT<80?drag.velocity:0;drag=null;canvas.classList.remove('dragging');if(canvas.hasPointerCapture(e.pointerId))canvas.releasePointerCapture(e.pointerId);if(moved){target+=Math.max(-.7,Math.min(.7,velocity*.18));snap();}else pick(e);}
  function cancel(){drag=null;canvas.classList.remove('dragging');snap();}

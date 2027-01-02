@@ -111,20 +111,26 @@ function buildTopics(){
     item.style.setProperty('--tile-night',dark.surface);
     item.innerHTML=`<svg class="topic-glyph" aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><path d="${icons[c.id]||icons.web}"/></svg><strong></strong><svg class="topic-go" aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 12h17m-6-6 6 6-6 6"/></svg>`;
     item.querySelector('strong').textContent=c.name;
+    if(c.id!=='drafts'){
+      const hint=document.createElement('span');
+      hint.className='topic-hint';
+      hint.textContent={magic:'网络工具',tutorials:'图文指南',web:'设计与开发',apps:'下载与安装',shop:'订阅与工具',mods:'模组与扩展'}[c.id]||c.en;
+      item.append(hint);
+    }
     topics.append(item);
   }
 }
-let useList=false;
+
 function loadCarousel(){
   if(carouselLoading)return carouselLoading;
   carouselLoading=new Promise(resolve=>{
     const done=success=>{
-      clearTimeout(timeout);
+
       host.removeEventListener('resource-painted',paint);
       resolve(success);
     };
     const paint=()=>done(true);
-    const timeout=setTimeout(()=>done(false),6500);
+
     host.addEventListener('resource-painted',paint);
     import('./resource-carousel.js?v=ps19a').then(()=>{
       if(host.classList.contains('carousel-fallback'))done(false);
@@ -133,14 +139,9 @@ function loadCarousel(){
   return carouselLoading;
 }
 async function mountCarousel(){
-  const list=compact.matches||useList;
-  orbit.classList.toggle('uses-topics',list);
-  if(list){buildTopics();return}
-  if(!await loadCarousel()){
-    useList=true;
-    buildTopics();
-    orbit.classList.add('uses-topics');
-  }
+  orbit.classList.toggle('uses-topics',compact.matches);
+  if(compact.matches){buildTopics();return}
+  if(!await loadCarousel())throw Error('资源轮播未能加载');
 }
 const frame=()=>new Promise(resolve=>requestAnimationFrame(resolve));
 let route=0;

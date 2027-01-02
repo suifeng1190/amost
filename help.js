@@ -1,7 +1,7 @@
 import {chapters} from './help-data.js?v=mobile-type2';
 import {footerHTML} from './brand.js?v=20261202-workspace23';
 import {mountLineSidebar} from './help-motion.js?v=fast-1';
-void import('./shell.js?v=20261202-workspace23').then(({mountShell})=>mountShell('help')).catch(()=>{});document.body.insertAdjacentHTML('beforeend',footerHTML());
+const shellReady=import('./shell.js?v=20261202-workspace23').then(({mountShell})=>mountShell('help')).catch(()=>false);document.body.insertAdjacentHTML('beforeend',footerHTML());
 const $=id=>document.getElementById(id),content=$('help-content'),nav=$('help-nav'),template='问题标题：\n页面地址：\n发生时间：\n系统与浏览器版本：\n复现步骤：\n期待的结果：\n实际的结果与报错：\n截图或无隐私的最小示例：\n\n请移除密码、验证码、API Key、Cookie 与登录令牌';
 let topic=null,question=0,query='',disposeSidebar=()=>{};
 function node(tag,text,cls){const n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n;}
@@ -53,9 +53,9 @@ function sidebar(){
   };nav.append(b);}
   $('help-count').textContent=matches.length+' 个问题';menu(!!query||matches.length<=4);disposeSidebar=mountLineSidebar(nav);if(!matches.length){content.replaceChildren(node('p','没找到匹配的问题，换个关键词试试','help-empty'));return;}const chosen=matches.find(x=>x.c.id===topic&&x.index===question)||matches[0];answer(chosen.c,chosen.index);
 }
-function navigate(id,index=0,push=true){const c=chapters.find(c=>c.id===id);if(!c)return;topic=c.id;question=Math.max(0,Math.min(c.items.length-1,Number(index)||0));$('help-overview').hidden=true;$('help-panel').hidden=false;$('help-topic-select').value=topic;sidebar();if(push)history.pushState(null,'','#'+topic+'/'+routeKey(c,question));
+function navigate(id,index=0,push=true){const c=chapters.find(c=>c.id===id);if(!c)return;topic=c.id;revealHelp();question=Math.max(0,Math.min(c.items.length-1,Number(index)||0));$('help-overview').hidden=true;$('help-panel').hidden=false;$('help-topic-select').value=topic;sidebar();if(push)history.pushState(null,'','#'+topic+'/'+routeKey(c,question));
   if(push&&compact.matches)window.scrollTo({top:0,behavior:'instant'});}
-function overview(push=true){prepareRing();topic=null;query='';$('help-search').value='';$('help-panel').hidden=true;$('help-overview').hidden=false;disposeSidebar();if(push)history.pushState(null,'',location.pathname);if(push&&compact.matches)window.scrollTo({top:0,behavior:'instant'});}
+function overview(push=true){topic=null;query='';$('help-search').value='';$('help-panel').hidden=true;$('help-overview').hidden=false;prepareRing();disposeSidebar();if(push)history.pushState(null,'',location.pathname);if(push&&compact.matches)window.scrollTo({top:0,behavior:'instant'});}
 function route(){query='';$('help-search').value='';const [id,q]=location.hash.slice(1).split('/');if(chapters.some(c=>c.id===id))navigate(id,routeIndex(id,q),false);else overview(false);}
 $('help-back').onclick=()=>overview();for(const c of chapters){const o=node('option',c.title);o.value=c.id;$('help-topic-select').append(o);}$('help-topic-select').onchange=e=>{query='';$('help-search').value='';navigate(e.target.value);};$('help-search').oninput=e=>{query=e.target.value.trim().toLowerCase();sidebar();};
 // On small screens expose every topic without rotating a 3D canvas.
@@ -91,25 +91,42 @@ function menu(open){
   nav.classList.toggle('collapsed',!open);
 }
 toggle.onclick=()=>menu(toggle.getAttribute('aria-expanded')!=='true');
-let ringTask=null,release=null;
-function prepareRing(){
-  const host=$('help-ring'),topics=chapters.filter(c=>!c.parent);
-  if(compact.matches){
-    release?.();release=null;ringTask=null;host.replaceChildren();return;
+let release=null,revision=0;
+async function revealHelp(){
+  const ticket=++revision;
+  const host=$('help-ring');
+  const overview=!topic&&!compact.matches;
+  if(overview&&!release){
+    delete document.body.dataset.helpReady;
+    clearTimeout(window.helpTimeout);
+    window.helpTimeout=setTimeout(()=>{$('help-error').hidden=false},20000);
   }
-  if(!host.children.length)for(const c of topics){
-    const b=node('button',c.title,'help-topic-shortcut');b.onclick=()=>navigate(c.id);host.append(b);
+  try{
+    if(await shellReady===false)throw Error('导航加载失败');
+    if(ticket!==revision)return;
+    if(!compact.matches&&[...document.querySelectorAll('head link[rel=stylesheet][href^="./help"],head link[href^="./app.css"],head link[href^="./theme.css"],head link[href^="./style.css"]')].some(link=>!link.sheet))throw Error('样式加载失败');
+    await document.fonts.ready;
+    if(ticket!==revision)return;
+    if(overview&&!release){
+      const {mountHelpRing}=await import('./help-carousel.js?v=cylinder4');
+      if(ticket!==revision)return;
+      release=mountHelpRing(host,chapters.filter(c=>!c.parent),c=>navigate(c.id));
+    }
+    requestAnimationFrame(()=>{
+      if(ticket!==revision)return;
+      clearTimeout(window.helpTimeout);
+      $('help-error').hidden=true;
+      document.body.dataset.helpReady='true';
+      window.WithwindLoader?.ready();
+    });
+  }catch(error){
+    if(ticket===revision)$('help-error').hidden=false;
+    console.error(error);
   }
-  if(ringTask||navigator.connection?.saveData)return;
-  const token={};ringTask=token;
-  requestAnimationFrame(()=>requestAnimationFrame(async()=>{
-    try{
-      const {mountHelpRing}=await import('./help-carousel.js?v=20261202-help26');
-      if(ringTask!==token)return;
-      if(topic||compact.matches){ringTask=null;return}
-      release=mountHelpRing(host,topics,c=>navigate(c.id));
-    }catch{ringTask=null}
-  }));
 }
-compact.addEventListener('change',()=>{if(!topic||compact.matches)prepareRing()});
+function prepareRing(){
+  if(compact.matches){release?.();release=null}
+  revealHelp();
+}
+compact.addEventListener('change',prepareRing);
 window.addEventListener('popstate',route);route();
